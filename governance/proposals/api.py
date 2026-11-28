@@ -6,6 +6,8 @@ secretary amends others' proposals only in the page of a running meeting. The se
 conflicts and errors it finds.
 """
 
+import json
+
 from django.conf import settings
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -23,6 +25,7 @@ from governance.proposals.instructions import (
 )
 from governance.proposals.models import Proposal
 from governance.proposals.views import ResponseForm
+from governance.roles.mentions import mentioned_names
 from governance.roles.models import Role
 from governance.roles.permissions import is_member, proposer_roles
 
@@ -90,6 +93,8 @@ class ProposalOut(Schema):
     instructions: list
     names: dict
     changes: list[ChangeOut]
+    # The current names of the roles the texts mention, by ID
+    mentions: dict[str, str]
     created_at: str
     published_at: str | None
     deadline: str | None
@@ -144,6 +149,9 @@ def out(request, proposal):
             }
             for change in describe(proposal.instructions, proposal.names)
         ],
+        "mentions": mentioned_names(
+            proposal.tension, json.dumps(proposal.instructions)
+        ),
         "created_at": _iso(proposal.created_at),
         "published_at": _iso(proposal.published_at),
         "deadline": _iso(proposal.deadline),

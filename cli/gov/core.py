@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import platform
+import re
 import secrets
 import shlex
 import socket
@@ -643,6 +644,15 @@ def echo_json(data):
 def link(text, url):
     """Text which links to the URL in terminals supporting hyperlinks"""
     return Text(str(text), style=Style(link=url)) if url else str(text)
+
+
+MENTION = re.compile(r"@\[([^\]]*)\]\(role:(\d+)\)")
+
+
+def plain(text, mentions):
+    """Mentions of roles (``@[Name](role:ID)``) as "@" and the current name
+    from the API's ``mentions``"""
+    return MENTION.sub(lambda m: f"@{mentions.get(m[2], m[1])}", text or "")
 
 
 # Who fills a role without being assigned (1.4.2, 5.3.6), the API's

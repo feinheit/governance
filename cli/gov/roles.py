@@ -13,6 +13,7 @@ from gov.core import (
     filled_as,
     link,
     make_table,
+    plain,
     request,
 )
 
@@ -33,10 +34,11 @@ def show_role(id, *, as_json):
         ],
         url=role["url"],
     )
+    mentions = role.get("mentions", {})  # Older servers don't have them
     for title, text in [("Purpose", role["purpose"]), ("Strategy", role["strategy"])]:
         if text:
             console.print(f"\n{title}", style="bold")
-            console.print(Markdown(text))
+            console.print(Markdown(plain(text, mentions)))
     for title, items in [
         ("Domains", role["domains"]),
         ("Accountabilities", role["accountabilities"]),
@@ -44,7 +46,7 @@ def show_role(id, *, as_json):
         if items:
             console.print(f"\n{title}", style="bold")
             for item in items:
-                console.print(f"- {item['text']}")
+                console.print(f"- {plain(item['text'], mentions)}")
     if role["policies"]:
         table = make_table("ID>", "Policy", title="Policies")
         for policy in role["policies"]:

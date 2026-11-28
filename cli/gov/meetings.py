@@ -13,6 +13,7 @@ from gov.core import (
     filled_as,
     link,
     make_table,
+    plain,
     request,
 )
 
@@ -126,4 +127,5 @@ def show(id, as_json):
             console.print(f"* {election['role']}: {who}{until}", highlight=False)
     if meeting["minutes"]:
         console.print("\nNotes", style="bold")
-        console.print(Markdown(meeting["minutes"]))
+        # Older servers don't have the mentions
+        console.print(Markdown(plain(meeting["minutes"], meeting.get("mentions", {}))))

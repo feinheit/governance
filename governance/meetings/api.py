@@ -22,7 +22,7 @@ from governance.meetings.tensions import (
     can_use_inbox,
     circles_for,
 )
-from governance.roles.mentions import MENTION, plain_mentions
+from governance.roles.mentions import MENTION, mentioned_names, plain_mentions
 from governance.roles.models import Assignment, Role
 from governance.roles.permissions import filling_unassigned
 
@@ -136,6 +136,8 @@ class MeetingOut(MeetingSummaryOut):
     elections: list[ElectionOut]
     # Markdown
     minutes: str
+    # The current names of the roles the texts mention, by ID
+    mentions: dict[str, str]
 
 
 def person(user):
@@ -286,6 +288,7 @@ def meeting(request, pk: int):
             for election in outputs["elections"]
         ],
         "minutes": meeting.minutes,
+        "mentions": mentioned_names(meeting.minutes, *(item.outcome for item in items)),
     }
 
 

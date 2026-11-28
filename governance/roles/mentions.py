@@ -79,6 +79,19 @@ def plain_mentions(text):
     return MENTION.sub(lambda match: f"@{names.get(int(match[2]), match[1])}", text)
 
 
+def mentioned_names(*texts):
+    """The current names of the roles the texts mention, by ID (strings,
+    like keys in JSON): the API's texts keep their mentions, clients show
+    them as "@" and the name"""
+    from governance.roles.models import Role
+
+    ids = {int(match[2]) for text in texts for match in MENTION.finditer(text)}
+    return {
+        str(pk): name
+        for pk, name in Role.objects.filter(pk__in=ids).values_list("pk", "name")
+    }
+
+
 def render_mentions(text):
     """Markdown links with the roles' current names"""
     from governance.roles.models import Role

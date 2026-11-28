@@ -18,6 +18,7 @@ from gov.core import (
     link,
     load,
     make_table,
+    plain,
     request,
     text_or_stdin,
 )
@@ -56,9 +57,10 @@ def echo_proposal(proposal):
         ],
         url=proposal["url"],
     )
+    mentions = proposal.get("mentions", {})  # Older servers don't have them
     if proposal["tension"]:
         console.print("\nTension", style="bold")
-        console.print(Markdown(proposal["tension"]))
+        console.print(Markdown(plain(proposal["tension"], mentions)))
     if proposal["changes"]:
         console.print("\nChanges", style="bold")
         for change in proposal["changes"]:
@@ -67,9 +69,9 @@ def echo_proposal(proposal):
                 f"{symbol} {change['label']}: {change['subject']}".rstrip(": ")
             )
             if change["old"]:
-                console.print(f"    - {change['old']}", style="red")
+                console.print(f"    - {plain(change['old'], mentions)}", style="red")
             if change["new"]:
-                console.print(f"    + {change['new']}", style="green")
+                console.print(f"    + {plain(change['new'], mentions)}", style="green")
             for label, text in change["details"]:
                 console.print(f"    {label}: {text}")
     if responses := proposal.get("responses"):

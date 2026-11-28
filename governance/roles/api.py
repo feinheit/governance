@@ -15,6 +15,7 @@ from governance.history.update import update_today
 from governance.roles.context import affecting
 from governance.roles.editing import MODELS, can_edit_items, next_position
 from governance.roles.export import governance_markdown
+from governance.roles.mentions import mentioned_names
 from governance.roles.models import (
     FREQUENCY_CHOICES,
     Assignment,
@@ -160,6 +161,8 @@ class RoleOut(Schema):
     # Its own, not those of a circle's roles
     metrics: list[ItemOut]
     checklist_items: list[ItemOut]
+    # The current names of the roles the texts mention, by ID
+    mentions: dict[str, str]
     url: str
 
 
@@ -299,20 +302,25 @@ def role(request, pk: int):
         texts = getattr(role.core, kind) if role.core else []
         return [{"id": None, "text": str(text)} for text in texts]
 
+    accountabilities = constitutional("accountabilities") + [
+        {"id": a.pk, "text": a.text} for a in role.accountabilities.all()
+    ]
+    domains = constitutional("domains") + [
+        {"id": d.pk, "text": d.text} for d in role.domains.all()
+    ]
+    purpose = str(role.display_purpose)
     return {
         "id": role.pk,
         "name": role.name,
         "circle_id": role.circle_id,
         "is_circle": role.is_circle,
         "core_role": role.core_role,
-        "purpose": str(role.display_purpose),
+        "purpose": purpose,
         "strategy": role.strategy,
         "short_name": role.short_name,
         "other_names": role.other_names,
-        "accountabilities": constitutional("accountabilities")
-        + [{"id": a.pk, "text": a.text} for a in role.accountabilities.all()],
-        "domains": constitutional("domains")
-        + [{"id": d.pk, "text": d.text} for d in role.domains.all()],
+        "accountabilities": accountabilities,
+        "domains": domains,
         "policies": list(role.policies.active()),
         "role_leads": role_leads_out(role),
         "roles": list(role.roles.active().order_by("position", "name"))
@@ -322,6 +330,11 @@ def role(request, pk: int):
         "notes": list(role.notes.select_related("role")),
         "metrics": list(role.metrics.select_related("role__circle")),
         "checklist_items": list(role.checklistitems.select_related("role__circle")),
+        "mentions": mentioned_names(
+            purpose,
+            role.strategy,
+            *(item["text"] for item in accountabilities + domains),
+        ),
         "url": absolute(role),
     }
 

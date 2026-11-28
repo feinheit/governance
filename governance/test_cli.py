@@ -1020,3 +1020,42 @@ class CLITest(TestCase):
                 sorted(path.name for path in skills.iterdir()),
                 ["governance-tactical", "mine"],
             )
+
+    def test_mentions_current_names(self):
+        """Texts mentioning roles show "@" and their current names, also
+        after a rename"""
+        mention = f"@[Old name](role:{self.cook.pk})"
+        baker = Role.objects.create(
+            name="Baker", circle=self.kitchen, purpose=f"Bread for {mention}"
+        )
+        Accountability.objects.create(role=baker, text=f"Flour for {mention}")
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension=f"{mention} wants bread",
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "add",
+                    "path": f"/roles/{baker.pk}/accountabilities/n1/description",
+                    "value": f"Rolls for {mention}",
+                }
+            ],
+        )
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.TACTICAL,
+            started_at=timezone.now() - dt.timedelta(hours=2),
+            ended_at=timezone.now() - dt.timedelta(hours=1),
+            minutes=f"Ask {mention}",
+        )
+        for args, texts in [
+            (("roles", "show", baker.pk), ["Bread for @Cook", "Flour for @Cook"]),
+            (("proposals", "show", proposal.pk), ["@Cook wants", "Rolls for @Cook"]),
+            (("meetings", "show", meeting.pk), ["Ask @Cook"]),
+        ]:
+            with self.subTest(args=args):
+                output = self.gov(*args).output
+                for text in texts:
+                    self.assertIn(text, output)
+                self.assertNotIn("Old name", output)
