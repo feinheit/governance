@@ -252,6 +252,67 @@ class TensionInboxTest(TestCase):
         self.assertEqual(proposal.status, Proposal.IN_MEETING)
         self.assertFalse(Tension.objects.open().exists())
 
+    def closing(self, instruction):
+        """The kitchen in a circle above, a tension in its inbox, a private
+        one, an item typed in its running meeting; adopts the instruction
+        in the kitchen's or the circle above's proposal"""
+        from governance.proposals.instructions import adopt
+
+        anchor = Role.objects.create(name="Example Ltd", is_circle=True)
+        anchor.create_core_roles()
+        self.kitchen.circle = anchor
+        self.kitchen.save()
+        self.tension(self.bob, "Knives dull")
+        self.tension(self.bob, "Salary", is_private=True)
+        meeting = self.start()
+        AgendaItem.objects.create(meeting=meeting, label="Oven broken", owner=self.bob)
+        circle = (
+            anchor
+            if instruction["path"].endswith(f"/{self.kitchen.pk}")
+            else self.kitchen
+        )
+        adopt(
+            Proposal.objects.create(
+                circle=circle,
+                proposer=self.ada,
+                tension="Kitchen",
+                created_at=timezone.now(),
+                instructions=[instruction],
+            )
+        )
+        return anchor
+
+    def test_circle_removed(self):
+        """A removed circle's open tensions go into the inbox of the circle
+        above, also those of its meeting ending"""
+        anchor = self.closing({"op": "remove", "path": f"/roles/{self.kitchen.pk}"})
+        self.assertEqual(
+            sorted(Tension.objects.open().values_list("title", "circle")),
+            [
+                ("Knives dull", anchor.pk),
+                ("Oven broken", anchor.pk),
+                ("Salary", anchor.pk),
+            ],
+        )
+
+    def test_circle_turned_back(self):
+        """Like a removed circle: a circle turning back into a role"""
+        from governance.meetings.activity import end_meeting
+
+        anchor = self.closing({"op": "remove", "path": f"/roles/{self.cook.pk}"})
+        # Its meeting ends first
+        end_meeting(Meeting.objects.get(circle=self.kitchen, ended_at=None))
+        self.kitchen.refresh_from_db()
+        self.assertFalse(self.kitchen.is_circle)
+        self.assertEqual(
+            sorted(Tension.objects.open().values_list("title", "circle")),
+            [
+                ("Knives dull", anchor.pk),
+                ("Oven broken", anchor.pk),
+                ("Salary", anchor.pk),
+            ],
+        )
+
     def test_draft_a_proposal(self):
         """Its owner drafts a proposal from it, which takes it out of the
         inbox; deleting the draft puts it back"""

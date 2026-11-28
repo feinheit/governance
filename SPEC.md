@@ -523,7 +523,12 @@ proposal from it ("Draft a proposal": "New proposal" filled in,
 it back. Removing the item puts it back, ending the meeting too, and
 turns the other unprocessed items without a proposal into tensions of
 their owners (`return_to_inbox()`; not elections, `AgendaItem.is_election`,
-added again while due; ad hoc tactical meetings have no inbox).
+added again while due; ad hoc tactical meetings have no inbox). A
+circle removed or turned back into a role passes its open tensions,
+also those of its meeting ending, to the inbox of the circle above
+(`close_circles()`, decided 2026-11-28); a capture in the meeting links
+the tension to its proposal like a draft, removing the item leaves it
+with the proposal waiting for a meeting.
 
 **Governance meetings**: check-in, agenda, closing (5.4.3). Members and
 attendees add items while it runs (5.4.4): a tension in a few words (the
