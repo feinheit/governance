@@ -1057,7 +1057,17 @@ Deliberately not modelled:
   inactive people keeping current assignments only happens outside the
   admin, which ends them, and they can't sign in or use tokens;
   `recheck_conflicts()` takes about 4 ms per open proposal, 0.2 s for 50,
-  fine).
+  fine). Round of 2026-11-28 (tension inboxes, open): a tension whose
+  captured proposal waits for the next meeting returns to the inbox too
+  when its agenda item is removed; the mail about roles moved into a
+  sub-circle misses whoever fills its unfilled Secretary; decided: admins
+  don't change or delete others' tensions (nor read private ones), those
+  filling a Secretary or Facilitator without being assigned propose from
+  it and have its rights (the Circle Leads not anymore), the backup
+  includes all tensions, a removed circle's or one turned back into a
+  role passes its open tensions to the super-circle's inbox. Risks left:
+  private tensions of people who left stay forever (see "Tensions piling
+  up"), two people adding the same tension to an agenda at once.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
