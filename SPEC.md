@@ -1068,17 +1068,22 @@ Deliberately not modelled:
   inactive people keeping current assignments only happens outside the
   admin, which ends them, and they can't sign in or use tokens;
   `recheck_conflicts()` takes about 4 ms per open proposal, 0.2 s for 50,
-  fine). Round of 2026-11-28 (tension inboxes, open): a tension whose
-  captured proposal waits for the next meeting returns to the inbox too
-  when its agenda item is removed; the mail about roles moved into a
-  sub-circle misses whoever fills its unfilled Secretary; decided: admins
+  fine). Round of 2026-11-28 (tension inboxes; its bugs fixed: a tension
+  whose captured proposal waits for the next meeting returned to the
+  inbox too when its agenda item was removed; the mails about roles
+  moved into a sub-circle and about members missed whoever fills an
+  unfilled Secretary; decided: admins
   don't change or delete others' tensions (nor read private ones), those
   filling a Secretary or Facilitator without being assigned propose from
   it and have its rights (the Circle Leads not anymore), the backup
   includes the tensions (not others' private ones, like drafts), a removed circle's or one turned back into a
-  role passes its open tensions to the super-circle's inbox. Risks left:
-  private tensions of people who left stay forever (see "Tensions piling
-  up"), two people adding the same tension to an agenda at once.
+  role passes its open tensions to the super-circle's inbox, all
+  done. Risks left: private tensions of people who left stay forever
+  (see "Tensions piling up"), tensions drafted into proposals which a
+  circle's removal withdraws stay with the withdrawn draft, two people
+  adding the same tension to an agenda at once; the meeting's end-to-end
+  tests deadlock flushing the database now and then under `coverage`
+  (a request still running), not with `./manage.py test`).
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
