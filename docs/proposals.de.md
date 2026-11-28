@@ -46,6 +46,8 @@ Vorschlag verschiebt sie nach oben (der Entwurf zeigt das). Wird ein
 Kreis entfernt oder wieder zur Rolle, werden seine offenen Vorschläge
 zurückgezogen, das laufende Meeting eines entfernten Kreises endet;
 ebenso bei einer entfernten Rolle die Vorschläge für ihr Inneres.
+Werden eine Domain, eine Rolle oder ein Kreis entfernt, werden ihre
+Policies archiviert, der Vorschlag listet sie auf.
 
 Die Kernrollen (Circle Lead, Facilitator, Secretary, Circle Rep) bleiben,
 wie die Verfassung sie definiert: Vorschläge fügen ihnen keine

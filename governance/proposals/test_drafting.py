@@ -1311,3 +1311,32 @@ class DraftingTest(TestCase):
                 f"The app can't apply /policies/{domain_policy.pk} yet.",
             ],
         )
+
+    def test_archived_policies(self):
+        """Removing a domain or a circle archives their policies: the
+        proposal says which"""
+        from governance.proposals.instructions import consequences
+        from governance.roles.models import Domain
+
+        fridge = Domain.objects.create(role=self.cook, text="The fridge")
+        Policy.objects.create(role=self.cook, domain=fridge, title="Labels")
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        bakery.create_core_roles()
+        Role.objects.create(name="Baker", circle=bakery)
+        Policy.objects.create(role=bakery, title="Noise")
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension="Less",
+            created_at=timezone.now(),
+            instructions=[
+                {"op": "remove", "path": f"/roles/{self.cook.pk}/domains/{fridge.pk}"},
+                {"op": "remove", "path": f"/roles/{bakery.pk}"},
+            ],
+        )
+        self.assertEqual(
+            [str(p) for p in consequences(proposal)["policies"]], ["Labels", "Noise"]
+        )
+        self.client.force_login(self.ada)
+        response = self.client.get(proposal.get_absolute_url())
+        self.assertContains(response, "Adopting the proposal archives these policies")

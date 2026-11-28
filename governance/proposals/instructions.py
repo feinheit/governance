@@ -780,12 +780,15 @@ def close_circles(circles, adopted):
 def consequences(proposal):
     """What adopting the proposal does automatically: the circles turning
     back into roles because they lose their last roles (``reverting``), the
-    Circle Reps resigning because they'd lead their circle (``reps``)"""
+    Circle Reps resigning because they'd lead their circle (``reps``), the
+    policies archived with the domains and circles it removes
+    (``policies``, without those of the circles turning back)"""
     applier = Applier(proposal)
     try:
         with transaction.atomic():
             applier.apply(proposal.instructions)
             applier.finish()
+            policies = archived_policies(applier)  # Before rolling back
             raise Rollback
     except ProposalError:
         return {}
@@ -793,7 +796,27 @@ def consequences(proposal):
         return {
             "reverting": [*applier.reverted, *applier.deferred],
             "reps": applier.ended_reps,
+            "policies": policies,
         }
+
+
+def archived_policies(applier):
+    """The policies applying archived, without those of the circles turning
+    back into roles (they list theirs)"""
+    listed = {
+        policy.pk
+        for circle in [*applier.reverted, *applier.deferred]
+        for policy in getattr(circle, "archived_policies", ())
+    }
+    return list(
+        Policy.objects
+        .filter(
+            pk__in=[policy.pk for policy in applier.policies],
+            archived_on__isnull=False,
+        )
+        .exclude(pk__in=listed)
+        .order_by("title")
+    )
 
 
 def problems(proposal):

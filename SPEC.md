@@ -376,7 +376,8 @@ rule.
   members of the role's circle and all its sub-circles, `notify_all`
   users and the person making the change. They move with their role,
   and are archived with it, with its circle or with their domain (the
-  proposal removing the domain lists them). Only the role changes them:
+  proposal removing them lists them, `consequences()`, like a removed
+  circle's policies). Only the role changes them:
   the circle's proposals don't, they may remove the domain. A role
   becoming a circle keeps them as the circle's own policies, which its
   governance changes from then on (a decision); turning back into a role
@@ -1086,8 +1087,7 @@ Deliberately not modelled:
   keeps pointing there when its text moves to another circle; ad hoc
   tactical meetings don't resolve shared names (no circle); archived
   policies lose their domain when it's deleted (`SET_NULL`, the history
-  keeps it); a domain policy added after a published proposal removing
-  its domain is archived without the proposal's consequences listing it;
+  keeps it);
   deactivating somebody in the admin doesn't `lock_structure()`, and
   `end_assignments_of()` may end a Circle Lead's assignment twice
   (harmless today); a running regular tactical meeting keeps the roles

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 19:51+0100\n"
+"POT-Creation-Date: 2026-11-29 00:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3096,6 +3096,11 @@ msgstr "Seine Policies werden archiviert: %(policies)s."
 #, python-format
 msgid "%(user)s would lead %(circle)s while being its Circle Rep: adopting the proposal ends that assignment (constitution 5.1.1), the circle elects a new Circle Rep."
 msgstr "%(user)s würde %(circle)s leiten und hätte zugleich seine Rolle Circle Rep: Wird der Vorschlag angenommen, endet diese Zuweisung (Verfassung 5.1.1), der Kreis wählt die Rolle neu."
+
+#: governance/templates/proposals/_consequences.html
+#, python-format
+msgid "Adopting the proposal archives these policies, of the domains or circles it removes: %(policies)s."
+msgstr "Das Annehmen des Vorschlags archiviert diese Policies der Domains oder Kreise, die er entfernt: %(policies)s."
 
 #: governance/templates/proposals/_drafting.html
 msgid "Propose changes"
