@@ -1,6 +1,6 @@
 import datetime as dt
 
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
 from governance.accounts.models import User
@@ -517,3 +517,60 @@ class DraftsIntoInboxesTest(TestCase):
         self.assertEqual(tensions[0].description, noted.tension)
         self.assertEqual(tensions[0].created_at, long_ago)
         self.assertEqual(tensions[1].description, "")
+
+
+class ConcurrentTensionTest(TransactionTestCase):
+    def test_added_once(self):
+        """The owner and the secretary adding the same tension at once add
+        it once"""
+        import threading
+
+        from django.db import connection, transaction
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=kitchen.roles.get(core_role="secretary"), user=ada
+        )
+        Assignment.objects.create(
+            role=Role.objects.create(name="Cook", circle=kitchen), user=bob
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.TACTICAL,
+            started_at=timezone.now(),
+            secretary=ada,
+        )
+        meeting.attendees.set([ada, bob])
+        tension = Tension.objects.create(circle=kitchen, owner=bob, title="Knives")
+        added, done = threading.Event(), threading.Event()
+
+        def owner():
+            # Like the owner's request, its transaction still open
+            with transaction.atomic():
+                Tension.objects.select_for_update().get(pk=tension.pk)
+                item = AgendaItem.objects.create(
+                    meeting=meeting, position=1, owner=bob, label="Knives"
+                )
+                Tension.objects.filter(pk=tension.pk).update(agenda_item=item)
+                added.set()
+                done.wait(1)  # The secretary adds it meanwhile, or waits
+            connection.close()
+
+        def secretary():
+            self.client.force_login(ada)
+            self.client.post(
+                f"/meetings/{meeting.pk}/agenda/tensions/", {"tensions": [tension.pk]}
+            )
+            done.set()
+            connection.close()
+
+        threads = [threading.Thread(target=owner), threading.Thread(target=secretary)]
+        threads[0].start()
+        added.wait(5)
+        threads[1].start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(meeting.agenda_items.count(), 1)

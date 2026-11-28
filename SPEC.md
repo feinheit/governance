@@ -1055,9 +1055,9 @@ Deliberately not modelled:
   it and have its rights (the Circle Leads not anymore), the backup
   went instead of including the tensions, a removed circle's or one turned back into a
   role passes its open tensions to the super-circle's inbox (also
-  those of the proposals it withdraws), all done. Risks left: private tensions of people who left stay forever
-  (see "Tensions piling up"), two people
-  adding the same tension to an agenda at once).
+  those of the proposals it withdraws), all done, also adding the same tension to an agenda twice at once
+  (locked). Private tensions of people who left stay forever: nobody
+  else sees them, not in meetings either (decided 2026-11-28).
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the

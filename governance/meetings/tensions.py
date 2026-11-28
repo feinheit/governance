@@ -11,6 +11,7 @@ the meeting.
 import datetime as dt
 
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -227,18 +228,24 @@ def agenda_tensions(request, pk):
         raise PermissionDenied
     tensions = inbox(request.user, meeting)
     if request.method == "POST":
-        selected = tensions.filter(
-            pk__in=[v for v in request.POST.getlist("tensions") if v.isdigit()]
-        )
-        last = max((item.position for item in meeting.agenda_items.all()), default=0)
-        for position, tension in enumerate(selected, last + 1):
-            tension.agenda_item = AgendaItem.objects.create(
-                meeting=meeting,
-                position=position,
-                owner=tension.owner,
-                label=Truncator(tension.title).chars(500),
+        with transaction.atomic():
+            # Locked: added at the same time by somebody else (its owner and
+            # the secretary), they aren't in the inbox anymore when the lock
+            # is released
+            selected = tensions.filter(
+                pk__in=[v for v in request.POST.getlist("tensions") if v.isdigit()]
+            ).select_for_update(of=("self",))
+            last = max(
+                (item.position for item in meeting.agenda_items.all()), default=0
             )
-            tension.save(update_fields=["agenda_item"])
+            for position, tension in enumerate(selected, last + 1):
+                tension.agenda_item = AgendaItem.objects.create(
+                    meeting=meeting,
+                    position=position,
+                    owner=tension.owner,
+                    label=Truncator(tension.title).chars(500),
+                )
+                tension.save(update_fields=["agenda_item"])
         return redirect(meeting)
     return render(
         request,
