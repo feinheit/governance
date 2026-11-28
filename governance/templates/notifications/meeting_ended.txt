@@ -13,7 +13,7 @@
 * {{ election.role }}: {% if election.user %}{{ election.user }} ({% blocktranslate with date=election.term_ends_on|date:"SHORT_DATE_FORMAT" %}until {{ date }}{% endblocktranslate %}{% if election.role.archived_on %}, {% translate "the role doesn't exist anymore" %}{% endif %}){% else %}{% translate "nobody, the role stays unfilled" %}{% endif %}{% endfor %}
 {% endif %}{% if meeting.minutes %}
 {% translate "Notes" %}:
-{{ meeting.minutes }}
+{{ meeting.minutes|plain_mentions }}
 {% endif %}
 {{ url }}
 {% endautoescape %}

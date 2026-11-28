@@ -198,6 +198,7 @@ class TacticalTest(TestCase):
             meeting=meeting, label="Now", outcome=mention
         )
         meeting.step = "tensions"
+        meeting.minutes = f"Ask @[Old name](role:{self.cook.pk})"
         meeting.save()
         response = self.client.get(url)
         self.assertContains(response, link, count=2)  # Results, current item
@@ -207,6 +208,7 @@ class TacticalTest(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(f"/meetings/{meeting.pk}/end/")
         self.assertIn("@Cook buys knives", mail.outbox[0].body)
+        self.assertIn("Ask @Cook", mail.outbox[0].body)  # The notes
 
     def test_earlier_outcomes(self):
         """Progress updates show the last three tactical meetings' outcomes,
