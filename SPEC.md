@@ -181,7 +181,9 @@ proposals' changes, tensions, outcomes, minutes, responses, the policies
 of domains) if exactly one active role has the name, else exactly one
 of the text's circle (the proposal's, tension's, meeting's, the domain's
 role's: "@Facilitator" is its circle's), ignoring case and the longest
-name first; others stay plain (decided 2026-11-26).
+name first (also when ambiguous: "@Marketing Lead" of two circles stays
+plain, not "@Marketing" followed by "Lead"); others stay plain, as do
+"@" in code, links and URLs (decided 2026-11-26).
 
 **Text** is light Markdown in plain textareas, no rich text editor.
 

@@ -61,3 +61,19 @@ class MentionsTest(TestCase):
         self.assertEqual(
             link_mentions("Ask @Marketing Lead", org.pk), "Ask @Marketing Lead"
         )
+
+    def test_not_in_urls_links_or_code(self):
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        for text in [
+            "See https://social.example/@Cook for news",
+            "[ask @Cook](https://example.com/)",
+            "Type `@Cook` to mention",
+            "```\n@Cook\n```",
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(link_mentions(text), text)
+        self.assertEqual(
+            link_mentions("`code` and @Cook"),
+            f"`code` and @[Cook](role:{cook.pk})",
+        )

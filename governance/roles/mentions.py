@@ -17,6 +17,8 @@ MENTION = re.compile(r"@\[([^\]]*)\]\(role:(\d+)\)")
 # An "@" which may start a role's name: not in an email address or a word,
 # not a mention or a link's text already
 PLAIN = re.compile(r"(?<![\w@\[])@(?!\[)")
+# Where an "@" isn't a mention: code, links (also their text) and URLs
+VERBATIM = re.compile(r"(`+).*?\1|\[[^\]]*\]\([^)]*\)|<[^>\s]+>|\w+://\S+", re.DOTALL)
 
 
 def link_mentions(text, circle_id=None):
@@ -44,10 +46,11 @@ def link_mentions(text, circle_id=None):
         names.append((key, len(roles[0][1]), found[0][:2] if len(found) == 1 else None))
     names.sort(key=lambda item: -len(item[0]))
 
+    verbatim = [match.span() for match in VERBATIM.finditer(text)]
     result, position = [], 0
     for match in PLAIN.finditer(text):
         start = match.end()
-        if start < position:
+        if start < position or any(a < start <= b for a, b in verbatim):
             continue
         for key, length, role in names:
             end = start + length
