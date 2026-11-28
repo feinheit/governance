@@ -39,8 +39,9 @@ def link_mentions(text, circle_id=None):
             if len(roles) == 1
             else [role for role in roles if circle_id and role[2] == circle_id]
         )
-        if len(found) == 1:
-            names.append((key, found[0][:2]))
+        # Ambiguous names match too, and stay plain: "@Marketing Lead" isn't
+        # "@Marketing" followed by "Lead"
+        names.append((key, len(roles[0][1]), found[0][:2] if len(found) == 1 else None))
     names.sort(key=lambda item: -len(item[0]))
 
     result, position = [], 0
@@ -48,13 +49,17 @@ def link_mentions(text, circle_id=None):
         start = match.end()
         if start < position:
             continue
-        for key, (pk, name) in names:
-            end = start + len(name)
+        for key, length, role in names:
+            end = start + length
             if text[start:end].casefold() == key and not (
                 end < len(text) and (text[end].isalnum() or text[end] == "_")
             ):
-                result.append(f"{text[position : match.start()]}@[{name}](role:{pk})")
-                position = end
+                if role:
+                    pk, name = role
+                    result.append(
+                        f"{text[position : match.start()]}@[{name}](role:{pk})"
+                    )
+                    position = end
                 break
     return "".join(result) + text[position:]
 

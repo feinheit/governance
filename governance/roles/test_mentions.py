@@ -50,3 +50,14 @@ class MentionsTest(TestCase):
         ]:
             with self.subTest(text=text):
                 self.assertEqual(link_mentions(text), text)
+
+    def test_ambiguous_longer_name_wins(self):
+        org = Role.objects.create(name="Org", is_circle=True)
+        sales = Role.objects.create(name="Sales", circle=org, is_circle=True)
+        web = Role.objects.create(name="Web", circle=org, is_circle=True)
+        Role.objects.create(name="Marketing", circle=org)
+        Role.objects.create(name="Marketing Lead", circle=sales)
+        Role.objects.create(name="Marketing Lead", circle=web)
+        self.assertEqual(
+            link_mentions("Ask @Marketing Lead", org.pk), "Ask @Marketing Lead"
+        )
