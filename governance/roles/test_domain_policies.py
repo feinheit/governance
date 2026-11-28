@@ -250,3 +250,33 @@ class DomainPoliciesTest(TestCase):
         response = self.client.get(f"/history/?role={self.admin.pk}")
         self.assertContains(response, "Changed directly")
         self.assertNotContains(response, ">Proposal</span>")
+
+
+class DomainTextMigrationTest(TestCase):
+    def test_migration(self):
+        """Policies archived with their domain before get its last text from
+        the audit log"""
+        from importlib import import_module
+
+        from django.apps import apps
+
+        from governance.audit.models import LoggedAction
+
+        migration = import_module("governance.roles.migrations.0008_policy_domain_text")
+        LoggedAction.objects.all().delete()
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        fridge = Domain.objects.create(role=cook, text="The fridge")
+        fridge.text = "The big fridge"
+        fridge.save()
+        labels = Policy.objects.create(role=cook, domain=fridge, title="Labels")
+        Policy.objects.filter(pk=labels.pk).update(archived_on="2026-11-01")
+        fridge.delete()
+        other = Policy.objects.create(role=kitchen, title="Noise")
+
+        migration.domain_texts(apps, None)
+        labels.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual(
+            (labels.domain_text, other.domain_text), ("The big fridge", "")
+        )

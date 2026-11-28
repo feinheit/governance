@@ -1340,3 +1340,24 @@ class DraftingTest(TestCase):
         self.client.force_login(self.ada)
         response = self.client.get(proposal.get_absolute_url())
         self.assertContains(response, "Adopting the proposal archives these policies")
+
+    def test_archived_policies_keep_their_domain(self):
+        """Policies archived with their domain still say which it was"""
+        fridge = Domain.objects.create(role=self.cook, text="The fridge")
+        labels = Policy.objects.create(role=self.cook, domain=fridge, title="Labels")
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension="Less",
+            created_at=timezone.now(),
+            instructions=[
+                {"op": "remove", "path": f"/roles/{self.cook.pk}/domains/{fridge.pk}"}
+            ],
+        )
+        adopt(proposal)
+        labels.refresh_from_db()
+        self.assertTrue(labels.archived_on)
+        self.client.force_login(self.ada)
+        self.assertContains(self.client.get(labels.get_absolute_url()), "The fridge")
+        response = self.client.get(f"/api/policies/{labels.pk}/")
+        self.assertEqual(response.json()["domain"], "The fridge")

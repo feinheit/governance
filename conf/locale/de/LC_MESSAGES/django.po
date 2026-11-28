@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 00:38+0100\n"
+"POT-Creation-Date: 2026-11-29 00:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1933,6 +1933,10 @@ msgstr "Domains"
 #: governance/roles/models.py
 msgid "body"
 msgstr "Text"
+
+#: governance/roles/models.py
+msgid "domain text"
+msgstr "Text der Domain"
 
 #: governance/roles/models.py
 msgid "policies"

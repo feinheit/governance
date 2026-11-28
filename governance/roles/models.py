@@ -288,6 +288,9 @@ class Policy(models.Model):
         related_name="policies",
         verbose_name=_("domain"),
     )
+    # The domain's text once it's removed (archived policies keep saying
+    # which domain they regulated; the history reads it too)
+    domain_text = models.TextField(_("domain text"), blank=True)
     position = models.PositiveIntegerField(_("position"), default=0)
     archived_on = models.DateField(_("archived on"), null=True, blank=True)
     glassfrog_id = models.BigIntegerField(
@@ -306,6 +309,11 @@ class Policy(models.Model):
 
     def get_absolute_url(self):
         return reverse("policy", kwargs={"pk": self.pk})
+
+    @property
+    def domain_name(self):
+        """The regulated domain's text, also when it was removed"""
+        return self.domain.text if self.domain else self.domain_text
 
 
 class AssignmentQuerySet(models.QuerySet):

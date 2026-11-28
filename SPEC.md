@@ -377,7 +377,8 @@ rule.
   users and the person making the change. They move with their role,
   and are archived with it, with its circle or with their domain (the
   proposal removing them lists them, `consequences()`, like a removed
-  circle's policies). Only the role changes them:
+  circle's policies); removing the domain keeps its text on its
+  policies (`Policy.domain_text`, also read by the history). Only the role changes them:
   the circle's proposals don't, they may remove the domain. A role
   becoming a circle keeps them as the circle's own policies, which its
   governance changes from then on (a decision); turning back into a role
@@ -1085,9 +1086,7 @@ Deliberately not modelled:
   today's names, core roles' items are archived with them). Its risks,
   open: a mention resolved to the circle's role ("@Facilitator")
   keeps pointing there when its text moves to another circle; ad hoc
-  tactical meetings don't resolve shared names (no circle); archived
-  policies lose their domain when it's deleted (`SET_NULL`, the history
-  keeps it);
+  tactical meetings don't resolve shared names (no circle);
   deactivating somebody in the admin doesn't `lock_structure()`, and
   `end_assignments_of()` may end a Circle Lead's assignment twice
   (harmless today); a running regular tactical meeting keeps the roles

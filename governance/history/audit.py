@@ -176,8 +176,11 @@ def structure(rows, assignments, day):
                 # A role's policy for its domains, with the domain's text
                 # (the backfill's rows have it, backfill._policy_row())
                 "domain": _int(data.get("domain_id")),
+                # Removed domains: their text, kept on their policies
+                # (Policy.domain_text, the backfill's rows have it too)
                 "domain_text": domain_texts.get(_int(data.get("domain_id")))
-                or data.get("domain_text"),
+                or data.get("domain_text")
+                or None,
             }
             for pk, data in rows.get("policies", {}).items()
             if _active(data, day)

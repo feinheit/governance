@@ -18,8 +18,8 @@
           >{% if policy.role.is_circle %}{% translate "circle" %}{% else %}{% translate "role" %}{% endif %}</span> <a
             href="{{ policy.role.get_absolute_url }}"
           >{{ policy.role }}</a></span>
-        {% if policy.domain %}<span><span class="wb-meta-label">{% translate "domain" %}</span>
-            {{ policy.domain }}</span>{% endif %}
+        {% if policy.domain_name %}<span><span class="wb-meta-label">{% translate "domain" %}</span>
+            {{ policy.domain_name }}</span>{% endif %}
       </div>
     </div>
   </div>

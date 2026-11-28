@@ -605,7 +605,7 @@ def policy_out(policy):
         "circle_id": circle.pk if circle else None,
         "circle": circle.name if circle else "",
         "domain_id": policy.domain_id,
-        "domain": policy.domain.text if policy.domain else "",
+        "domain": policy.domain_name,
         "url": absolute(policy),
     }
 

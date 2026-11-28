@@ -356,10 +356,12 @@ class Applier:
             return
         if op == "remove":
             if model is Domain:
-                # The role's policies regulating it go with it
+                # The role's policies regulating it go with it, all keep
+                # its text
                 policies = obj.policies.active()
                 self.policies.update(policies)
                 policies.update(archived_on=self.day)
+                obj.policies.update(domain_text=obj.text)
             obj.delete()
             if NEW_KEY.fullmatch(key):
                 self.created[f"{kind}/{key}"] = None
