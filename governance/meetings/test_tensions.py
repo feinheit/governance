@@ -264,6 +264,17 @@ class TensionInboxTest(TestCase):
         self.kitchen.save()
         self.tension(self.bob, "Knives dull")
         self.tension(self.bob, "Salary", is_private=True)
+        # Drafted into a proposal, which closing the circle withdraws
+        self.tension(
+            self.bob,
+            "Bread",
+            proposal=Proposal.objects.create(
+                circle=self.kitchen,
+                proposer=self.bob,
+                tension="Bread",
+                created_at=timezone.now(),
+            ),
+        )
         meeting = self.start()
         AgendaItem.objects.create(meeting=meeting, label="Oven broken", owner=self.bob)
         circle = (
@@ -284,11 +295,13 @@ class TensionInboxTest(TestCase):
 
     def test_circle_removed(self):
         """A removed circle's open tensions go into the inbox of the circle
-        above, also those of its meeting ending"""
+        above, also those of its meeting ending and those of proposals
+        withdrawn"""
         anchor = self.closing({"op": "remove", "path": f"/roles/{self.kitchen.pk}"})
         self.assertEqual(
             sorted(Tension.objects.open().values_list("title", "circle")),
             [
+                ("Bread", anchor.pk),
                 ("Knives dull", anchor.pk),
                 ("Oven broken", anchor.pk),
                 ("Salary", anchor.pk),
@@ -307,6 +320,7 @@ class TensionInboxTest(TestCase):
         self.assertEqual(
             sorted(Tension.objects.open().values_list("title", "circle")),
             [
+                ("Bread", anchor.pk),
                 ("Knives dull", anchor.pk),
                 ("Oven broken", anchor.pk),
                 ("Salary", anchor.pk),

@@ -710,8 +710,8 @@ def adopt(proposal):
 def close_circles(circles, adopted):
     """Circles and roles removed, circles turned back into roles: their open
     proposals (also those for inside a role) are withdrawn, their running
-    meetings end, their open tensions (also those of the meetings) go into
-    the inbox of the circle above"""
+    meetings end, their open tensions (also those of the meetings and of
+    the proposals) go into the inbox of the circle above"""
     from governance.meetings.activity import end_meeting
     from governance.meetings.models import Meeting, Tension
     from governance.proposals.process import withdraw
@@ -723,10 +723,13 @@ def close_circles(circles, adopted):
     )
     if adopted is not None:
         proposals = proposals.exclude(pk=adopted.pk)
-    for proposal in proposals.select_related("circle", "proposer"):
+    withdrawn = list(proposals.select_related("circle", "proposer"))
+    for proposal in withdrawn:
         withdraw(proposal)
         # Their proposers learn why
         transaction.on_commit(partial(mails.proposal_withdrawn, proposal, adopted))
+    # Tensions drafted into them go up with the open ones
+    Tension.objects.filter(proposal__in=withdrawn).update(proposal=None)
     for meeting in Meeting.objects.filter(circle__in=circles).running():
         end_meeting(meeting)
     closed = {circle.pk for circle in circles}

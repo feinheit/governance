@@ -525,7 +525,7 @@ turns the other unprocessed items without a proposal into tensions of
 their owners (`return_to_inbox()`; not elections, `AgendaItem.is_election`,
 added again while due; ad hoc tactical meetings have no inbox). A
 circle removed or turned back into a role passes its open tensions,
-also those of its meeting ending, to the inbox of the circle above
+also those of its meeting ending and of the proposals it withdraws, to the inbox of the circle above
 (`close_circles()`, decided 2026-11-28); a capture in the meeting links
 the tension to its proposal like a draft, removing the item leaves it
 with the proposal waiting for a meeting.
@@ -1054,10 +1054,9 @@ Deliberately not modelled:
   filling a Secretary or Facilitator without being assigned propose from
   it and have its rights (the Circle Leads not anymore), the backup
   went instead of including the tensions, a removed circle's or one turned back into a
-  role passes its open tensions to the super-circle's inbox, all
-  done. Risks left: private tensions of people who left stay forever
-  (see "Tensions piling up"), tensions drafted into proposals which a
-  circle's removal withdraws stay with the withdrawn draft, two people
+  role passes its open tensions to the super-circle's inbox (also
+  those of the proposals it withdraws), all done. Risks left: private tensions of people who left stay forever
+  (see "Tensions piling up"), two people
   adding the same tension to an agenda at once).
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the

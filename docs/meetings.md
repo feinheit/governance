@@ -68,7 +68,8 @@ Removing the item from the agenda puts the tension back. When the
 meeting ends, the items left unprocessed go into the inbox, also those
 added in the meeting; not proposals (they wait for the next meeting) or
 elections. When a circle is removed or turns back into a role, its
-tensions go into the inbox of the circle above.
+tensions go into the inbox of the circle above, also those of the proposals
+withdrawn with it.
 
 ## Governance meeting
 
