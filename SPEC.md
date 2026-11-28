@@ -1087,9 +1087,7 @@ Deliberately not modelled:
   open: a mention resolved to the circle's role ("@Facilitator")
   keeps pointing there when its text moves to another circle; ad hoc
   tactical meetings don't resolve shared names (no circle);
-  deactivating somebody in the admin doesn't `lock_structure()`, and
-  `end_assignments_of()` may end a Circle Lead's assignment twice
-  (harmless today); a running regular tactical meeting keeps the roles
+  a running regular tactical meeting keeps the roles
   invited when it started.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the

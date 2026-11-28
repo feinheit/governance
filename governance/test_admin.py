@@ -215,3 +215,43 @@ class DeleteUserTest(TestCase):
         # Not in bulk
         response = self.client.get(reverse("admin:accounts_user_changelist"))
         self.assertNotContains(response, "delete_selected")
+
+
+class DeactivateLockingTest(TestCase):
+    def test_locks_and_ends_each_assignment_once(self):
+        """Deactivating waits for adoptions running at the same moment, like
+        the assignment views, and ends each assignment once"""
+        import datetime as dt
+        from unittest.mock import patch
+
+        from governance.roles.assignments import (
+            end_assignments_of,
+            sync_circle_role_leads,
+        )
+
+        eve = User.objects.create_user("eve@example.com", full_name="Eve")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        since = dt.date(2026, 1, 1)
+        Assignment.objects.create(
+            role=bakery.roles.get(core_role="lead"), user=eve, starts_on=since
+        )
+        sync_circle_role_leads(bakery, since)
+
+        ended = []
+        end = Assignment.end
+
+        def counting(assignment, day):
+            ended.append(assignment.pk)
+            end(assignment, day)
+
+        with (
+            patch("governance.roles.assignments.lock_structure") as lock,
+            patch.object(Assignment, "end", counting),
+        ):
+            end_assignments_of(eve, timezone.localdate())
+        lock.assert_called_once()
+        self.assertEqual(len(ended), len(set(ended)))
+        self.assertFalse(Assignment.objects.current().filter(user=eve).exists())

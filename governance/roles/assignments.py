@@ -13,7 +13,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 from governance.accounts.models import User
 from governance.forms import ModelForm, next_url
 from governance.history.update import update_today
-from governance.locking import locking_structure
+from governance.locking import lock_structure, locking_structure
 from governance.notifications import mails
 from governance.notifications.role_leads import announce
 from governance.roles.constitution import LEAD, REP
@@ -54,6 +54,8 @@ def sync_circle_role_leads(circle, day):
 def end_assignments_of(user, day):
     """Somebody leaves (deactivated): their roles end, like removing them
     one by one, a Circle Lead's role in the super-circle too"""
+    # After adoptions running at the same moment, like the assignment views
+    lock_structure()
     assignments = list(
         Assignment.objects.current().filter(user=user).select_related("role__circle")
     )
@@ -61,6 +63,10 @@ def end_assignments_of(user, day):
     before = reps_leading_their_circle()
     with announce(circles):
         for assignment in assignments:
+            if not Assignment.objects.current(on=day).filter(pk=assignment.pk).exists():
+                # Ended meanwhile: a Circle Lead's role in the super-circle
+                # with the circle's (after_change())
+                continue
             assignment.end(day)
             after_change(assignment.role, day)
         # Nobody to warn here
