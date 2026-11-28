@@ -813,31 +813,6 @@ class CLITest(TestCase):
         self.assertEqual(data["links"][0]["url"], "https://tasks.example.com/1")
         self.assertEqual(data["secretary"], "Bob")
 
-    def test_backup(self):
-        """Printed, or a file per role written into a directory; the people
-        only when asked for"""
-        data = json.loads(self.gov("backup").output)
-        self.assertIn("Cook", [role["name"] for role in data["roles"]])
-        self.assertNotIn("people", data)
-        directory = self.directory / "backup"
-        self.gov("backup", directory, "--with-people")
-        cook = directory / "roles" / f"{self.cook.pk}.json"
-        self.assertEqual(json.loads(cook.read_text())["name"], "Cook")
-        self.assertIn("ada@example.com", (directory / "people.json").read_text())
-        self.assertEqual(json.loads((directory / "meetings.json").read_text()), [])
-        markdown = (directory / "governance.md").read_text()
-        self.assertIn("Cooking soup", markdown)
-        self.assertIn("Ada", markdown)  # With the people
-        # Files by ID: a renamed role keeps its file. Each run replaces the
-        # files, the people go when not asked for
-        (directory / "roles" / "999.json").write_text("{}")
-        Role.objects.filter(pk=self.cook.pk).update(name="Chef")
-        self.gov("backup", directory)
-        self.assertEqual(json.loads(cook.read_text())["name"], "Chef")
-        self.assertFalse((directory / "roles" / "999.json").exists())
-        self.assertFalse((directory / "people.json").exists())
-        self.assertNotIn("Ada", (directory / "governance.md").read_text())
-
     def test_tokens_and_logout(self):
         """gov tokens lists and revokes tokens, gov logout revokes gov's own"""
         laptop, _secret = APIToken.create_for(
@@ -888,14 +863,14 @@ class CLITest(TestCase):
         self.assertTrue(APIToken.objects.filter(pk=token.pk).exists())
 
     def test_token_from_the_environment(self):
-        """GOVERNANCE_URL and GOVERNANCE_TOKEN need no login, e.g. for the
-        daily backup on a server"""
+        """GOVERNANCE_URL and GOVERNANCE_TOKEN need no login, e.g. for
+        scripts on a server"""
         _token, token = APIToken.create_for(
-            user=self.ada, title="Backup", access="read"
+            user=self.ada, title="Script", access="read"
         )
         result = CliRunner().invoke(
             gov.cli,
-            ["backup"],
+            ["roles", "show", str(self.cook.pk)],
             env={"GOVERNANCE_URL": "http://testserver", "GOVERNANCE_TOKEN": token},
         )
         self.assertEqual(result.exit_code, 0, result.output)

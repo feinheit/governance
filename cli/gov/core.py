@@ -381,7 +381,7 @@ def _config():
 
     GOVERNANCE_URL selects another installation gov is logged in to, e.g. for
     the commands of one terminal; with GOVERNANCE_TOKEN too it needs no
-    login, e.g. on a server (``scripts/fetch_backup.py``)."""
+    login, e.g. in scripts."""
     url = current_installation()
     token = os.environ.get("GOVERNANCE_TOKEN") or read_config()["installations"].get(
         url, {}

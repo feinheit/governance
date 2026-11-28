@@ -79,7 +79,7 @@ class User(AbstractBaseUser):
 
 # Created on the API tokens page or by `gov login` (/cli-login/), which asks
 # for a new one through the browser when the old one expired. Each use
-# extends it: a token in use (e.g. of the daily backup) stays valid, one
+# extends it: a token in use (e.g. of a script) stays valid, one
 # nobody uses expires.
 API_TOKEN_LIFETIME = dt.timedelta(days=30)
 

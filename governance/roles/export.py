@@ -21,7 +21,7 @@ def plain_mentions(text):
 
 def governance_markdown(*, with_people=False):
     """Who holds the roles only when asked for: personal data. No date: the
-    download's file name has it, the backup's git history too"""
+    download's file name has it"""
     circles = Role.objects.depth_first()
     role_leads = {}
     leads = {}

@@ -910,32 +910,9 @@ author, `process.response_summary()`). The API only
 changes the user's own drafts: the secretary amends others' proposals in a
 running meeting's page, not through scripts.
 
-`GET backup/` is the JSON backup (`backup.py`), what the token's user
-sees, organized by role (decided 2026-11-08): `roles`, all of them
-(archived ones too) ordered by ID, each with its circle's ID,
-accountabilities, domains, policies (archived ones too, each with its
-history), `role_leads` (the assignments, past ones too), metrics,
-checklist items, links, its `history` (the `Change`s since 2018) and,
-as the circle of, its `proposals` (with responses, anonymous like on the
-page except questions and concerns, also earlier consents with a text,
-without others' drafts), its `tensions` (the inbox and those on agendas
-or drafted, without others' private ones, decided 2026-11-28) and
-`meetings` (with agenda, elections);
-`meetings` without a circle (ad hoc tactical meetings); `people` only
-with `?people=true`, the rest refers to them by ID. The models' field
-names and GlassFrog IDs. `gov backup DIR --with-people` writes a file
-per role named by its ID (`roles/<id>.json`: a renamed role keeps its
-file, `git log roles/34.json` shows its whole life, decided 2026-11-08),
-`meetings.json`, `people.json` and `governance.md` (the Markdown export,
-to read; its daily diff reads like a changelog). Each run replaces the
-files: `roles/` is emptied first, `people.json` removed without the
-people. `scripts/fetch_backup.py REPO` runs it and commits everything
-daily (`git add --all`) to a git repository, like the GlassFrog export
-before (the backlog has the rest). Stable order for small diffs: lists by ID (moving or
-reordering changes a field), the history by day, keys sorted;
-`governance.md` in the organization's order with the ID breaking ties
-(the Markdown has no date: the download's file name has it).
-The current state for reading is the Markdown export, exact IDs come
+The JSON backup (`GET backup/`, `gov backup`, `scripts/fetch_backup.py`)
+was removed (decided 2026-11-28): only what the token's user sees, never
+automated, the database has backups of its own. The current state for reading is the Markdown export, exact IDs come
 from `gov search --json` and `gov roles show --json`. Roles filled
 without being assigned (1.4.2, 5.3.6) are in `/api/me/` and in the
 `role_leads` of roles and meetings with `filled_as` ("lead",
@@ -947,7 +924,7 @@ write; an expired token is replaced there too, installations redirecting
 the API permanently to another host over HTTPS move in the configuration,
 following the redirect would drop the token), `gov logout` revokes its token and forgets the installation,
 `gov tokens` (list, delete) the user's tokens, `gov me`, `gov circles`, `gov roles show`, `gov policies`,
-`gov roles context`, `gov domains`, `gov export`, `gov backup`, `gov constitution`, `gov search`, `gov links`, `gov notes`, `gov metrics` and `gov checklist`
+`gov roles context`, `gov domains`, `gov export`, `gov constitution`, `gov search`, `gov links`, `gov notes`, `gov metrics` and `gov checklist`
 (list, add, update, remove), `gov meetings` (list, show) and `gov proposals` (list, show,
 create, update, publish; open, consent, request-meeting, comment). The Claude Code skill `governance-proposal`
 (`cli/gov/skills/`, `gov skills install` links them into Claude Code) prepares a draft from a tension with it; publishing stays
@@ -1076,7 +1053,7 @@ Deliberately not modelled:
   don't change or delete others' tensions (nor read private ones), those
   filling a Secretary or Facilitator without being assigned propose from
   it and have its rights (the Circle Leads not anymore), the backup
-  includes the tensions (not others' private ones, like drafts), a removed circle's or one turned back into a
+  went instead of including the tensions, a removed circle's or one turned back into a
   role passes its open tensions to the super-circle's inbox, all
   done. Risks left: private tensions of people who left stay forever
   (see "Tensions piling up"), tensions drafted into proposals which a

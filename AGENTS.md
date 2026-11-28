@@ -209,8 +209,7 @@ tests use it). Section 1 of `SPEC.md` describes the export
 (`~/projects/glassfrog`, `feinheit/glassfrog`, private, no longer
 updated). Our governance data never goes into this repository: no
 exports, fixtures or test data from it, no real names. Tests and
-examples use made-up circles, roles and people. `scripts/fetch_backup.py`
-commits the app's JSON backup daily to a git repository instead.
+examples use made-up circles, roles and people.
 
 # Conventions
 
