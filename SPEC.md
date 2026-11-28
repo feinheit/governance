@@ -167,6 +167,9 @@ accountability texts are known where proposals or `roles.json` have them.
   Lead's), they aren't moved to the circle. Links and notes are one
   card on the role's page, one list anybody orders (they share their
   `position`, new ones last: `editing.references()`).
+  A circle turning back into a role archives its core roles with their
+  metrics and checklist items: they were reported inside the circle
+  (decided 2026-11-28).
 - **Users**: everybody named in GlassFrog's data, matched by email,
   people who left as inactive users. Afterwards admins add people, and
   deactivate those who leave in the Django admin, which ends their
@@ -1068,6 +1071,23 @@ Deliberately not modelled:
   those of the proposals it withdraws), all done, also adding the same tension to an agenda twice at once
   (locked). Private tensions of people who left stay forever: nobody
   else sees them, not in meetings either (decided 2026-11-28).
+  Round of 2026-11-28 on mentions, items, domain policies and the admin
+  (its bugs fixed: an ambiguous longer name linked a shorter one, "@" in
+  URLs, links and code, the notes in the mail at a meeting's end and
+  `gov`'s texts showed the mention syntax; decided: roles a proposal adds
+  are linked when adopting, earlier names stay plain, the history shows
+  today's names, core roles' items are archived with them). Its risks,
+  open: role names with "]" make mentions which don't render (forbid the
+  character?); a mention resolved to the circle's role ("@Facilitator")
+  keeps pointing there when its text moves to another circle; ad hoc
+  tactical meetings don't resolve shared names (no circle); archived
+  policies lose their domain when it's deleted (`SET_NULL`, the history
+  keeps it); a domain policy added after a published proposal removing
+  its domain is archived without the proposal's consequences listing it;
+  deactivating somebody in the admin doesn't `lock_structure()`, and
+  `end_assignments_of()` may end a Circle Lead's assignment twice
+  (harmless today); a running regular tactical meeting keeps the roles
+  invited when it started.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
