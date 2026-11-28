@@ -392,6 +392,20 @@ class AffectedTest(TestCase):
             end_meeting(meeting)
         self.assertEqual(sorted(m.to[0] for m in mail.outbox), expected)
 
+        # Without Secretary, whoever fills the role hears it (5.3.6)
+        Assignment.objects.filter(user=sam).delete()
+        Assignment.objects.create(
+            role=oven.roles.get(core_role="facilitator"), user=hal
+        )
+        mail.outbox = []
+        porter = Role.objects.create(name="Porter", circle=kitchen)
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(move(porter))
+        self.assertEqual(
+            sorted(m.to[0] for m in mail.outbox),
+            ["ada@example.com", "hal@example.com", "lou@example.com"],
+        )
+
     def test_moved_out_of_a_sub_circle(self):
         """Like moving into it: the sub-circle's Secretary and Circle Leads
         hear about it"""

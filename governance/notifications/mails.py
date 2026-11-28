@@ -186,10 +186,10 @@ def response_given(response):
 
 
 def moved_between(proposals):
-    """The Secretaries and Circle Leads of the sub-circles the proposals
-    moved roles or policies into or out of: the Secretary invites them to
-    meetings"""
-    from governance.roles.models import Assignment, Role
+    """The (acting) Secretaries and Circle Leads of the sub-circles the
+    proposals moved roles or policies into or out of: the Secretary invites
+    them to meetings"""
+    from governance.roles.models import Role
 
     pks = {
         match[1]
@@ -203,9 +203,15 @@ def moved_between(proposals):
         if match
     }
     circles = list(Role.objects.filter(pk__in=pks))
-    secretaries = Assignment.objects.current().of_core_role(SECRETARY, circles)
-    leads = [user.pk for circle in circles for user in circle_leads(circle)]
-    return Q(pk__in=secretaries.values("user")) | Q(pk__in=leads)
+    # Also whoever fills an unfilled Secretary (5.3.6)
+    return Q(
+        pk__in=[
+            user.pk
+            for circle in circles
+            for users in [acting_secretaries(circle), circle_leads(circle)]
+            for user in users
+        ]
+    )
 
 
 def proposal_adopted(proposal, members_before=()):

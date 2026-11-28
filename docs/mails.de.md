@@ -14,7 +14,7 @@ die Mails "Zu allem in allen Kreisen" gewählt haben.
 | Er wird zurückgezogen | Dieselben |
 | Er kann an der Frist nicht asynchron angenommen werden und wartet auf ein Meeting | Dieselben |
 | Eine inzwischen angenommene Änderung steht im Konflikt damit: wieder ein Entwurf | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
-| Er wird asynchron angenommen (mit der letzten Zustimmung oder an der Frist) | Dieselben, dazu wer Rollen hat, die er entfernt oder wegschiebt, und die Secretaries und Circle Leads der Sub-Kreise, in die oder aus denen er Rollen oder Policies verschiebt |
+| Er wird asynchron angenommen (mit der letzten Zustimmung oder an der Frist) | Dieselben, dazu wer Rollen hat, die er entfernt oder wegschiebt, und wer in den Sub-Kreisen Secretary ist (sonst Facilitator) und ihre Circle Leads, in die oder aus denen er Rollen oder Policies verschiebt |
 | Eine Frage oder ein Kommentar | Wer ihn vorschlägt |
 | Die Antwort darauf | Wer gefragt oder kommentiert hat (noch Mitglieder des Kreises) |
 | Jemand wünscht ein Meeting | Wer ihn vorschlägt und wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
@@ -42,7 +42,7 @@ Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht h
 
 | Wann | Wer eine Mail erhält |
 |---|---|
-| Ein Meeting endet, mit Ergebnissen oder Notizen | Die Teilnehmenden, die Mitglieder des Kreises, "Alles"; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert, entfernt oder weggeschoben haben, und die Secretaries und Circle Leads der Sub-Kreise, in die oder aus denen sie Rollen oder Policies verschieben |
+| Ein Meeting endet, mit Ergebnissen oder Notizen | Die Teilnehmenden, die Mitglieder des Kreises, "Alles"; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert, entfernt oder weggeschoben haben, und wer in den Sub-Kreisen Secretary ist (sonst Facilitator) und ihre Circle Leads, in die oder aus denen sie Rollen oder Policies verschieben |
 | Wahlen stehen an (montags) | Wer Facilitator ist (sonst Secretary, sonst die Circle Leads), in jedem Kreis mit Amtszeiten, die in 14 Tagen enden, unbesetzten gewählten Rollen (nicht Circle Rep, die Rolle darf unbesetzt bleiben) oder Rollen ohne Amtszeit |
 
 Im Meeting angenommene Vorschläge und Wahlen kommen mit seinen

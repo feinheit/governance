@@ -14,7 +14,7 @@ everything in all circles" in their settings.
 | The proposer withdraws it | The same |
 | It can't be adopted async at the deadline and waits for a meeting | The same |
 | A change adopted meanwhile conflicts with it: back to the proposer's draft | The same (the link to the draft only the proposer) |
-| It's adopted async (by the last consent or at the deadline) | The same, and the Role Leads of roles it removes or moves away, and the Secretaries and Circle Leads of sub-circles it moves roles or policies into or out of |
+| It's adopted async (by the last consent or at the deadline) | The same, and the Role Leads of roles it removes or moves away, and the Secretaries (else the Facilitators) and Circle Leads of sub-circles it moves roles or policies into or out of |
 | A question or comment | The proposer |
 | The proposer answers | Who asked or commented (still members of the circle) |
 | Somebody asks for a meeting | The proposer and the circle's Secretary (else the Facilitator, else the Circle Leads) |
@@ -42,7 +42,7 @@ These mails and those about policies for domains name who changed them, unless i
 
 | When | Who gets a mail |
 |---|---|
-| A meeting ends, with outputs or notes | The attendees, the circle's members, "everything"; for adopted proposals also the Role Leads of roles they changed, removed or moved away, and the Secretaries and Circle Leads of sub-circles they move roles or policies into or out of |
+| A meeting ends, with outputs or notes | The attendees, the circle's members, "everything"; for adopted proposals also the Role Leads of roles they changed, removed or moved away, and the Secretaries (else the Facilitators) and Circle Leads of sub-circles they move roles or policies into or out of |
 | Elections are due (Mondays) | The Facilitator (else the Secretary, else the Circle Leads) of each circle with terms ending within 14 days, unfilled elected roles (not the Circle Rep, which may stay unfilled) or roles held without a term |
 
 Proposals adopted and elections held in a meeting come with its outputs
