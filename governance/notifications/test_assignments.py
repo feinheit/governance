@@ -50,7 +50,7 @@ class AssignmentMailsTest(TestCase):
                 f"/roles/{self.cook.pk}/assignments/", {"user": self.eve.pk}
             )
         to_secretary = next(m for m in mail.outbox if m.to == ["bob@example.com"])
-        self.assertIn("as Secretary you invite the members", to_secretary.body)
+        self.assertIn("you fill the role Secretary", to_secretary.body)
         self.assertIn("Changed by Ada.", to_secretary.body)
         to_eve = next(m for m in mail.outbox if m.to == ["eve@example.com"])
         self.assertIn("Ada assigned you the role Cook in Kitchen.", to_eve.body)
@@ -160,6 +160,27 @@ class AssignmentMailsTest(TestCase):
             )
         self.assertIn(
             ("eve@example.com", "Members of Bakery: Bob joined"), self.outbox()
+        )
+
+    def test_unfilled_secretary(self):
+        """Whoever fills an unfilled Secretary hears about members (5.3.6)"""
+        Assignment.objects.filter(user=self.bob).delete()
+        Assignment.objects.create(
+            role=self.kitchen.roles.get(core_role="facilitator"),
+            user=self.eve,
+            starts_on=dt.date(2026, 1, 1),
+        )
+        self.client.force_login(self.ada)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(
+                f"/roles/{self.cook.pk}/assignments/", {"user": self.bob.pk}
+            )
+        self.assertEqual(
+            self.outbox(),
+            [
+                ("bob@example.com", "Your roles: Cook (Kitchen)"),
+                ("eve@example.com", "Members of Kitchen: Bob joined"),
+            ],
         )
 
     def test_election(self):

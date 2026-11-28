@@ -647,7 +647,7 @@ roles archived by the circle turning back then (the outputs list them,
 "the role doesn't exist anymore", decided 2026-11-07):
 `elections.announce_elections()`, decided 2026-11-07) tell people the roles
 they get (with their focus) and lose (not the circle's role in the super-circle, which
-follows the core roles), and the circle's Secretaries who joined and
+follows the core roles), and the circle's Secretaries (else whoever fills the role, 5.3.6) who joined and
 left the circle; changing a Role Lead's focus tells the Role Lead
 (`mails.focus_changed()`, nobody else, decided 2026-11-07). Assigning, removing, changing the focus and a role's policies for its domains name who did it ("Ada assigned you the role Cook in Kitchen.", "Changed by Ada."), not to themselves; elections and deactivations name nobody (decided 2026-11-11). Changes by adopted proposals are in their mails. Responses to proposals
 (`mails.response_given()`): questions and comments go to the proposer,

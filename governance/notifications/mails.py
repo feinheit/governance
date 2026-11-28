@@ -368,10 +368,8 @@ def focus_changed(assignment, before, by=None):
 
 
 def members_changed(circle, joined, left, by=None):
-    """To the circle's Secretaries, like GlassFrog, naming ``by`` who
-    changed the roles"""
-    from governance.roles.models import Assignment
-
+    """To the circle's (acting) Secretaries, like GlassFrog, naming ``by``
+    who changed the roles"""
     joined = list(User.objects.filter(pk__in=joined).order_by("full_name", "email"))
     left = list(User.objects.filter(pk__in=left).order_by("full_name", "email"))
 
@@ -389,12 +387,8 @@ def members_changed(circle, joined, left, by=None):
         }
 
     return send(
-        User.objects.filter(
-            pk__in=Assignment.objects
-            .current()
-            .of_core_role("secretary", circle)
-            .values("user")
-        ),
+        # Also whoever fills an unfilled Secretary (5.3.6)
+        acting_secretaries(circle),
         subject,
         "notifications/members_changed.txt",
         {

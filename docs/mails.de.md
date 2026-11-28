@@ -33,7 +33,7 @@ das Veröffentlichen ihn gleich an: nur die Mail zum Annehmen.
 | Eine Policy einer Rolle für ihre Domains kommt dazu, ändert sich oder wird entfernt | Die Mitglieder des Kreises und seiner Sub-Kreise, "Alles", wer sie geändert hat |
 | Die Circle Leads ändern die Strategie des Kreises (bei jedem Speichern) | Dieselben |
 | Du erhältst eine Rolle oder gibst sie ab (Zuweisen, Entfernen, eine Wahl) | Du, alle deine Änderungen in einer Mail |
-| Jemand kommt in einen Kreis oder verlässt ihn (über Rollen) | Wer im Kreis Secretary ist |
+| Jemand kommt in einen Kreis oder verlässt ihn (über Rollen) | Wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 | Dein Fokus in einer Rolle ändert sich | Du |
 
 Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht hat, ausser du selbst.

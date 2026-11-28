@@ -2945,8 +2945,8 @@ msgstr "Das %(meeting)s vom %(date)s ist beendet."
 
 #: governance/templates/notifications/members_changed.txt
 #, python-format
-msgid "The members of %(circle)s changed. You get this mail because as Secretary you invite the members to the circle's meetings."
-msgstr "Die Mitglieder von %(circle)s haben sich geändert. Du erhältst diese Mail, weil du als Secretary die Mitglieder zu den Meetings des Kreises einlädst."
+msgid "The members of %(circle)s changed. You get this mail because you fill the role Secretary, which invites the members to the circle's meetings."
+msgstr "Die Mitglieder von %(circle)s haben sich geändert. Du erhältst diese Mail, weil du die Rolle Secretary ausfüllst, die die Mitglieder zu den Meetings des Kreises einlädt."
 
 #: governance/templates/notifications/members_changed.txt
 msgid "Joined"
