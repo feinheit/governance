@@ -77,3 +77,42 @@ class MentionsTest(TestCase):
             link_mentions("`code` and @Cook"),
             f"`code` and @[Cook](role:{cook.pk})",
         )
+
+    def test_roles_added_by_the_proposal(self):
+        """Mentions of roles the same proposal adds or renames are linked
+        when adopting it, in the texts and in the proposal"""
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+        from governance.roles.models import Accountability
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            status=Proposal.PUBLISHED,
+            created_at="2026-11-28T10:00Z",
+            instructions=[
+                {
+                    "op": "add",
+                    "path": f"/roles/{cook.pk}/accountabilities/n2",
+                    "value": "Dough for @Baker",
+                },
+                {
+                    "op": "replace",
+                    "path": f"/roles/{cook.pk}/aim",
+                    "value": "Ask @baker",
+                },
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
+            ],
+        )
+        adopt(proposal)
+        baker = Role.objects.get(name="Baker")
+        mention = f"@[Baker](role:{baker.pk})"
+        self.assertEqual(
+            Accountability.objects.get(role=cook).text, f"Dough for {mention}"
+        )
+        cook.refresh_from_db()
+        self.assertEqual(cook.purpose, f"Ask {mention}")
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.instructions[0]["value"], f"Dough for {mention}")

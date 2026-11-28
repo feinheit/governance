@@ -183,7 +183,12 @@ of the text's circle (the proposal's, tension's, meeting's, the domain's
 role's: "@Facilitator" is its circle's), ignoring case and the longest
 name first (also when ambiguous: "@Marketing Lead" of two circles stays
 plain, not "@Marketing" followed by "Lead"); others stay plain, as do
-"@" in code, links and URLs (decided 2026-11-26).
+"@" in code, links and URLs (decided 2026-11-26). Roles the proposal
+adds or renames are linked when it's adopted, in the texts and the
+adopted proposal (`Applier.link_mentions()`); earlier names stay plain,
+they may be another role's by now, and the history shows mentions with
+today's names, the role's page has its earlier ones (decided
+2026-11-28).
 
 **Text** is light Markdown in plain textareas, no rich text editor.
 

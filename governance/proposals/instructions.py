@@ -30,6 +30,7 @@ from governance.roles.assignments import (
     sync_circle_role_leads,
 )
 from governance.roles.constitution import CORE_ROLES, LEAD
+from governance.roles.mentions import link_mentions, link_mentions_in_instructions
 from governance.roles.models import (
     Accountability,
     Assignment,
@@ -112,6 +113,9 @@ class Applier:
         self.ended_users = set()
         # Circle Reps leading their circle afterwards resign (5.1.1)
         self.ended_reps = []
+        # Texts set, (object, field): mentions of roles added or renamed
+        # later in the proposal are linked at the end (link_mentions())
+        self.texts = []
 
     def problem(self, message, **kwargs):
         # Once, even if several instructions refer to the missing role
@@ -192,6 +196,7 @@ class Applier:
         self.reps_before = reps_leading_their_circle()
         for instruction in instructions:
             self.apply_one(instruction)
+        self.link_mentions()
         for kind, obj in self.created.items():
             if (
                 obj is not None
@@ -290,6 +295,8 @@ class Applier:
         ):
             setattr(obj, field, value or "")
             obj.save(update_fields=[field])
+            if field not in {"name", "title"}:
+                self.texts.append((obj, field))
 
     def apply_to_text(self, instruction, role_key, kind, key):
         """Adds, changes or removes an accountability or a domain of a role
@@ -326,6 +333,7 @@ class Applier:
                 position=role_texts_count(model, role),
             )
             self.created[f"{kind}/{key}"] = obj
+            self.texts.append((obj, "text"))
             return
         if NEW_KEY.fullmatch(key):
             # Added by the proposal before
@@ -354,8 +362,20 @@ class Applier:
         elif op == "replace":
             obj.text = value or ""
             obj.save(update_fields=["text"])
+            self.texts.append((obj, "text"))
         else:
             self.unsupported(instruction["path"])
+
+    def link_mentions(self):
+        """ "@Name" of roles the proposal adds or renames as mentions, like
+        the proposal's texts when saved (``link_mentions_in_instructions()``)"""
+        for obj, field in self.texts:
+            if obj.pk is None:  # Removed again
+                continue
+            text = link_mentions(getattr(obj, field), self.circle.pk)
+            if text != getattr(obj, field):
+                setattr(obj, field, text)
+                obj.save(update_fields=[field])
 
     def apply_to_supporting_circle(self, instruction, key):
         """Turns a role into a circle (``add``) or back (``remove``)"""
@@ -675,6 +695,11 @@ def adopt(proposal):
     applier.apply(proposal.instructions)
     applier.finish()
     replace_keys(proposal, applier.created)
+    # Like the texts (Applier.link_mentions()): the adopted proposal shows
+    # what was adopted
+    proposal.instructions = link_mentions_in_instructions(
+        proposal.instructions, proposal.circle_id
+    )
     for role in applier.made_circles:
         proposal.instructions.insert(
             0, {"op": "add", "path": f"/roles/{role.pk}/supporting_circle"}
