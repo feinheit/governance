@@ -111,7 +111,8 @@ Texte sind einfaches Markdown (`**fett**`, Listen mit `-`, Links). Mit
 immer den aktuellen Namen der Rolle. Der ganze Name einer Rolle nach `@`
 wird auch beim Speichern zum Link; heissen mehrere Rollen so (wie
 Facilitator), die des Kreises (des Vorschlags, der Spannung oder des
-Meetings).
+Meetings). Rollen, die ein Vorschlag hinzufügt oder umbenennt, werden zu
+Links, wenn er angenommen wird. Nicht in Code (`` `@Name` ``) und Links.
 
 Kurze Formulare (Strategie, Metriken, Checklisten-Punkte, Links, Notizen, Policies
 einer Domain, Einstellungen, Zuweisen, Fokus und Entfernen, die Spannung
