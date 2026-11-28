@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 14:02+0100\n"
+"POT-Creation-Date: 2026-11-28 19:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1283,6 +1283,10 @@ msgstr "Die Verfassung definiert %(role)s."
 #, python-format
 msgid "%(label)s can't be empty."
 msgstr "%(label)s darf nicht leer sein."
+
+#: governance/proposals/instructions.py
+msgid "Names of roles can't contain \"]\"."
+msgstr "Namen von Rollen dürfen kein \"]\" enthalten."
 
 #: governance/proposals/instructions.py
 msgid "Core roles get no accountabilities or domains besides the constitution's."

@@ -194,7 +194,9 @@ adds or renames are linked when it's adopted, in the texts and the
 adopted proposal (`Applier.link_mentions()`); earlier names stay plain,
 they may be another role's by now, and the history shows mentions with
 today's names, the role's page has its earlier ones (decided
-2026-11-28).
+2026-11-28). Names of roles
+can't contain "]" (a problem of the proposal), their mentions wouldn't
+render.
 
 **Text** is light Markdown in plain textareas, no rich text editor.
 
@@ -1080,8 +1082,7 @@ Deliberately not modelled:
   `gov`'s texts showed the mention syntax; decided: roles a proposal adds
   are linked when adopting, earlier names stay plain, the history shows
   today's names, core roles' items are archived with them). Its risks,
-  open: role names with "]" make mentions which don't render (forbid the
-  character?); a mention resolved to the circle's role ("@Facilitator")
+  open: a mention resolved to the circle's role ("@Facilitator")
   keeps pointing there when its text moves to another circle; ad hoc
   tactical meetings don't resolve shared names (no circle); archived
   policies lose their domain when it's deleted (`SET_NULL`, the history

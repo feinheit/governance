@@ -82,6 +82,26 @@ class ProblemsTest(TestCase):
         )
         self.assertEqual(problems(proposal), [])
 
+    def test_no_bracket_in_role_names(self):
+        """Mentions (``@[Name](role:ID)``) of roles named with "]" wouldn't
+        render"""
+        from governance.proposals.instructions import problems
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        for instructions in [
+            [{"op": "replace", "path": f"/roles/{cook.pk}/name", "value": "Cook [EU]"}],
+            [
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Ops]"},
+            ],
+        ]:
+            with self.subTest(instructions=instructions):
+                proposal = Proposal(circle=kitchen, instructions=instructions)
+                self.assertEqual(
+                    problems(proposal), ['Names of roles can\'t contain "]".']
+                )
+
     def test_conflict_markers(self):
         """Texts with conflict markers aren't adopted, e.g. from the API"""
         from governance.proposals.instructions import problems

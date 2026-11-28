@@ -290,6 +290,10 @@ class Applier:
         ):
             self.problem(_("%(label)s can't be empty."), label=label)
             return
+        if isinstance(obj, Role) and field == "name" and "]" in (value or ""):
+            # Mentions (``@[Name](role:ID)``) wouldn't render; set anyway,
+            # it's not a new role without a name
+            self.problem(_('Names of roles can\'t contain "]".'))
         if self.check_value(label, value) and self.check_original(
             label, getattr(obj, field), instruction
         ):
