@@ -43,12 +43,11 @@ def can_use_inbox(user, circle):
 
 
 def can_change(user, tension):
-    """Its owner changes or deletes it while it's in the inbox"""
+    """Its owner changes or deletes it while it's in the inbox (not admins,
+    like drafts)"""
     if tension.agenda_item_id is not None or tension.proposal_id is not None:
         return ""
-    if tension.owner_id == user.pk:
-        return ALLOWED
-    return as_admin(user)
+    return ALLOWED if tension.owner_id == user.pk else ""
 
 
 def can_delete(user, tension):

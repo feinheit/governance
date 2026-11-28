@@ -70,11 +70,17 @@ class TensionInboxTest(TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_owner_changes_it(self):
-        """Its owner edits and deletes it, the other members don't"""
+        """Its owner edits and deletes it, the other members don't, nor
+        admins (like drafts)"""
         tension = self.tension(self.bob, "Knives dull")
-        self.client.force_login(self.ada)
-        for url in [f"/tensions/{tension.pk}/", f"/tensions/{tension.pk}/delete/"]:
-            self.assertEqual(self.client.get(url).status_code, 403)
+        admin = User.objects.create_user("max@example.com", is_admin=True)
+        for user in [self.ada, admin]:
+            self.client.force_login(user)
+            for url in [
+                f"/tensions/{tension.pk}/",
+                f"/tensions/{tension.pk}/delete/",
+            ]:
+                self.assertEqual(self.client.get(url).status_code, 403)
         self.client.force_login(self.bob)
         self.client.post(
             f"/tensions/{tension.pk}/",

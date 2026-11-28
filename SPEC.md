@@ -504,7 +504,8 @@ the API (`gov tensions`). The owner changes and
 deletes theirs while in the inbox, also moving them into another of
 their circles' inboxes (`circles_for()`: nothing hangs on a tension in the
 inbox, instead of deleting and adding it again; decided 2026-11-25), the circle's acting Secretary deletes
-those of former members (`can_delete()`, not private ones). The agenda is built in the
+those of former members (`can_delete()`, not private ones); admins
+neither, like drafts (decided 2026-11-28). The agenda is built in the
 meeting by its participants (5.4.4, "not beforehand"; tactical 3.x):
 the inbox prepares nothing, "From the inbox" beside the agenda's field
 (a modal with checkboxes) puts the user's own tensions on it, the
