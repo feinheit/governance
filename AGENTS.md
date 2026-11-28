@@ -260,7 +260,7 @@ examples use made-up circles, roles and people.
 - The admin is read only (`governance/admin.py`, like Workbench's
   `workbench.tools.admin`: `from governance import admin`), model admins
   opt in to editing with `admin.ReadWriteModelAdmin` or single
-  permissions: admins add and deactivate people and delete API tokens
+  permissions: admins add and deactivate people (delete them only without traces) and delete API tokens
   there, the rest changes through the app's pages (`test_admin.py`).
 - Page layout, styles (light and dark mode), templates, the audit log and
   the API follow Workbench. The API (django-ninja, `governance/api.py`,

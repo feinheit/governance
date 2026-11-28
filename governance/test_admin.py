@@ -172,3 +172,46 @@ class AdminLinkTest(TestCase):
         ada.is_admin = True
         ada.save()
         self.assertContains(self.client.get(reverse("help")), f'href="{url}"')
+
+
+class DeleteUserTest(TestCase):
+    def test_only_without_traces(self):
+        """Admins delete people added by mistake, nobody who did anything:
+        roles, proposals, meetings, changes in the audit log"""
+        from governance.accounts.middleware import set_user_name
+        from governance.audit.models import LoggedAction
+
+        LoggedAction.objects.all().delete()
+        root = User.objects.create_superuser("root@example.com")
+        eve = User.objects.create_user("eve@example.com", full_name="Eve")
+        APIToken.create_for(user=eve, title="gov", access="read")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        Assignment.objects.create(role=kitchen, user=bob).delete()  # Audited
+        carl = User.objects.create_user("carl@example.com", full_name="Carl")
+        set_user_name(carl)
+        Link.objects.create(role=kitchen, title="Tasks", url="https://example.com")
+        set_user_name("tests")
+        dan = User.objects.create_user("dan@example.com", full_name="Dan")
+        meeting = Meeting.objects.create(circle=kitchen, kind=Meeting.TACTICAL)
+        meeting.attendees.add(dan)
+
+        self.client.force_login(root)
+        for user, status in [(bob, 403), (carl, 403), (dan, 403), (eve, 302)]:
+            with self.subTest(user=user):
+                url = reverse("admin:accounts_user_delete", args=[user.pk])
+                response = self.client.post(url, {"post": "yes"})
+                self.assertEqual(response.status_code, status)
+        self.assertEqual(
+            set(User.objects.values_list("email", flat=True)),
+            {
+                "root@example.com",
+                "bob@example.com",
+                "carl@example.com",
+                "dan@example.com",
+            },
+        )
+        self.assertFalse(APIToken.objects.exists())
+        # Not in bulk
+        response = self.client.get(reverse("admin:accounts_user_changelist"))
+        self.assertNotContains(response, "delete_selected")

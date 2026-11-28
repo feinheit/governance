@@ -174,7 +174,10 @@ accountability texts are known where proposals or `roles.json` have them.
   people who left as inactive users. Afterwards admins add people, and
   deactivate those who leave in the Django admin, which ends their
   assignments (`roles.assignments.end_assignments_of()`, a Circle Lead's
-  role in the super-circle too); their proposals stay.
+  role in the super-circle too); their proposals stay. Deleting
+  them only works without any traces (`accounts.admin.has_traces()`: no
+  data referring to them, no changes or assignments in the audit log),
+  for people added by mistake (decided 2026-11-28).
 
 **Mentions**: texts store `@[Name](role:ID)` and render the current name
 as a link; textareas autocomplete "@" (`mentions.js`, `GET /api/roles/`).

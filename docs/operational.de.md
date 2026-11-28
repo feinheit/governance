@@ -57,4 +57,6 @@ Einiges ändert sich direkt im Tool, ohne Vorschlag:
 - Das Tool hält alle diese Änderungen fest.
 
 Neue Personen erfassen und Personen deaktivieren, die gehen, machen die
-Admins: ihre Rollen enden, ihre Vorschläge bleiben.
+Admins: ihre Rollen enden, ihre Vorschläge bleiben. Löschen lassen sich
+nur Personen, die im Tool nie etwas gemacht haben (versehentlich
+erfasst).
