@@ -1058,9 +1058,7 @@ Deliberately not modelled:
   done. Risks left: private tensions of people who left stay forever
   (see "Tensions piling up"), tensions drafted into proposals which a
   circle's removal withdraws stay with the withdrawn draft, two people
-  adding the same tension to an agenda at once; the meeting's end-to-end
-  tests deadlock flushing the database now and then (a request still
-  running, then duplicate users), more often under `coverage`).
+  adding the same tension to an agenda at once).
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the

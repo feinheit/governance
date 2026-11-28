@@ -94,6 +94,12 @@ class MeetingE2ETest(LiveServerTestCase):
                 "url": self.live_server_url,
             }
         ])
+        # Requests still running when the test ends would run on the live
+        # server while the database is flushed, deadlocking the flush
+        self.pending = set()
+        self.context.on("request", self.request_started)
+        for event in ["requestfinished", "requestfailed"]:
+            self.context.on(event, self.request_ended)
         self.page = self.context.new_page()
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
@@ -104,7 +110,18 @@ class MeetingE2ETest(LiveServerTestCase):
             ),
         )
 
+    # Methods, not the set's: Playwright doesn't take built-in methods
+    def request_started(self, request):
+        self.pending.add(request)
+
+    def request_ended(self, request):
+        self.pending.discard(request)
+
     def tearDown(self):
+        for _attempt in range(100):
+            if not self.pending:
+                break
+            self.page.wait_for_timeout(50)
         self.context.close()
 
     def assertSamePage(self):
