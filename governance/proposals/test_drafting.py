@@ -44,15 +44,18 @@ class DraftingTest(TestCase):
         response = self.client.get(f"/roles/{self.kitchen.pk}/proposals/new/")
         self.assertContains(response, "Continue")
         self.assertContains(response, "## An example of a past or current situation")
-        # Core roles apart from the others
+        # Core roles apart from the others, also the unfilled Secretary
+        # filled as Facilitator (5.3.6)
         facilitator = self.kitchen.roles.get(core_role="facilitator")
+        secretary = self.kitchen.roles.get(core_role="secretary")
         Assignment.objects.create(role=facilitator, user=self.ada)
         response = self.client.get(f"/roles/{self.kitchen.pk}/proposals/new/")
         self.assertContains(
             response,
             f'<optgroup label="Roles"><option value="{self.cook.pk}">Cook</option>'
             f'</optgroup><optgroup label="Core roles"><option value="{facilitator.pk}">'
-            "Facilitator</option></optgroup>",
+            f'Facilitator</option><option value="{secretary.pk}">Secretary</option>'
+            "</optgroup>",
             html=True,
         )
         Assignment.objects.filter(role=facilitator).delete()

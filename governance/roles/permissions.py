@@ -31,17 +31,6 @@ def as_admin(user):
     return AS_ADMIN if user.is_admin else NOT_ALLOWED
 
 
-def holds_core_role(user, circle, core_role):
-    return (
-        circle is not None
-        and Assignment.objects
-        .current()
-        .of_core_role(core_role, circle)
-        .filter(user=user)
-        .exists()
-    )
-
-
 def circle_leads(circle):
     """The circle's Circle Leads: the Role Leads of its Circle Lead role, while
     nobody holds it those of the super-circle (1.4.2: its Circle Leads lead
@@ -216,7 +205,8 @@ def can_lead(user, circle):
         return NOT_ALLOWED
     if is_circle_lead(user, circle):
         return ALLOWED
-    if holds_core_role(user, circle, SECRETARY):
+    # Also whoever fills an unfilled Secretary (5.3.6)
+    if acting_secretaries(circle).filter(pk=user.pk).exists():
         return AS_SECRETARY
     return as_admin(user)
 
@@ -270,7 +260,8 @@ def proposer_roles(user, circle):
     (constitution 5.3.1): the roles they hold in the circle (also the roles
     of sub-circles, held by their Circle Leads and Circle Reps), and as
     Circle Lead also the roles nobody holds (1.4.2), except the Circle Rep:
-    the Circle Lead isn't eligible for it.
+    the Circle Lead isn't eligible for it. An unfilled Secretary or
+    Facilitator is the other one's first (5.3.6).
     """
     if not circle.is_circle:
         # Adding roles inside the role: its Role Leads (or Circle Leads), for
@@ -280,12 +271,20 @@ def proposer_roles(user, circle):
         return Role.objects.active().filter(pk=circle.pk)
     roles = Role.objects.active().filter(circle=circle)
     held = Assignment.objects.current().filter(user=user).values("role")
-    condition = Q(pk__in=held)
-    if is_circle_lead(user, circle):
-        condition |= ~Q(pk__in=Assignment.objects.current().values("role")) & ~Q(
-            core_role=REP
-        )
-    return roles.filter(condition).order_by("position", "name")
+    pks = set(roles.filter(pk__in=held).values_list("pk", flat=True))
+    is_lead = is_circle_lead(user, circle)
+    cache = {}
+    for role in (
+        roles
+        .exclude(pk__in=Assignment.objects.current().values("role"))
+        .exclude(core_role=REP)
+        .select_related("circle")
+    ):
+        # Sub-circles nobody leads are the Circle Leads', the other roles
+        # whoever fills them (``filled_by()``)
+        if is_lead if role.is_circle else user in filled_by(role, cache):
+            pks.add(role.pk)
+    return roles.filter(pk__in=pks).order_by("position", "name")
 
 
 def can_start_meeting(user, circle):

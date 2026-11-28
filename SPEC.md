@@ -386,7 +386,10 @@ rule.
   them in. Facilitator and Secretary follow
   the constitution's stand-ins (5.3.6): an unfilled one is the other
   one's ("As Facilitator", `filled_by()`), only without both the Circle
-  Leads', also for the circle's settings (decided 2026-11-19); the app gives them no rights in
+  Leads', also for the circle's settings (decided 2026-11-19), for
+  proposing from the role (`proposer_roles()`) and for the Secretary's
+  rights standing in for the Circle Leads (`can_lead()`, decided
+  2026-11-28); the app gives them no rights in
   meetings the other members don't have, except the secretary amending. An
   assignment removed on the day it started was a mistake and is deleted.
   Adopted proposals record whose assignments they ended

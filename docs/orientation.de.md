@@ -78,7 +78,8 @@ Domains und Policies ihrer Kreise und die Domains von deren Rollen, vom
 äussersten Kreis nach innen. Ihre Meetings, die ihres Kreises und die, zu denen sie eingeladen war (siehe [Meetings](meetings.de.md)), stehen im Menü "…".
 Rollen ohne Zuweisung füllen die Circle Leads aus, ausser der Rolle Circle Rep; ist niemand der Rolle Circle Lead zugewiesen, die Circle Leads des übergeordneten Kreises;
 die Rolle Secretary füllt Facilitator aus und umgekehrt, erst ohne beide
-die Circle Leads (Verfassung 5.3.6).
+die Circle Leads (Verfassung 5.3.6). Wer eine Rolle ausfüllt, macht aus ihr
+Vorschläge, und wer die Rolle Secretary ausfüllt, hat ihre Rechte.
 Die Seiten zeigen sie mit "Als Circle Lead" ("Als Facilitator", "Als
 Secretary"; die der Rolle, die ihres Kreises,
 der Kreis-Browser, deine Personenseite, das Zuweisen, das Einberufen eines

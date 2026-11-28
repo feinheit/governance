@@ -114,6 +114,7 @@ class UnfilledSecretaryTest(TestCase):
         self.assertEqual(list(role_leads(secretary)), [ada])
         self.assertTrue(can_change_settings(ada, cook))
         self.assertIn(secretary, held_as_circle_lead(ada))
+        self.assertIn(secretary, proposer_roles(ada, kitchen))
 
         Assignment.objects.create(role=facilitator, user=bob)
         self.assertEqual(list(role_leads(secretary)), [bob])
@@ -122,6 +123,11 @@ class UnfilledSecretaryTest(TestCase):
         self.assertNotIn(secretary, held_as_circle_lead(ada))
         self.assertIn(secretary, held_as_circle_lead(bob))
         self.assertIn(cook, held_as_circle_lead(ada))
+        # Proposing from it and its rights are the Facilitator's too
+        self.assertEqual(list(proposer_roles(bob, kitchen)), [facilitator, secretary])
+        self.assertNotIn(secretary, proposer_roles(ada, kitchen))
+        self.assertIn(cook, proposer_roles(ada, kitchen))
+        self.assertEqual(can_lead(bob, kitchen), AS_SECRETARY)
         self.client.force_login(ada)
         response = self.client.get(secretary.get_absolute_url())
         self.assertContains(response, "As Facilitator")
@@ -196,9 +202,13 @@ class ElevatedRightsTest(TestCase):
         self.assertEqual(can_change_domain_policies(self.admin, self.cook), AS_ADMIN)
         self.assertEqual(can_start_meeting(self.lead, self.kitchen), ALLOWED)
         self.assertEqual(can_start_meeting(self.admin, self.kitchen), AS_ADMIN)
-        # Nobody leads the anchor circle: only admins end its assignments
+        # Nobody leads the anchor circle: only admins (and its Secretary)
+        # end its assignments
         facilitator = self.anchor.roles.get(core_role="facilitator")
         Assignment.objects.create(role=facilitator, user=self.admin)
+        Assignment.objects.create(
+            role=self.anchor.roles.get(core_role="secretary"), user=self.secretary
+        )
         self.assertEqual(can_end_assignment(self.admin, facilitator), AS_ADMIN)
         self.assertEqual(can_end_assignment(self.lead, facilitator), NOT_ALLOWED)
 

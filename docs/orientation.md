@@ -77,7 +77,8 @@ the outermost circle down. Its meetings, those of its circle and those it was in
 Roles without anybody assigned are filled by the Circle Leads, except the
 Circle Rep; a Circle Lead without anybody by those of the circle above;
 the Secretary by the Facilitator and the other way round, only without
-either of them by the Circle Leads (constitution 5.3.6).
+either of them by the Circle Leads (constitution 5.3.6). Whoever fills a
+role proposes from it, and filling the Secretary gives its rights.
 The pages list them with "As Circle Lead" ("As Facilitator", "As
 Secretary"; the role's, its circle's,
 the circle browser, your page, assigning, calling a tactical meeting,
