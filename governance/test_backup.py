@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from governance.accounts.models import APIToken, User
 from governance.history.models import Change
-from governance.meetings.models import AgendaItem, Meeting
+from governance.meetings.models import AgendaItem, Meeting, Tension
 from governance.proposals.models import Proposal, Response
 from governance.roles.models import Accountability, Assignment, Note, Policy, Role
 
@@ -42,6 +42,14 @@ class BackupTest(TestCase):
         Proposal.objects.create(
             circle=kitchen, proposer=bob, tension="Secret", created_at=now
         )
+        for owner, title, is_private in [
+            (bob, "Knives dull", False),
+            (bob, "Bob's secret", True),
+            (ada, "Ada's secret", True),
+        ]:
+            Tension.objects.create(
+                circle=kitchen, owner=owner, title=title, is_private=is_private
+            )
         meeting = Meeting.objects.create(
             circle=kitchen, kind=Meeting.GOVERNANCE, started_at=now, secretary=ada
         )
@@ -86,6 +94,12 @@ class BackupTest(TestCase):
         # Not Bob's private draft
         self.assertEqual([p["tension"] for p in circle["proposals"]], ["Bread"])
         self.assertEqual(role["proposals"], [])
+        # The inbox, not Bob's private tensions
+        self.assertEqual(
+            [(t["title"], t["owner"]) for t in circle["tensions"]],
+            [("Knives dull", bob.pk), ("Ada's secret", ada.pk)],
+        )
+        self.assertEqual(role["tensions"], [])
         # Responses are anonymous like on the page, except questions and
         # concerns, which have their author
         self.assertEqual(

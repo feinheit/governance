@@ -910,7 +910,9 @@ history), `role_leads` (the assignments, past ones too), metrics,
 checklist items, links, its `history` (the `Change`s since 2018) and,
 as the circle of, its `proposals` (with responses, anonymous like on the
 page except questions and concerns, also earlier consents with a text,
-without others' drafts) and `meetings` (with agenda, elections);
+without others' drafts), its `tensions` (the inbox and those on agendas
+or drafted, without others' private ones, decided 2026-11-28) and
+`meetings` (with agenda, elections);
 `meetings` without a circle (ad hoc tactical meetings); `people` only
 with `?people=true`, the rest refers to them by ID. The models' field
 names and GlassFrog IDs. `gov backup DIR --with-people` writes a file
@@ -1065,7 +1067,7 @@ Deliberately not modelled:
   don't change or delete others' tensions (nor read private ones), those
   filling a Secretary or Facilitator without being assigned propose from
   it and have its rights (the Circle Leads not anymore), the backup
-  includes all tensions, a removed circle's or one turned back into a
+  includes the tensions (not others' private ones, like drafts), a removed circle's or one turned back into a
   role passes its open tensions to the super-circle's inbox. Risks left:
   private tensions of people who left stay forever (see "Tensions piling
   up"), two people adding the same tension to an agenda at once.

@@ -4,7 +4,8 @@
 ones too) ordered by ID, each with its circle's ID and what belongs to it:
 texts, policies (with their history), Role Leads (past ones too), metrics,
 checklist items, links, notes, its history (the day-to-day changes since 2018)
-and the proposals and meetings it's the circle of; ``meetings`` without a
+and the proposals, tensions (not others' private ones) and meetings it's
+the circle of; ``meetings`` without a
 circle (ad hoc tactical meetings); ``people`` only when asked for
 (``?people=true``), the rest refers to them by ID. ``gov backup DIR``
 writes a file per role, ``scripts/fetch_backup.py`` commits them daily.
@@ -15,7 +16,7 @@ from collections import defaultdict
 
 from governance.accounts.models import User
 from governance.history.models import Change
-from governance.meetings.models import AgendaItem, Election, Meeting
+from governance.meetings.models import AgendaItem, Election, Meeting, Tension
 from governance.proposals.models import Proposal, Response
 from governance.roles.models import (
     Accountability,
@@ -142,6 +143,20 @@ def roles(user):
         ),
         history=history("role", role__isnull=False, policy__isnull=True),
         proposals=by("circle", proposals(user)),
+        tensions=by(
+            "circle",
+            rows(
+                Tension.objects.visible_to(user),
+                "circle",
+                "owner",
+                "title",
+                "description",
+                "is_private",
+                "created_at",
+                "agenda_item",
+                "proposal",
+            ),
+        ),
         meetings=by("circle", [m for m in meetings() if m["circle"]]),
     )
 
@@ -236,7 +251,7 @@ def meetings():
 
 
 def backup(user, *, with_people=False):
-    """What ``user`` sees (not others' drafts); the people only when asked
+    """What ``user`` sees (not others' drafts or private tensions); the people only when asked
     for, personal data"""
     data = {
         "roles": roles(user),
