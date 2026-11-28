@@ -239,6 +239,13 @@ class TensionInboxTest(TestCase):
         self.assertEqual(proposal.tension, "Knives dull\n\nSince May")
         self.assertEqual((proposal.proposer, proposal.role), (self.bob, self.cook))
 
+        # Removed from the agenda, the proposal waits for the next meeting,
+        # the tension doesn't return to the inbox next to it
+        self.client.post(f"/agenda/{item.pk}/remove/")
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.IN_MEETING)
+        self.assertFalse(Tension.objects.open().exists())
+
     def test_draft_a_proposal(self):
         """Its owner drafts a proposal from it, which takes it out of the
         inbox; deleting the draft puts it back"""

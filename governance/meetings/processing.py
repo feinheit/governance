@@ -109,6 +109,11 @@ def item_to_proposal(request, pk):
         )
         item.step = STEPS[0]
         item.save(update_fields=["proposal", "step"])
+        if tension:
+            # Out of the inbox with its proposal, also when the item is
+            # removed from the agenda and the proposal waits for a meeting
+            tension.proposal = item.proposal
+            tension.save(update_fields=["proposal"])
     # Amended right here, in the meeting
     return redirect(item.meeting)
 
