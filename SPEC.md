@@ -376,7 +376,10 @@ ones as their proposer's draft (the new circle starts over), those
 waiting for a meeting wait for the new circle's, with a mail to the
 circle they left; not those on a running meeting's agenda, until
 removed from it. The others are conflicts which still open the moved
-role or policy's form, to discard their changes. One still failing at its
+role or policy's form, to discard their changes (any role or policy the
+proposal changes opens, also of other circles, e.g. from the API: the
+history can't tell what moved away on the same day, and adopting fails
+anyway). One still failing at its
 deadline or last consent (e.g. its role left) goes to the meeting.
 Adoptions run one after the other (`locking.lock_structure()`, an
 advisory lock until the transaction ends), so that two at once check
