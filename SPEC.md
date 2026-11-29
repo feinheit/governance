@@ -1234,9 +1234,9 @@ Deliberately not modelled:
   in the same meeting announces neither the elected nor the replaced
   person (circle roles aren't in `role_leads_and_members()`); somebody
   elected who loses the role before the meeting ends gets "no longer"
-  without ever "you got"; the history may show a re-election and a
-  removal of the same person on one day (`update.reelections()` doesn't
-  check that the assignment still runs); `undo_election()` reopens
+  without ever "you got"; the history showed a re-election and a
+  removal of the same person on one day (now only the removal, the day's
+  net change); `undo_election()` reopens
   replaced assignments without checking (no lasting effect today,
   `record_election()` ends them again).
   Round of 2026-11-29 on permissions after restructuring (its bugs fixed:

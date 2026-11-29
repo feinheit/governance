@@ -147,7 +147,12 @@ def reelections(role_leads, since):
         if since and day < since:
             continue
         before = role_leads.on(day - dt.timedelta(days=1)).get(election.role_id, [])
-        if any(role_lead["user"] == election.user_id for role_lead in before):
+        # Still holding it at the day's end: removed the same day, the
+        # removal is the day's net change
+        after = role_leads.on(day).get(election.role_id, [])
+        if any(r["user"] == election.user_id for r in before) and any(
+            r["user"] == election.user_id for r in after
+        ):
             yield Change(
                 date=day,
                 role_id=election.role_id,

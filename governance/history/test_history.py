@@ -150,6 +150,48 @@ class ReelectedTest(TestCase):
         self.assertContains(response, "Re-elected")
         self.assertContains(response, "until 31 December 2027")
 
+    def test_reelected_and_removed(self):
+        """Re-elected and removed on the same day: the day's net change is
+        the removal (the history shows net changes)"""
+        import time_machine
+        from django.utils import timezone
+
+        from governance.accounts.models import User
+        from governance.history.audit import structure_from_database
+        from governance.meetings.elections import record_election
+        from governance.meetings.models import Meeting
+        from governance.roles.models import Assignment
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        secretary = kitchen.roles.get(core_role="secretary")
+        start = dt.date(2026, 1, 1)
+        history((start, structure_from_database(start)))
+        for day, term in [
+            (dt.date(2026, 1, 5), dt.date(2026, 12, 31)),
+            (dt.date(2026, 12, 20), dt.date(2027, 12, 31)),
+        ]:
+            with time_machine.travel(
+                dt.datetime(day.year, day.month, day.day, 12), tick=False
+            ):
+                meeting = Meeting.objects.create(
+                    circle=kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+                )
+                record_election(meeting, secretary, ada, term)
+                meeting.ended_at = timezone.now()
+                meeting.save(update_fields=["ended_at"])
+        with time_machine.travel(dt.datetime(2026, 12, 20, 14), tick=False):
+            Assignment.objects.get(role=secretary).end(dt.date(2026, 12, 20))
+        with time_machine.travel(dt.datetime(2026, 12, 21, 12), tick=False):
+            update_changes()
+        self.assertFalse(
+            Change.objects.filter(role=secretary, action="reelected").exists()
+        )
+        self.assertTrue(
+            Change.objects.filter(role=secretary, date=dt.date(2026, 12, 20)).exists()
+        )
+
 
 class FollowingTest(TestCase):
     def test_circles_role_follows_its_core_roles(self):
