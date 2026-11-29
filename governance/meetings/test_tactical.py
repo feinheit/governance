@@ -505,6 +505,12 @@ class TacticalTest(TestCase):
         # Without roles nothing
         self.client.post("/meetings/tactical/new/", {"attendee": [zoe.pk]})
         self.assertEqual(Meeting.objects.count(), 1)
+        # Submitted twice (or started again while it runs): that one
+        response = self.client.post(
+            "/meetings/tactical/new/", {"role": [waiter.pk, self.cook.pk]}
+        )
+        self.assertRedirects(response, meeting.get_absolute_url())
+        self.assertEqual(Meeting.objects.count(), 1)
 
     def test_ad_hoc_own_role(self):
         """The caller holds one of the roles at least, else the roles are

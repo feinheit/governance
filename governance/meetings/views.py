@@ -425,6 +425,17 @@ def tactical_call(request):
         else None
     )
     if request.method == "POST" and chosen and not error:
+        # Submitted twice, or started again while it runs: that one (one
+        # request after the other, the caller's row locked)
+        User.objects.select_for_update().filter(pk=request.user.pk).exists()
+        for running in (
+            Meeting.objects
+            .running()
+            .filter(kind=Meeting.TACTICAL, circle=None, called_by=request.user)
+            .prefetch_related("invited_roles")
+        ):
+            if set(running.invited_roles.all()) == set(chosen):
+                return redirect(running)
         checked = set(data.getlist("attendee"))
         meeting = Meeting.objects.create(
             kind=Meeting.TACTICAL,

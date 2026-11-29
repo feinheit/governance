@@ -508,7 +508,8 @@ Secretary to confirm. Attendees are the members when it starts; the
 secretary invites others (also guests of Circle Reps) and removes them.
 One meeting at a time per circle (a constraint): starting another one
 joins the running one, the circle page offers it instead. Ad-hoc tactical
-meetings have no circle and may always run.
+meetings have no circle and may always run; calling one with the same
+roles as one's own running one joins that one (e.g. submitted twice).
 Nobody has to remember to end a meeting: changes to it, its agenda,
 attendees, elections and the proposals processed in it set
 `active_at` (`meetings/activity.py`, signals), and meetings inactive for
