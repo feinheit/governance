@@ -472,6 +472,23 @@ class ProcessTest(TestCase):
         self.assertEqual(self.cook.name, "Cook")
         self.assertIn("doesn't hold Cook in Kitchen anymore", mail.outbox[-1].body)
 
+    def test_everybody_remaining_consented_without_deadline(self):
+        """Without a deadline, somebody leaving after everybody else
+        consented: the hourly task adopts it, not before everybody did"""
+        self.kitchen.async_acceptance_days = None
+        self.kitchen.save()
+        Assignment.objects.create(role=self.cook, user=self.eve)
+        proposal = publish(self.proposal())
+        self.assertIsNone(proposal.deadline)
+        respond(proposal, self.bob, Response.CONSENT)
+        self.assertEqual(adopt_due_proposals(), [])
+        Assignment.objects.filter(user=self.eve).update(
+            ends_on=timezone.localdate() - dt.timedelta(days=1)
+        )
+        self.assertEqual(adopt_due_proposals(), [proposal])
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.ADOPTED)
+
     def test_names_at_adoption(self):
         """The adopted proposal and its mail name what it changed as it was
         named then, not when drafting: renamed meanwhile, it would be a

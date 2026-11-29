@@ -514,10 +514,18 @@ def expire_waiting(now=None):
 
 
 def adopt_due_proposals(now=None):
-    """Adopts the published proposals whose deadline passed (hourly task)"""
+    """Adopts the published proposals whose deadline passed (hourly task),
+    and those without deadline which everybody consented to, e.g. after
+    the last one missing left the circle (decided 2026-11-29)"""
     due = Proposal.objects.filter(
-        status=Proposal.PUBLISHED, deadline__lte=now or timezone.now()
+        Q(deadline__lte=now or timezone.now()) | Q(deadline=None),
+        status=Proposal.PUBLISHED,
     ).select_related("circle")
     # In the order they were published: a later one may conflict with them
     due = due.order_by("published_at", "pk")
-    return [proposal for proposal in due if try_adopting(proposal)]
+    return [
+        proposal
+        for proposal in due
+        if (proposal.deadline or everybody_consented(proposal))
+        and try_adopting(proposal)
+    ]

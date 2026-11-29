@@ -78,7 +78,8 @@ Until the deadline the circle sets (if a policy sets one), they respond:
 When everybody else has no objection, the proposal is adopted right away,
 otherwise within an hour after the deadline ("to be adopted on"); without
 a deadline only when everybody consented. Somebody leaving the circle doesn't make it pass
-earlier: it waits for the deadline.
+earlier: it waits for the deadline; without one, it's adopted within an
+hour once everybody remaining consented.
 Objections don't exist async, they're tested in the meeting: async is for
 uncontroversial changes.
 

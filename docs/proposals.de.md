@@ -83,7 +83,9 @@ Policy eine festlegt), antworten sie:
 Sind alle anderen ohne Einwand, ist der Vorschlag sofort angenommen,
 sonst innert einer Stunde nach der Frist ("wird angenommen am"); ohne Frist
 erst, wenn alle zugestimmt haben. Verlässt jemand den Kreis,
-wird er deswegen nicht früher angenommen: er wartet auf die Frist. Einwände gibt es
+wird er deswegen nicht früher angenommen: er wartet auf die Frist; ohne
+Frist ist er innert einer Stunde angenommen, wenn alle Verbleibenden
+zugestimmt haben. Einwände gibt es
 asynchron nicht, sie werden im Meeting geprüft: asynchron ist für
 unumstrittene Änderungen.
 

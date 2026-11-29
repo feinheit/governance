@@ -404,7 +404,8 @@ republishing count, `Proposal.responses_since`, also when the draft is
 brought into a meeting or went back to its draft otherwise) or withdraws it, not while its meeting runs (the
 secretary discards it there, decided 2026-11-07). Somebody leaving the circle doesn't adopt a proposal early, even when
 everybody remaining has consented: it waits for its deadline like
-announced (decided 2026-11-06). Role and policy pages show pending
+announced (decided 2026-11-06); without deadline the hourly task adopts
+it once everybody remaining consented (decided 2026-11-29). Role and policy pages show pending
 proposals (published or in a meeting): `Proposal.save()` keeps their
 `roles` and `policies` (also drafts', for the proposals' filter by
 role) those the instructions change now, also when
