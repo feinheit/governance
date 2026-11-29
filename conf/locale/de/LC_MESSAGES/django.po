@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:19+0100\n"
+"POT-Creation-Date: 2026-11-29 14:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3128,8 +3128,8 @@ msgstr "%(user)s fragt oder kommentiert zu deinem Vorschlag in %(circle)s:"
 
 #: governance/templates/notifications/response_given.txt
 #, python-format
-msgid "%(user)s answers on the proposal in %(circle)s you asked about or commented on:"
-msgstr "%(user)s antwortet zum Vorschlag in %(circle)s, zu dem du gefragt oder kommentiert hast:"
+msgid "%(user)s answers questions or comments on the proposal in %(circle)s:"
+msgstr "%(user)s antwortet auf Fragen oder Kommentare zum Vorschlag in %(circle)s:"
 
 #: governance/templates/notifications/roles_changed.txt
 #, python-format
