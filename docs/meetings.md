@@ -85,7 +85,8 @@ circle.
   (waiting, published async, drafts); the secretary also sees
   "Others' proposals", listed apart (others ask you to bring yours with
   "discuss in a meeting"). Somebody else's async proposal comes as a
-  copy of yours ("copy of the proposal by"): the published one goes on
+  copy of yours ("copy of the proposal by", the original's page links
+  it): the published one goes on
   and is still adopted at its deadline, unless adopting the copy
   conflicts with it, then it goes back to its proposer. "Remove" puts a
   proposal back: a draft (also a copy) stays yours, an async proposal

@@ -633,7 +633,8 @@ the copy makes it conflict (back to its proposer's draft, with the
 conflict mail; also what both add: an accountability or domain with the
 text of another one of the role, a policy with another one's title is a
 problem, `Applier.check_duplicates()`) unless the meeting changed it
-entirely; removed, the copy
+entirely; the original's page links copies on agendas, no mail (decided
+2026-11-29); removed, the copy
 is their draft (decided 2026-11-29). The select starts empty. Removing
 the item puts them back (`AgendaItem.proposal_status`, waiting ones and
 tensions turned into proposals wait for the next meeting, none of them

@@ -83,7 +83,7 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Vorschläge (wartende, asynchron veröffentlichte, Entwürfe); wer Secretary ist, sieht auch die "Vorschläge anderer", getrennt aufgeführt
   (andere bitten dich mit "im Meeting besprechen", deinen einzubringen).
   Der asynchrone Vorschlag einer anderen Person kommt als deine Kopie
-  ("Kopie des Vorschlags von"): der veröffentlichte läuft weiter und wird
+  ("Kopie des Vorschlags von", die Seite des Originals verlinkt sie): der veröffentlichte läuft weiter und wird
   an seiner Frist angenommen, ausser die angenommene Kopie widerspricht
   ihm, dann geht er zurück an die Person, die ihn vorgeschlagen hat. "Entfernen"
   legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner

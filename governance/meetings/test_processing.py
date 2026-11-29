@@ -266,6 +266,12 @@ class ProcessingTest(TestCase):
         self.assertContains(
             self.client.get(copy.get_absolute_url()), published.get_absolute_url()
         )
+        # The original's page tells about the copy and its meeting
+        self.client.force_login(self.eve)
+        response = self.client.get(published.get_absolute_url())
+        self.assertContains(response, "A copy is on the agenda of")
+        self.assertContains(response, copy.get_absolute_url())
+        self.client.force_login(self.bob)
 
         # Removed: the secretary's draft, the published one goes on
         self.client.post(f"/agenda/{item.pk}/remove/")

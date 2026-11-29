@@ -6,6 +6,11 @@
   <div class="wb-page-header">
     <div>
       <h1>{{ proposal }}</h1>
+      {% for copy in copies_in_meetings %}
+        <p class="small mb-1">
+          {% blocktranslate with url=copy.get_absolute_url meeting_url=copy.meeting.get_absolute_url meeting=copy.meeting %}A copy is on the agenda of <a href="{{ meeting_url }}">{{ meeting }}</a> (<a href="{{ url }}">the copy</a>).{% endblocktranslate %}
+        </p>
+      {% endfor %}
       <div class="wb-meta">
         <span><span class="wb-meta-label">{% translate "circle" %}</span> <a
             href="{{ proposal.circle.get_absolute_url }}"
