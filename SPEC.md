@@ -1404,7 +1404,7 @@ Deliberately not modelled:
   the deploy may have adopted old published proposals without deadline
   everybody consented to and marked old ones adding an existing text as
   conflicting (published ones back to their drafts, mailed): decided
-  behaviour, checked in production.
+  behaviour, and no proposals were in flight at the deploy.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
