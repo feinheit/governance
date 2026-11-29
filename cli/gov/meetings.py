@@ -128,7 +128,11 @@ def show(id, as_json):
         for election in meeting["elections"]:
             who = election["person"] or "nobody"
             until = f" until {election['term_ends_on']}" if election["person"] else ""
-            console.print(f"* {election['role']}: {who}{until}", highlight=False)
+            # .get(): older servers don't send it
+            archived = " (archived)" if election.get("archived") else ""
+            console.print(
+                f"* {election['role']}: {who}{until}{archived}", highlight=False
+            )
     if meeting["minutes"]:
         console.print("\nNotes", style="bold")
         # Older servers don't have the mentions

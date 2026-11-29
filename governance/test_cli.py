@@ -15,7 +15,7 @@ from django.utils.translation import deactivate_all
 
 from governance import cli_version
 from governance.accounts.models import APIToken, User
-from governance.meetings.models import AgendaItem, Meeting, Tension
+from governance.meetings.models import AgendaItem, Election, Meeting, Tension
 from governance.proposals.models import Proposal, Response as ProposalResponse
 from governance.roles.models import (
     Accountability,
@@ -1045,6 +1045,27 @@ class CLITest(TestCase):
         )
         self.assertIn(
             "@Baker: archived", self.gov("meetings", "show", meeting.pk).output
+        )
+        # An election of a role removed (or a circle turned back) since
+        meeting.kind = Meeting.GOVERNANCE
+        meeting.save()
+        taster = Role.objects.create(
+            name="Taster",
+            circle=self.kitchen,
+            is_elected_by_policy=True,
+            archived_on=day,
+        )
+        Election.objects.create(
+            meeting=meeting,
+            role=taster,
+            user=self.ada,
+            term_ends_on=dt.date(2027, 11, 2),
+        )
+        data = json.loads(self.gov("meetings", "show", meeting.pk, "--json").output)
+        self.assertTrue(data["elections"][0]["archived"])
+        self.assertIn(
+            "Taster: Ada until 2027-11-02 (archived)",
+            self.gov("meetings", "show", meeting.pk).output,
         )
 
     def test_mentions_current_names(self):

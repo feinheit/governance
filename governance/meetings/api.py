@@ -104,6 +104,8 @@ class ElectionOut(Schema):
     # None: nobody, the role stays unfilled
     person: str | None
     term_ends_on: str | None
+    # Removed since, or its circle turned back into a role
+    archived: bool = False
 
 
 class MeetingSummaryOut(Schema):
@@ -281,6 +283,7 @@ def meeting(request, pk: int):
                 "role_id": election.role_id,
                 "role": election.role.name,
                 "person": str(election.user) if election.user else None,
+                "archived": election.role.archived_on is not None,
                 "term_ends_on": election.term_ends_on.isoformat()
                 if election.term_ends_on
                 else None,
