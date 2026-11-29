@@ -1203,6 +1203,36 @@ Deliberately not modelled:
   steps would need a transaction ID in the audit log, decided
   2026-11-05 and again 2026-11-29). No leaks of drafts or private
   tensions through the API or the history, read tokens don't write.
+  Round of 2026-11-29 on elections and restructuring (its bugs fixed:
+  the API and `gov` didn't say an election's role was archived since;
+  decided and done: those an election replaced in a role removed before
+  the meeting's end get its outputs; decided: a sub-circle's Circle Rep
+  elected while an async proposal moves the sub-circle elsewhere is
+  announced in the new super-circle when the meeting ends, "left" for the
+  previous Rep who was never there and nothing for the old one, too rare
+  to matter). Its risks, open: a role elected by policy which the meeting
+  moves away can't be corrected in it anymore (`ElectionForm` offers the
+  meeting's circle's roles); a role elected by policy turned into a circle
+  in the same meeting announces neither the elected nor the replaced
+  person (circle roles aren't in `role_leads_and_members()`); somebody
+  elected who loses the role before the meeting ends gets "no longer"
+  without ever "you got"; the history may show a re-election and a
+  removal of the same person on one day (`update.reelections()` doesn't
+  check that the assignment still runs); `undo_election()` reopens
+  replaced assignments without checking (no lasting effect today,
+  `record_election()` ends them again).
+  Round of 2026-11-29 on permissions after restructuring (its bugs fixed:
+  drafts withdrawn with their circle became visible to everybody, now
+  their proposer's only; the API and `gov` couldn't choose a draft's role,
+  so a draft which followed its roles couldn't be published there;
+  decided and done: a proposal taken on in a meeting goes back to its
+  proposer when removed from the agenda). Its risks, open: "draft again"
+  copies the circle and role also after the roles moved or the role
+  ended (the new draft conflicts or needs another role); a proposer
+  without a role in the circle can't comment on their own published or
+  waiting proposal (`is_member`, the same on the page and in the API);
+  the super-circle's Circle Lead edits a sub-circle's metrics on the
+  super-circle's page or through the API, not on the sub-circle's.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
