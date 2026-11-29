@@ -429,6 +429,7 @@ class ProcessTest(TestCase):
         proposal = publish(self.proposal())
         conflicting = self.proposal()
         conflicting.tension = "Another name"
+        conflicting.save()
         conflicting = publish(conflicting)
         self.assertEqual(adopt_due_proposals(), [])
         with time_machine.travel(NOW + dt.timedelta(days=2, minutes=1), tick=False):

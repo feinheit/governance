@@ -25,6 +25,11 @@ from governance.proposals.instructions import (
     subject_of,
 )
 from governance.proposals.models import Proposal, Response
+from governance.proposals.transitions import (
+    OPEN,
+    locked_status,
+    transition,
+)
 from governance.roles.constitution import LEAD
 from governance.roles.models import Policy, Role
 from governance.roles.permissions import is_member, members, proposer_roles
@@ -84,25 +89,23 @@ def publish(proposal):
     if found := problems(proposal):
         raise ProposalError(found)
     now = timezone.now()
-    proposal.status = Proposal.PUBLISHED
-    proposal.published_at = proposal.responses_since = now
     # Without a period set by policy only when everybody consented (5.3)
     days = proposal.circle.effective_async_acceptance_days()
-    proposal.deadline = None if days is None else now + dt.timedelta(days=days)
-    proposal.save()  # Also sets the roles and policies it changes
+    if not transition(
+        proposal,
+        Proposal.PUBLISHED,
+        from_={Proposal.DRAFT},
+        published_at=now,
+        responses_since=now,
+        deadline=None if days is None else now + dt.timedelta(days=days),
+    ):
+        raise ProposalError([_("Only drafts with changes can be published.")])
     if everybody_consented(proposal):
         # Nobody else to ask, e.g. a role's only Role Lead adding roles inside
         try_adopting(proposal)
         return proposal
     transaction.on_commit(partial(mails.proposal_published, proposal))
     return proposal
-
-
-def start_over(proposal):
-    """Back to its draft: not published anymore, publishing it again or
-    bringing it into a meeting starts a new round"""
-    proposal.published_at = proposal.deadline = None
-    proposal.responses_since = timezone.now()
 
 
 def current_responses(proposal):
@@ -184,14 +187,7 @@ def everybody_consented(proposal):
 def to_meeting(proposal):
     """Only while it's published: not one adopted meanwhile (try_adopting()
     failing because another request adopted it)"""
-    now = timezone.now()
-    if Proposal.objects.filter(pk=proposal.pk, status=Proposal.PUBLISHED).update(
-        status=Proposal.IN_MEETING, waiting_since=now
-    ):
-        proposal.status = Proposal.IN_MEETING
-        proposal.waiting_since = now
-        return True
-    return False
+    return transition(proposal, Proposal.IN_MEETING, from_={Proposal.PUBLISHED})
 
 
 @transaction.atomic
@@ -279,6 +275,7 @@ def back_to_async(proposal):
         return
     # The time it waited doesn't count: the period continues where the
     # first request stopped it (decided 2026-11-29)
+    locked_status(proposal)
     paused = Proposal.objects.values_list("async_paused_at", flat=True).get(
         pk=proposal.pk
     )
@@ -287,22 +284,14 @@ def back_to_async(proposal):
     deadline = proposal.deadline
     if deadline and paused < deadline:
         deadline = timezone.now() + (deadline - paused)
-    if not Proposal.objects.filter(
-        pk=proposal.pk, status=Proposal.IN_MEETING, async_paused_at__isnull=False
-    ).update(
-        status=Proposal.PUBLISHED,
-        waiting_since=None,
-        async_paused_at=None,
-        deadline=deadline,
-    ):
-        return
-    proposal.status = Proposal.PUBLISHED
-    proposal.waiting_since = proposal.async_paused_at = None
-    proposal.deadline = deadline
     # A change adopted while it waited conflicts with it: its proposer's
-    # draft, like a published one at the adoption
-    recheck_conflicts(only=[proposal])
-    if locked_status(proposal) != Proposal.PUBLISHED:
+    # draft, like a published one at the adoption (transition())
+    if (
+        not transition(
+            proposal, Proposal.PUBLISHED, from_={Proposal.IN_MEETING}, deadline=deadline
+        )
+        or proposal.status != Proposal.PUBLISHED
+    ):
         return
     transaction.on_commit(partial(mails.proposal_back_to_async, proposal))
     if everybody_consented(proposal):
@@ -329,13 +318,7 @@ def try_adopting(proposal):
 
 
 def adopt_published(proposal):
-    status = (
-        Proposal.objects
-        .select_for_update()
-        .values_list("status", flat=True)
-        .get(pk=proposal.pk)
-    )
-    if status != Proposal.PUBLISHED:
+    if locked_status(proposal) != Proposal.PUBLISHED:
         return False
     # Like publishing and adopting in a meeting: the proposer may have left
     # the role since (decided 2026-11-29); not those imported from
@@ -346,28 +329,11 @@ def adopt_published(proposal):
     return True
 
 
-def locked_status(proposal):
-    """Locks the proposal's row and reads its status again: not one adopted
-    or withdrawn since the page loaded it (like ``respond()``)"""
-    proposal.status = (
-        Proposal.objects
-        .select_for_update()
-        .values_list("status", flat=True)
-        .get(pk=proposal.pk)
-    )
-    return proposal.status
-
-
 @transaction.atomic
 def back_to_draft(proposal):
     """The proposer takes a published proposal back to change it"""
-    if locked_status(proposal) != Proposal.PUBLISHED:
+    if not transition(proposal, Proposal.DRAFT, from_={Proposal.PUBLISHED}):
         raise ProposalError([_("Only published proposals go back to their draft.")])
-    proposal.status = Proposal.DRAFT
-    start_over(proposal)
-    proposal.save(
-        update_fields=["status", "published_at", "deadline", "responses_since"]
-    )
     transaction.on_commit(partial(mails.proposal_back_to_draft, proposal))
 
 
@@ -410,17 +376,10 @@ def draft_again(proposal):
 
 
 def withdraw(proposal, *, with_circle=False):
-    proposal.withdrawn_as_draft = proposal.status == Proposal.DRAFT
-    proposal.status = Proposal.WITHDRAWN
-    proposal.decided_at = timezone.now()
-    proposal.closed_with_circle = with_circle
-    proposal.save(
-        update_fields=[
-            "status",
-            "decided_at",
-            "closed_with_circle",
-            "withdrawn_as_draft",
-        ]
+    """Withdrawn, from any open status (with its circle or role, discarded
+    in the meeting, by its proposer)"""
+    return transition(
+        proposal, Proposal.WITHDRAWN, from_=OPEN, closed_with_circle=with_circle
     )
 
 
@@ -428,9 +387,13 @@ def withdraw(proposal, *, with_circle=False):
 def retract(proposal):
     """The proposer withdraws a published proposal or one waiting for a
     meeting; everybody learns where it went, also those who consented"""
-    if locked_status(proposal) not in {Proposal.PUBLISHED, Proposal.IN_MEETING}:
+    if not transition(
+        proposal,
+        Proposal.WITHDRAWN,
+        from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
+        closed_with_circle=False,
+    ):
         raise ProposalError([_("The proposal isn't open anymore.")])
-    withdraw(proposal)
     transaction.on_commit(partial(mails.proposal_retracted, proposal))
 
 
@@ -491,28 +454,22 @@ def follow(proposal, adopted=None):
         return False
     old, was = proposal.circle, proposal.status
     target, role = found
-    proposal.circle = target
-    proposal.conflicting = False
-    if was == Proposal.PUBLISHED:
-        proposal.status = Proposal.DRAFT
-        start_over(proposal)
-    if role.pk != proposal.role_id and proposal.status == Proposal.DRAFT:
+    if role.pk != proposal.role_id and was in {Proposal.DRAFT, Proposal.PUBLISHED}:
         # Its role stayed behind: the proposer chooses one of theirs when
         # publishing it (decided 2026-11-29); one waiting for a meeting
         # comes from one of them, the secretary may change it there
         role = None
-    proposal.role = role
-    proposal.save(
-        update_fields=[
-            "circle",
-            "role",
-            "conflicting",
-            "status",
-            "published_at",
-            "deadline",
-            "responses_since",
-        ]
-    )
+    fields = {"circle": target, "role": role, "conflicting": False}
+    if was == Proposal.PUBLISHED:
+        # The new circle starts over
+        if not transition(
+            proposal, Proposal.DRAFT, from_={Proposal.PUBLISHED}, **fields
+        ):
+            return False
+    else:
+        for field, value in fields.items():
+            setattr(proposal, field, value)
+        proposal.save(update_fields=list(fields))
     if was != Proposal.DRAFT:
         # Those who knew it learn where it went
         transaction.on_commit(partial(mails.proposal_followed, proposal, old, adopted))
@@ -559,15 +516,8 @@ def recheck_conflicts(adopted=None, only=None):
         if found and proposal.status == Proposal.PUBLISHED:
             # Only while it's published: not one adopted meanwhile (the
             # daily run doesn't lock the structure)
-            if Proposal.objects.filter(
-                pk=proposal.pk, status=Proposal.PUBLISHED
-            ).update(
-                status=Proposal.DRAFT,
-                published_at=None,
-                deadline=None,
-                responses_since=timezone.now(),
-                async_paused_at=None,
-                conflicting=True,
+            if transition(
+                proposal, Proposal.DRAFT, from_={Proposal.PUBLISHED}, conflicting=True
             ):
                 transaction.on_commit(
                     partial(mails.proposal_conflicting, proposal, found, adopted)
@@ -608,10 +558,8 @@ def expire_waiting(now=None):
             if proposal.proposer is None or not proposal.proposer.is_active:
                 withdraw(proposal)
                 continue
-            proposal.status = Proposal.DRAFT
-            proposal.meeting = None
-            start_over(proposal)
-            proposal.save()
+            if not transition(proposal, Proposal.DRAFT, from_={Proposal.IN_MEETING}):
+                continue
             transaction.on_commit(partial(mails.proposal_expired, proposal))
             result.append(proposal)
     return result

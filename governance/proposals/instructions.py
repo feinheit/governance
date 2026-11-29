@@ -25,6 +25,7 @@ from governance.locking import lock_structure
 from governance.notifications import mails
 from governance.notifications.role_leads import announce
 from governance.proposals.models import Proposal
+from governance.proposals.transitions import OPEN, locked_status, transition
 from governance.roles.assignments import (
     new_reps_leading,
     reps_leading_their_circle,
@@ -792,12 +793,7 @@ def adopt(proposal):
     # the hourly task) may adopt the same proposal loaded before. The
     # proposal first, then the structure, like requests changing the
     # proposal before adopting it (the last consent)
-    proposal.status = (
-        Proposal.objects
-        .select_for_update()
-        .values_list("status", flat=True)
-        .get(pk=proposal.pk)
-    )
+    locked_status(proposal)
     lock_structure()
     if proposal.meeting_id:
         # Ended meanwhile (end_meeting() takes the lock too): mailed on its own
@@ -834,9 +830,14 @@ def adopt(proposal):
         if step not in proposal.instructions:  # Unless done on purpose
             proposal.instructions.append(step)
         proposal.names[f"roles/{circle.pk}"] = circle.name
-    proposal.status = Proposal.ADOPTED
-    proposal.decided_at = timezone.now()
-    proposal.save()
+    transition(
+        proposal,
+        Proposal.ADOPTED,
+        from_=OPEN,
+        instructions=proposal.instructions,
+        names=proposal.names,
+        meeting=proposal.meeting,
+    )
     # The circles turning back when their meeting ends, for
     # revert_after_meeting()
     # Also the roles becoming circles and the circles turning back on their

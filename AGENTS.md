@@ -226,6 +226,11 @@ examples use made-up circles, roles and people.
   data (`governance/roles/constitution.py`).
 - Metrics and checklist items belong to a role (a circle for its own),
   tactical meetings may be called for any roles.
+- A proposal's status changes only through `transition()`
+  (`proposals/transitions.py`): it locks, changes only from the expected
+  statuses and keeps the invariants; new edges go into its table and the
+  diagram (`scripts/proposal_states.py`), `test_transitions.py` compares
+  them and finds status changes elsewhere.
 - Drafts of proposals are private to their proposer
   (`Proposal.objects.visible_to(user)`). Tensions are `meetings.Tension`
   (the circles' inboxes, also private), not drafts without changes.

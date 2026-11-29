@@ -140,7 +140,11 @@ def edge(path, label, x, y, anchor="middle"):
     )
 
 
-def draw(labels):
+def transitions(labels):
+    """The arrows of the transitions by ``(from, to)``, the statuses as in
+    the code (``governance/proposals/transitions.py``, ``DRAWN``, compared
+    by ``test_transitions.py``)"""
+
     def left(name):
         return STATES[name][0] - BOX_W / 2
 
@@ -154,25 +158,15 @@ def draw(labels):
         return STATES[name][1] + BOX_H / 2
 
     d, p, w, a, x = "draft", "published", "waiting", "adopted", "withdrawn"
-    parts = [
-        # Start
-        f'<circle class="ps-head" cx="18" cy="{STATES[d][1]}" r="6"/>',
-        edge(
-            f"M24 {STATES[d][1]} H{left(d) - 2}",
-            labels["new"],
-            24,
-            STATES[d][1] + 20,
-            "start",
-        ),
-        # draft ⇄ published
-        edge(
+    return {
+        ("draft", "published"): edge(
             f"M{STATES[d][0] - 30} {top(d)} C{STATES[d][0] - 30} 90,"
             f" 260 {STATES[p][1] - 10}, {left(p) - 2} {STATES[p][1] - 10}",
             labels["publish"],
             205,
             62,
         ),
-        edge(
+        ("published", "draft"): edge(
             f"M{left(p)} {STATES[p][1] + 10} C300 {STATES[p][1] + 10},"
             f" {STATES[d][0] + 30} 130, {STATES[d][0] + 30} {top(d) - 2}",
             labels["back"],
@@ -180,8 +174,7 @@ def draw(labels):
             150,
             "end",
         ),
-        # draft ⇄ waiting
-        edge(
+        ("draft", "in_meeting"): edge(
             f"M{right(d)} {STATES[d][1] + 8} C300 {STATES[d][1] + 8},"
             f" 300 {STATES[w][1] - 8}, {left(w) - 2} {STATES[w][1] - 8}",
             labels["to_meeting"],
@@ -189,7 +182,7 @@ def draw(labels):
             262,
             "start",
         ),
-        edge(
+        ("in_meeting", "draft"): edge(
             f"M{left(w)} {STATES[w][1] + 10} C240 {STATES[w][1] + 10},"
             f" {STATES[d][0]} 320, {STATES[d][0]} {bottom(d) + 2}",
             labels["expired"],
@@ -197,53 +190,67 @@ def draw(labels):
             318,
             "end",
         ),
-        # published ⇄ waiting
-        edge(
+        ("published", "in_meeting"): edge(
             f"M{STATES[p][0] + 10} {bottom(p)} V{top(w) - 2}",
             labels["requested"],
             STATES[p][0] + 20,
             140,
             "start",
         ),
-        edge(
+        ("in_meeting", "published"): edge(
             f"M{STATES[p][0] - 10} {top(w)} V{bottom(p) + 2}",
             labels["taken_back"],
             STATES[p][0] - 20,
             205,
             "end",
         ),
-        # → adopted, → withdrawn
-        edge(
+        ("published", "adopted"): edge(
             f"M{right(p)} {STATES[p][1]} H{left(a) - 2}",
             labels["consented"],
             (right(p) + left(a)) / 2,
             STATES[p][1] - 26,
         ),
         # Around the right, not crossing waiting → adopted
-        edge(
+        ("published", "withdrawn"): edge(
             f"M{STATES[p][0] + 20} {top(p)} V22 H{WIDTH - 8}"
             f" V{STATES[x][1]} H{right(x) + 2}",
             labels["withdraw"],
             (STATES[p][0] + WIDTH) / 2,
             16,
         ),
-        edge(
+        ("in_meeting", "adopted"): edge(
             f"M{right(w) - 20} {top(w)} L{left(a) + 20} {bottom(a) + 2}",
             labels["adopt"],
             right(w) + 52,
             top(w) - 90,
             "start",
         ),
-        edge(
+        ("in_meeting", "withdrawn"): edge(
             f"M{right(w)} {STATES[w][1]} H{left(x) - 2}",
             labels["discard"],
             (right(w) + left(x)) / 2,
             STATES[w][1] + 36,
         ),
-        # withdrawn → a new draft
+    }
+
+
+def draw(labels):
+    d, x = "draft", "withdrawn"
+    parts = [
+        # Start: creating a proposal isn't a transition
+        f'<circle class="ps-head" cx="18" cy="{STATES[d][1]}" r="6"/>',
         edge(
-            f"M{STATES[x][0]} {bottom(x)} V{HEIGHT - 20} H{STATES[d][0] - 40}"
-            f" V{bottom(d) + 2}",
+            f"M24 {STATES[d][1]} H{STATES[d][0] - BOX_W / 2 - 2}",
+            labels["new"],
+            24,
+            STATES[d][1] + 20,
+            "start",
+        ),
+        *transitions(labels).values(),
+        # withdrawn → a new draft, not a transition of the withdrawn one
+        edge(
+            f"M{STATES[x][0]} {STATES[x][1] + BOX_H / 2} V{HEIGHT - 20}"
+            f" H{STATES[d][0] - 40} V{STATES[d][1] + BOX_H / 2 + 2}",
             labels["again"],
             (STATES[x][0] + STATES[d][0]) / 2,
             HEIGHT - 26,

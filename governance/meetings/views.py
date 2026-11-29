@@ -45,10 +45,9 @@ from governance.proposals.process import (
     current_responses,
     follow,
     locked_status,
-    recheck_conflicts,
     requests,
-    start_over,
 )
+from governance.proposals.transitions import transition
 from governance.proposals.views import (
     annotate_changes,
     drafting_context,
@@ -690,9 +689,10 @@ def agenda_add(request, pk):
             raise PermissionDenied  # Tactical meetings don't process proposals
         proposal = get_object_or_404(context["addable_proposals"], pk=proposal_id)
         status = proposal.status
+        changed = gettext("The proposal has changed meanwhile.")
         if locked_status(proposal) != status:
             # Adopted or withdrawn by another request meanwhile
-            messages.error(request, gettext("The proposal has changed meanwhile."))
+            messages.error(request, changed)
             return redirect(meeting)
         if status == Proposal.PUBLISHED and proposal.proposer_id != request.user.pk:
             # Somebody else's async proposal: the meeting works on a copy of
@@ -708,21 +708,26 @@ def agenda_add(request, pk):
                 names=proposal.names,
                 created_at=timezone.now(),
                 copied_from=proposal,
+                # Created waiting, on this agenda
+                status=Proposal.IN_MEETING,
+                meeting=meeting,
             )
+            proposal.save()
             status = Proposal.DRAFT
-        if proposal.status in {Proposal.DRAFT, Proposal.PUBLISHED}:
+        elif status in {Proposal.DRAFT, Proposal.PUBLISHED}:
             # Brought into the meeting: a draft isn't private anymore, an
             # async proposal's acceptance period ends
-            proposal.status = Proposal.IN_MEETING
-        proposal.meeting = meeting
-        # On an agenda: no more requests or taking them back, the meeting
-        # may amend it (process.response_kinds())
-        proposal.async_paused_at = None
-        proposal.save(
-            update_fields=None
-            if proposal._state.adding
-            else ["status", "meeting", "async_paused_at"]
-        )
+            if not transition(
+                proposal, Proposal.IN_MEETING, from_={status}, meeting=meeting
+            ):
+                messages.error(request, changed)
+                return redirect(meeting)
+        else:
+            # Waiting: on an agenda, no more requests or taking them back,
+            # the meeting may amend it (process.response_kinds())
+            proposal.meeting = meeting
+            proposal.async_paused_at = None
+            proposal.save(update_fields=["meeting", "async_paused_at"])
         AgendaItem.objects.create(
             meeting=meeting,
             position=position,
@@ -800,33 +805,30 @@ def agenda_remove(request, pk):
         # amended) it: then its proposer gets it as a draft, publishing it
         # again starts a new round (brought to a meeting, it left the async
         # process, 5.3)
-        proposal.status = item.proposal_status or Proposal.IN_MEETING
-        if proposal.status == Proposal.PUBLISHED and item.step:
-            proposal.status = Proposal.DRAFT
-            start_over(proposal)
-        proposal.meeting = None
+        to = item.proposal_status or Proposal.IN_MEETING
+        if to == Proposal.PUBLISHED and item.step:
+            to = Proposal.DRAFT
+        fields = {}
         if proposal.taken_on_from_id:
             # Somebody took it on in the meeting: it goes back to its
             # proposer, who chooses a role (decided 2026-11-29)
-            proposal.proposer_id = proposal.taken_on_from_id
-            proposal.taken_on_from = proposal.role = None
-        proposal.save(
-            update_fields=[
-                "status",
-                "meeting",
-                "published_at",
-                "deadline",
-                "responses_since",
-                "proposer",
-                "taken_on_from",
-                "role",
-            ]
-        )
-        # Its roles moved to another circle meanwhile, it follows them;
-        # else a conflicting change adopted while on the agenda only marked
-        # it: published, it's its proposer's draft again
-        if not follow(proposal) and proposal.status == Proposal.PUBLISHED:
-            recheck_conflicts(only=[proposal])
+            fields = {
+                "proposer": proposal.taken_on_from,
+                "taken_on_from": None,
+                "role": None,
+            }
+        if to == Proposal.IN_MEETING:
+            fields["meeting"] = None
+            for field, value in fields.items():
+                setattr(proposal, field, value)
+            proposal.save(update_fields=list(fields))
+        else:
+            # Published again, it follows its roles moved to another circle
+            # meanwhile or has its conflicts checked (transition())
+            transition(proposal, to, from_={Proposal.IN_MEETING}, **fields)
+        if to != Proposal.PUBLISHED:
+            # Its roles moved to another circle meanwhile, it follows them
+            follow(proposal)
     item.delete()
     return redirect(item.meeting)
 
