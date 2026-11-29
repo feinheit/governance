@@ -165,12 +165,14 @@ def summary(meeting, outcomes):
 @router.get("meetings/", response=list[MeetingSummaryOut])
 def meetings(request, *, circle_id: int | None = None, kind: str = ""):
     """The newest meetings, those of a circle or role like its list of
-    meetings (``circle_id``), ``kind`` governance, tactical or ad_hoc"""
+    meetings (``circle_id``), ``kind`` governance, tactical (regular ones) or ad_hoc"""
     queryset = Meeting.objects.exclude(started_at=None)
     if circle_id:
         queryset = queryset.of_role(get_object_or_404(Role, pk=circle_id))
     if kind == "ad_hoc":
         queryset = queryset.filter(kind=Meeting.TACTICAL, circle=None)
+    elif kind == Meeting.TACTICAL:  # Regular ones, like the page
+        queryset = queryset.filter(kind=kind).exclude(circle=None)
     elif kind:
         queryset = queryset.filter(kind=kind)
     queryset = queryset.select_related("circle").order_by("-started_at")[:LIMIT]

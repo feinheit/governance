@@ -77,6 +77,13 @@ class MeetingsTest(TestCase):
         response = self.client.get(f"{url}?kind=ad_hoc")
         self.assertNotContains(response, meeting.get_absolute_url())
         self.assertContains(response, ad_hoc.get_absolute_url())
+        # The API filters them the same way
+        api = f"/api/meetings/?circle_id={self.cook.pk}"
+        for kind, meetings in [("tactical", [meeting.pk]), ("ad_hoc", [ad_hoc.pk])]:
+            self.assertEqual(
+                [m["id"] for m in self.client.get(f"{api}&kind={kind}").json()],
+                meetings,
+            )
         # A badge of their own, the meeting's page says it too
         self.assertContains(
             response,
