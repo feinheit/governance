@@ -84,9 +84,13 @@ circle.
 - **Agenda**: a tension in one or two words, or one of your proposals
   (waiting, published async, drafts); the secretary also sees
   "Others' proposals", listed apart (others ask you to bring yours with
-  "discuss in a meeting"). "Remove" puts a proposal back: a draft
-  stays yours, an async proposal keeps its deadline; once processed in the
-  meeting, it's your draft again, to publish for a new round.
+  "discuss in a meeting"). Somebody else's async proposal comes as a
+  copy of yours ("copy of the proposal by"): the published one goes on
+  and is still adopted at its deadline, unless adopting the copy
+  conflicts with it, then it goes back to its proposer. "Remove" puts a
+  proposal back: a draft (also a copy) stays yours, an async proposal
+  keeps its deadline; once processed in the meeting, it's your draft
+  again, to publish for a new round.
 - **Process**: the facilitator chooses an agenda item, the secretary
   clicks it ("Process") and drags the items by their handles to reorder
   them; the steps of the

@@ -62,6 +62,7 @@ from governance.roles.permissions import (
     filled_by,
     filling,
     members,
+    proposer_roles,
     role_leads,
     stand_ins,
 )
@@ -633,6 +634,12 @@ def agenda_context(request, meeting):
     }
     if can_add and meeting.kind == Meeting.GOVERNANCE:
         on_agenda = [item.proposal_id for item in items if item.proposal_id]
+        # Not those whose copy is on the agenda (agenda_add())
+        on_agenda += [
+            item.proposal.copied_from_id
+            for item in items
+            if item.proposal and item.proposal.copied_from_id
+        ]
         # One's own proposals, also async ones (re-proposed at the meeting,
         # 5.3): others ask their proposers by requesting a meeting. Those
         # running the meeting also bring others' proposals waiting for one
@@ -675,12 +682,30 @@ def agenda_add(request, pk):
             # Adopted or withdrawn by another request meanwhile
             messages.error(request, gettext("The proposal has changed meanwhile."))
             return redirect(meeting)
+        if status == Proposal.PUBLISHED and proposal.proposer_id != request.user.pk:
+            # Somebody else's async proposal: the meeting works on a copy of
+            # their own, like their own draft brought in; the published one
+            # goes on, conflicting once the copy is adopted (decided
+            # 2026-11-29)
+            proposal = Proposal(
+                circle=proposal.circle,
+                proposer=request.user,
+                role=proposer_roles(request.user, proposal.circle).first(),
+                tension=proposal.tension,
+                instructions=proposal.instructions,
+                names=proposal.names,
+                created_at=timezone.now(),
+                copied_from=proposal,
+            )
+            status = Proposal.DRAFT
         if proposal.status in {Proposal.DRAFT, Proposal.PUBLISHED}:
             # Brought into the meeting: a draft isn't private anymore, an
             # async proposal's acceptance period ends
             proposal.status = Proposal.IN_MEETING
         proposal.meeting = meeting
-        proposal.save(update_fields=["status", "meeting"])
+        proposal.save(
+            update_fields=None if proposal._state.adding else ["status", "meeting"]
+        )
         AgendaItem.objects.create(
             meeting=meeting,
             position=position,

@@ -105,6 +105,18 @@ class Proposal(models.Model):
             " from the agenda, it goes back to them."
         ),
     )
+    copied_from = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="copies",
+        verbose_name=_("copied from"),
+        help_text=_(
+            "Somebody else's async proposal brought into a meeting: the"
+            " meeting works on a copy, the published proposal goes on."
+        ),
+    )
     role = models.ForeignKey(
         "roles.Role",
         on_delete=models.PROTECT,

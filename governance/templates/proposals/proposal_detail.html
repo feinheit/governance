@@ -13,6 +13,10 @@
         {% if proposal.proposer %}<span><span class="wb-meta-label">{% translate "proposer" %}</span> <a
               href="{{ proposal.proposer.get_absolute_url }}"
             >{{ proposal.proposer }}</a></span>{% endif %}
+        {% if proposal.copied_from %}<span><span class="wb-meta-label">{% translate "copy of the proposal by" %}</span>
+            <a
+              href="{{ proposal.copied_from.get_absolute_url }}"
+            >{{ proposal.copied_from.proposer|default:proposal.copied_from }}</a></span>{% endif %}
         {% if proposal.role %}<span><span class="wb-meta-label">{% translate "from the role" %}</span> <a
               href="{{ proposal.role.get_absolute_url }}"
             >{{ proposal.role }}</a></span>{% endif %}

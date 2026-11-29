@@ -81,8 +81,12 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
 
 - **Agenda**: eine Spannung in ein, zwei Wörtern, oder einer deiner
   Vorschläge (wartende, asynchron veröffentlichte, Entwürfe); wer Secretary ist, sieht auch die "Vorschläge anderer", getrennt aufgeführt
-  (andere bitten dich mit "im Meeting besprechen", deinen einzubringen). "Entfernen"
-  legt einen Vorschlag zurück: ein Entwurf bleibt deiner, ein asynchroner
+  (andere bitten dich mit "im Meeting besprechen", deinen einzubringen).
+  Der asynchrone Vorschlag einer anderen Person kommt als deine Kopie
+  ("Kopie des Vorschlags von"): der veröffentlichte läuft weiter und wird
+  an seiner Frist angenommen, ausser die angenommene Kopie widerspricht
+  ihm, dann geht er zurück an die Person, die ihn vorgeschlagen hat. "Entfernen"
+  legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner
   behält seine Frist; wurde er im Meeting behandelt, ist er wieder dein
   Entwurf, zum Veröffentlichen für eine neue Runde.
 - **Behandeln**: wer Facilitator ist, wählt einen Agendapunkt, wer Secretary ist, klickt ihn an ("Behandeln") und zieht die Punkte an ihren Griffen in

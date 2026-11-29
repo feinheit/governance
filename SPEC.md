@@ -609,7 +609,12 @@ the acceptance period: re-proposed at the meeting, 5.3) or drafts (not
 empty ones). Others' proposals wait for their proposers, whom members ask
 by requesting a meeting; only those running the meeting also bring
 others' waiting and async proposals, in an optgroup of their own (the
-proposer asked them and isn't there). The select starts empty. Removing
+proposer asked them and isn't there). Others' async proposals come as a
+copy of the one bringing it (`Proposal.copied_from`, like their own
+draft brought in): the published one goes on with its deadline, adopting
+the copy makes it conflict (back to its proposer's draft, with the
+conflict mail) unless the meeting changed it entirely; removed, the copy
+is their draft (decided 2026-11-29). The select starts empty. Removing
 the item puts them back (`AgendaItem.proposal_status`, waiting ones and
 tensions turned into proposals wait for the next meeting, none of them
 points to this one anymore); an async proposal
@@ -1248,10 +1253,13 @@ Deliberately not modelled:
   proposals everybody remaining consented to, attendees and those filling
   the invited roles take over ad hoc meetings; decided: `gov proposals
   open` lists one's own published proposals and those answered, open
-  isn't waiting for an answer). Open: an async proposal whose processing
+  isn't waiting for an answer). An async proposal whose processing
   started in a meeting and which is removed from the agenda becomes its
   proposer's draft without a mail (only put on the agenda and removed, it
-  continues with its deadline); asked 2026-11-29. Its risks, open:
+  continues with its deadline); decided and done 2026-11-29: those
+  bringing others' async proposals work on a copy, the published one
+  goes on (`Proposal.copied_from`), so only proposers bringing their own
+  get them back as drafts. Its risks, open:
   `item_adopt` doesn't check that the proposal is in the meeting (only
   the race above put others there); comments land on proposals adopted
   at the same moment (`respond()` takes comments in any status, the

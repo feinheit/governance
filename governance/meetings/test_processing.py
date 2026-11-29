@@ -215,6 +215,82 @@ class ProcessingTest(TestCase):
         tension.refresh_from_db()
         self.assertEqual(tension.status, Proposal.IN_MEETING)
 
+    def test_others_async_proposal_copied(self):
+        """The secretary bringing somebody else's async proposal into the
+        meeting works on a copy of their own: the published proposal goes
+        on, removed from the agenda the copy is the secretary's draft,
+        adopted the published one conflicts and goes back to its proposer
+        (decided 2026-11-29)"""
+        self.item.delete()
+        self.proposal.delete()
+        deadline = timezone.now() + dt.timedelta(days=4)
+        published = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Better name",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            responses_since=timezone.now(),
+            deadline=deadline,
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/roles/{self.cook.pk}/name",
+                    "original_value": "Cook",
+                    "value": "Chef",
+                }
+            ],
+            names={f"roles/{self.cook.pk}": "Cook"},
+        )
+        add = f"/meetings/{self.meeting.pk}/agenda/add/"
+        self.client.force_login(self.bob)
+        self.client.post(add, {"proposal": published.pk})
+        published.refresh_from_db()
+        self.assertEqual(
+            (published.status, published.deadline, published.meeting),
+            (Proposal.PUBLISHED, deadline, None),
+        )
+        copy = Proposal.objects.get(copied_from=published)
+        self.assertEqual(
+            (copy.proposer, copy.status, copy.meeting, copy.instructions),
+            (self.bob, Proposal.IN_MEETING, self.meeting, published.instructions),
+        )
+        item = self.meeting.agenda_items.get()
+        self.assertEqual(item.proposal, copy)
+        # Not twice
+        self.assertEqual(
+            self.client.post(add, {"proposal": published.pk}).status_code, 404
+        )
+        self.assertContains(
+            self.client.get(copy.get_absolute_url()), published.get_absolute_url()
+        )
+
+        # Removed: the secretary's draft, the published one goes on
+        self.client.post(f"/agenda/{item.pk}/remove/")
+        copy.refresh_from_db()
+        published.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.DRAFT)
+        self.assertEqual(
+            (published.status, published.deadline), (Proposal.PUBLISHED, deadline)
+        )
+
+        # Adopted: the published one conflicts, its proposer gets it back
+        self.client.post(add, {"proposal": published.pk})
+        item = self.meeting.agenda_items.get()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f"/agenda/{item.pk}/adopt/")
+        item.proposal.refresh_from_db()
+        published.refresh_from_db()
+        self.cook.refresh_from_db()
+        self.assertEqual(item.proposal.status, Proposal.ADOPTED)
+        self.assertEqual(self.cook.name, "Chef")
+        self.assertEqual(
+            (published.status, published.conflicting), (Proposal.DRAFT, True)
+        )
+        self.assertIn(self.eve.email, [m.to[0] for m in mail.outbox])
+
     def test_imported_proposal(self):
         """Open proposals imported from GlassFrog are adopted at their
         deadline like the app's own: nobody resubmits them"""
@@ -373,9 +449,10 @@ class ProcessingTest(TestCase):
         self.assertNotIn("amended_in", response.context)
 
     def test_removed_after_processing(self):
-        """An async proposal the meeting processed (and maybe amended) isn't
-        back in the async process when removed from the agenda: its proposer
-        gets it as a draft, publishing it again starts a new round"""
+        """An async proposal its proposer brought into the meeting, which
+        processed (and maybe amended) it, isn't back in the async process
+        when removed from the agenda: its proposer gets it as a draft,
+        publishing it again starts a new round"""
         published = Proposal.objects.create(
             circle=self.kitchen,
             proposer=self.eve,
@@ -388,10 +465,12 @@ class ProcessingTest(TestCase):
             instructions=self.proposal.instructions,
             names=self.proposal.names,
         )
-        self.client.force_login(self.bob)  # The secretary
+        # Its proposer brings it (others bring a copy)
+        self.client.force_login(self.eve)
         self.client.post(
             f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
         )
+        self.client.force_login(self.bob)  # The secretary
         item = self.meeting.agenda_items.get(proposal=published)
         self.client.post(f"/agenda/{item.pk}/process/")
         self.client.post(f"/agenda/{item.pk}/remove/")
@@ -476,10 +555,12 @@ class ProcessingTest(TestCase):
             instructions=self.proposal.instructions,
             names=self.proposal.names,
         )
-        self.client.force_login(self.bob)  # The secretary
+        # Its proposer brings it (others bring a copy)
+        self.client.force_login(self.eve)
         self.client.post(
             f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
         )
+        self.client.force_login(self.bob)  # The secretary
         adopt(self.proposal)
         mail.outbox.clear()
         item = self.meeting.agenda_items.get(proposal=published)

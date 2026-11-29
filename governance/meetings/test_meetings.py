@@ -662,9 +662,15 @@ class MeetingsTest(TestCase):
         )
         self.client.post(url, {"proposal": published.pk})
         published.refresh_from_db()
-        # Brought into the meeting, the async process ends
+        # Somebody else's async proposal: the meeting works on Bob's copy,
+        # the async process goes on
         self.assertEqual(
-            (published.status, published.meeting), (Proposal.IN_MEETING, meeting)
+            (published.status, published.meeting), (Proposal.PUBLISHED, None)
+        )
+        copy = published.copies.get()
+        self.assertEqual(
+            (copy.proposer, copy.status, copy.meeting),
+            (self.bob, Proposal.IN_MEETING, meeting),
         )
         self.client.post(url, {"proposal": waiting.pk})
         self.assertEqual(

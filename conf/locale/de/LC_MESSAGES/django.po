@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 13:42+0100\n"
+"POT-Creation-Date: 2026-11-29 14:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1424,6 +1424,14 @@ msgstr "vorher vorgeschlagen von"
 #: governance/proposals/models.py
 msgid "Who proposed it before somebody took it on in a meeting; removed from the agenda, it goes back to them."
 msgstr "Wer den Vorschlag gemacht hat, bevor ihn jemand im Meeting übernahm; von der Agenda entfernt, geht er dorthin zurück."
+
+#: governance/proposals/models.py
+msgid "copied from"
+msgstr "kopiert von"
+
+#: governance/proposals/models.py
+msgid "Somebody else's async proposal brought into a meeting: the meeting works on a copy, the published proposal goes on."
+msgstr "Der asynchrone Vorschlag einer anderen Person, in ein Meeting eingebracht: das Meeting arbeitet an einer Kopie, der veröffentlichte Vorschlag läuft weiter."
 
 #: governance/proposals/models.py
 msgid "role of the proposer"
@@ -3243,6 +3251,10 @@ msgstr "Nach %(circle)s verschieben"
 #: governance/templates/proposals/proposal_detail.html
 msgid "conflict"
 msgstr "Konflikt"
+
+#: governance/templates/proposals/proposal_detail.html
+msgid "copy of the proposal by"
+msgstr "Kopie des Vorschlags von"
 
 #: governance/templates/proposals/proposal_detail.html
 msgid "from the role"
