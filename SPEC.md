@@ -718,8 +718,10 @@ when that meeting ends: those losing its core roles get the mail about
 their roles then. Like GlassFrog, assignments, removals, elections
 and deactivations (`notifications.role_leads.announce()`; elections when the
 meeting ends, the results after corrections only, not those of core
-roles archived by the circle turning back then (the outputs list them,
-"the role doesn't exist anymore", decided 2026-11-07):
+roles archived by the circle turning back then nor of roles removed
+meanwhile (the outputs list them, "the role doesn't exist anymore",
+decided 2026-11-07; those the elections replaced there get the outputs,
+decided 2026-11-29):
 `elections.announce_elections()`, decided 2026-11-07) tell people the roles
 they get (with their focus) and lose (not the circle's role in the super-circle, which
 follows the core roles), and the circle's Secretaries (else whoever fills the role, 5.3.6) who joined and

@@ -464,7 +464,8 @@ def elections_due(day=None):
 
 
 def meeting_recipients(meeting, proposals):
-    """The attendees, the circle's members, and for adopted proposals the
+    """The attendees, the circle's members, those its elections replaced in
+    roles archived since, and for adopted proposals the
     Role Leads of the roles they changed or moved away, also when absent,
     like adopting async (members before adopting)"""
     from governance.proposals.models import Proposal
@@ -473,6 +474,15 @@ def meeting_recipients(meeting, proposals):
     users = Q(pk__in=meeting.attendees.all())
     if meeting.circle:
         users |= Q(pk__in=recipients(meeting.circle))
+    # Those its elections replaced in roles archived since, which announce
+    # nothing (``announce_elections()``, decided 2026-11-29)
+    users |= Q(
+        pk__in={
+            data["user"]
+            for election in meeting.elections.exclude(role__archived_on=None)
+            for data in election.replaced
+        }
+    )
     if not proposals:
         return User.objects.filter(users)
     started = timezone.localdate(meeting.started_at)

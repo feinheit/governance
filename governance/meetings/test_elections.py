@@ -596,6 +596,44 @@ class ElectionsTest(TestCase):
             self.client.get(f"/roles/{cook.pk}/settings/").status_code, 403
         )
 
+    def test_replaced_in_a_removed_role(self):
+        """Somebody replaced by an election gets the outputs also when the
+        meeting removed the role meanwhile (their only one in the circle,
+        decided 2026-11-29)"""
+        from governance.meetings.activity import end_meeting
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+
+        yan = User.objects.create_user("yan@example.com", full_name="Yan")
+        taster = Role.objects.create(
+            name="Taster", circle=self.kitchen, is_elected_by_policy=True
+        )
+        Assignment.objects.create(role=taster, user=yan, starts_on=dt.date(2026, 1, 1))
+        self.client.force_login(self.ada)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/elections/",
+            {"role": taster.pk, "user": self.bob.pk, "term_ends_on": "2027-12-31"},
+        )
+        adopt(
+            Proposal.objects.create(
+                circle=self.kitchen,
+                proposer=self.ada,
+                role=self.secretary,
+                meeting=self.meeting,
+                status=Proposal.IN_MEETING,
+                tension="No tasting",
+                created_at=timezone.now(),
+                instructions=[{"op": "remove", "path": f"/roles/{taster.pk}"}],
+            )
+        )
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            end_meeting(self.meeting)
+        self.assertIn(
+            "yan@example.com",
+            [m.to[0] for m in mail.outbox if m.subject.startswith("Outputs")],
+        )
+
 
 class ElectionsAndRestructuringTest(TestCase):
     def test_removed_and_reverted_circles(self):
