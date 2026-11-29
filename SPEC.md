@@ -400,7 +400,8 @@ without objection"; current members only, not people who left since,
 decided 2026-11-07); questions and concerns show their author because they
 are answered and discussed with them. A published proposal can't be
 edited: the proposer takes it back to its draft (responses since
-republishing count) or withdraws it, not while its meeting runs (the
+republishing count, `Proposal.responses_since`, also when the draft is
+brought into a meeting or went back to its draft otherwise) or withdraws it, not while its meeting runs (the
 secretary discards it there, decided 2026-11-07). Somebody leaving the circle doesn't adopt a proposal early, even when
 everybody remaining has consented: it waits for its deadline like
 announced (decided 2026-11-06). Role and policy pages show pending

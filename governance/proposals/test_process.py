@@ -97,6 +97,32 @@ class ProcessTest(TestCase):
             self.cook.name = "Cook"
             self.cook.save()
 
+    def test_back_to_draft_and_into_a_meeting(self):
+        """The responses of a round taken back don't count when the draft is
+        brought into a meeting either, the circle starts over"""
+        from governance.meetings.models import Meeting
+        from governance.proposals.process import back_to_draft, current_responses
+
+        Assignment.objects.create(role=self.cook, user=self.eve)
+        proposal = publish(self.proposal())
+        respond(proposal, self.bob, Response.COMMENT, "Why Chef?")
+        respond(proposal, self.bob, Response.CONSENT)
+        with time_machine.travel(NOW + dt.timedelta(hours=1), tick=False):
+            back_to_draft(proposal)
+        meeting = Meeting.objects.create(
+            circle=self.kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        self.client.force_login(self.ada)
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/add/", {"proposal": proposal.pk}
+        )
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.IN_MEETING)
+        self.assertFalse(current_responses(proposal).exists())
+        self.assertNotContains(
+            self.client.get(proposal.get_absolute_url()), "Why Chef?"
+        )
+
     def test_publish_and_consent(self):
         proposal = self.proposal()
         self.client.force_login(self.ada)

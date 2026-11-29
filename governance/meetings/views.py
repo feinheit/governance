@@ -46,6 +46,7 @@ from governance.proposals.process import (
     follow,
     locked_status,
     recheck_conflicts,
+    start_over,
 )
 from governance.proposals.views import (
     annotate_changes,
@@ -760,7 +761,7 @@ def agenda_remove(request, pk):
         proposal.status = item.proposal_status or Proposal.IN_MEETING
         if proposal.status == Proposal.PUBLISHED and item.step:
             proposal.status = Proposal.DRAFT
-            proposal.published_at = proposal.deadline = None
+            start_over(proposal)
         proposal.meeting = None
         if proposal.taken_on_from_id:
             # Somebody took it on in the meeting: it goes back to its
@@ -773,6 +774,7 @@ def agenda_remove(request, pk):
                 "meeting",
                 "published_at",
                 "deadline",
+                "responses_since",
                 "proposer",
                 "taken_on_from",
                 "role",

@@ -85,7 +85,7 @@ def publish(proposal):
         raise ProposalError(found)
     now = timezone.now()
     proposal.status = Proposal.PUBLISHED
-    proposal.published_at = now
+    proposal.published_at = proposal.responses_since = now
     # Without a period set by policy only when everybody consented (5.3)
     days = proposal.circle.effective_async_acceptance_days()
     proposal.deadline = None if days is None else now + dt.timedelta(days=days)
@@ -98,12 +98,19 @@ def publish(proposal):
     return proposal
 
 
+def start_over(proposal):
+    """Back to its draft: not published anymore, publishing it again or
+    bringing it into a meeting starts a new round"""
+    proposal.published_at = proposal.deadline = None
+    proposal.responses_since = timezone.now()
+
+
 def current_responses(proposal):
     """Responses since the latest publication: a proposal taken back to its
     draft and published again starts over"""
     responses = proposal.responses.all()
-    if proposal.published_at:
-        responses = responses.filter(created_at__gte=proposal.published_at)
+    if proposal.responses_since:
+        responses = responses.filter(created_at__gte=proposal.responses_since)
     return responses
 
 
@@ -266,8 +273,10 @@ def back_to_draft(proposal):
     if locked_status(proposal) != Proposal.PUBLISHED:
         raise ProposalError([_("Only published proposals go back to their draft.")])
     proposal.status = Proposal.DRAFT
-    proposal.published_at = proposal.deadline = None
-    proposal.save(update_fields=["status", "published_at", "deadline"])
+    start_over(proposal)
+    proposal.save(
+        update_fields=["status", "published_at", "deadline", "responses_since"]
+    )
     transaction.on_commit(partial(mails.proposal_back_to_draft, proposal))
 
 
@@ -383,7 +392,7 @@ def follow(proposal, adopted=None):
     proposal.conflicting = False
     if was == Proposal.PUBLISHED:
         proposal.status = Proposal.DRAFT
-        proposal.published_at = proposal.deadline = None
+        start_over(proposal)
     if role.pk != proposal.role_id and proposal.status == Proposal.DRAFT:
         # Its role stayed behind: the proposer chooses one of theirs when
         # publishing it (decided 2026-11-29); one waiting for a meeting
@@ -398,6 +407,7 @@ def follow(proposal, adopted=None):
             "status",
             "published_at",
             "deadline",
+            "responses_since",
         ]
     )
     if was != Proposal.DRAFT:
@@ -452,6 +462,7 @@ def recheck_conflicts(adopted=None, only=None):
                 status=Proposal.DRAFT,
                 published_at=None,
                 deadline=None,
+                responses_since=timezone.now(),
                 conflicting=True,
             ):
                 transaction.on_commit(
@@ -494,7 +505,8 @@ def expire_waiting(now=None):
                 withdraw(proposal)
                 continue
             proposal.status = Proposal.DRAFT
-            proposal.published_at = proposal.deadline = proposal.meeting = None
+            proposal.meeting = None
+            start_over(proposal)
             proposal.save()
             transaction.on_commit(partial(mails.proposal_expired, proposal))
             result.append(proposal)

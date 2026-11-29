@@ -125,6 +125,9 @@ class Proposal(models.Model):
     )
     created_at = models.DateTimeField(_("created at"))
     published_at = models.DateTimeField(_("published at"), null=True, blank=True)
+    # The responses since count (process.current_responses()): published,
+    # or taken back to its draft, the circle starts over
+    responses_since = models.DateTimeField(_("responses since"), null=True, blank=True)
     deadline = models.DateTimeField(_("deadline"), null=True, blank=True)
     conflicting = models.BooleanField(
         _("conflicting"),
