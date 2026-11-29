@@ -1110,10 +1110,13 @@ Deliberately not modelled:
   sent no mail, a role moved in by a meeting past midnight didn't list
   it; decided: late requests for a meeting count, removed from the
   agenda after the deadline is adopted, Mondays' reminders stay
-  Mondays', deadlines across DST stay). Its risk, open: the history's
-  changes of days before yesterday are only recomputed by corrections
-  of elections (`update_today(since=)`), not by other changes rewriting
-  earlier days.
+  Mondays', deadlines across DST stay). A note for later features: the
+  history's changes are recomputed from today (`update_today()`) and
+  nightly from yesterday; a day's Role Leads come from the assignments'
+  dates, so whatever changes the dates of assignments covering earlier
+  days (backdating, corrections in the admin) recomputes from that day
+  (`update_today(since=)`, like corrected elections). Nothing else does
+  today: assignments end and are deleted on the current day only.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
