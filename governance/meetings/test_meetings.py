@@ -100,21 +100,25 @@ class MeetingsTest(TestCase):
         )
 
     def test_moved_role_meetings(self):
-        """A role moved into a circle has the circle's meetings since then"""
+        """A role has the meetings of each circle it was in while it was
+        there (decided 2026-11-29), also the meeting moving it"""
         import datetime as dt
 
         from governance.history.models import Change
 
         bakery = Role.objects.create(name="Bakery", is_circle=True)
-        before, after = (
-            Meeting.objects.create(
-                circle=self.kitchen,
+
+        def meeting(circle, start, end=None):
+            return Meeting.objects.create(
+                circle=circle,
                 kind=Meeting.TACTICAL,
-                started_at=timezone.make_aware(dt.datetime(2025, 1, day)),
-                ended_at=timezone.make_aware(dt.datetime(2025, 1, day, 2)),
+                started_at=timezone.make_aware(start),
+                ended_at=timezone.make_aware(end or start + dt.timedelta(hours=2)),
             )
-            for day in [1, 3]
-        )
+
+        before = meeting(self.kitchen, dt.datetime(2025, 1, 1, 10))
+        after = meeting(self.kitchen, dt.datetime(2025, 1, 3, 10))
+        in_bakery = meeting(bakery, dt.datetime(2025, 1, 1, 10))
         Change.objects.create(
             date=dt.date(2025, 1, 2),
             role=self.cook,
@@ -122,8 +126,8 @@ class MeetingsTest(TestCase):
             old=bakery.pk,
             new=self.kitchen.pk,
         )
-        self.assertEqual(list(Meeting.objects.of_role(self.cook)), [after])
-        # Back in the bakery, then the kitchen again: since the last move
+        self.assertEqual(set(Meeting.objects.of_role(self.cook)), {in_bakery, after})
+        # Back in the bakery, then the kitchen again
         Change.objects.create(
             date=dt.date(2025, 1, 4),
             role=self.cook,
@@ -132,21 +136,21 @@ class MeetingsTest(TestCase):
             new=bakery.pk,
         )
         Change.objects.create(
-            date=dt.date(2025, 1, 5),
+            date=dt.date(2025, 1, 6),
             role=self.cook,
             action="moved",
             old=bakery.pk,
             new=self.kitchen.pk,
         )
-        self.assertEqual(list(Meeting.objects.of_role(self.cook)), [])
+        again = meeting(bakery, dt.datetime(2025, 1, 5, 10))
+        meeting(bakery, dt.datetime(2025, 1, 7, 10))  # Gone by then
         # Moved in by a meeting which ran past midnight
-        late = Meeting.objects.create(
-            circle=self.kitchen,
-            kind=Meeting.GOVERNANCE,
-            started_at=timezone.make_aware(dt.datetime(2025, 1, 4, 23)),
-            ended_at=timezone.make_aware(dt.datetime(2025, 1, 5, 1)),
+        late = meeting(
+            self.kitchen, dt.datetime(2025, 1, 5, 23), dt.datetime(2025, 1, 6, 1)
         )
-        self.assertEqual(list(Meeting.objects.of_role(self.cook)), [late])
+        self.assertEqual(
+            set(Meeting.objects.of_role(self.cook)), {in_bakery, after, again, late}
+        )
         self.assertEqual(
             set(
                 Meeting.objects.of_role(

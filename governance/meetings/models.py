@@ -40,32 +40,47 @@ class MeetingQuerySet(models.QuerySet):
         """Its own (a circle's, or a role's for its inside), the ad hoc
         tactical meetings it was invited to, and a role's (not a circle's)
         those of its circle, which invite all its roles (constitution 3.1;
-        GlassFrog's tactical meetings came without invited roles)"""
+        GlassFrog's tactical meetings came without invited roles): of each
+        circle it was in while it was there (decided 2026-11-29)"""
         # A super-circle's regular tactical meetings invite its sub-circles
         # too, only ad hoc ones count
         meetings = Q(circle=role) | Q(circle=None, invited_roles=role)
         if not role.is_circle and role.circle_id:
-            from governance.history.models import Change
-
-            # Since it moved into the circle, if it did
-            moved_in = (
-                Change.objects
-                .filter(role=role, subject="", action="moved", new=role.circle_id)
-                .order_by("-date")
-                .values_list("date", flat=True)
-                .first()
-            )
-            circle = Q(circle=role.circle_id)
-            if moved_in:
-                # Also the meeting moving it, which may have started the
-                # day before (running past midnight)
-                circle &= (
-                    Q(started_at__date__gte=moved_in)
-                    | Q(ended_at=None)
-                    | Q(ended_at__date__gte=moved_in)
-                )
-            meetings |= circle
+            for circle, start, end in circle_periods(role):
+                period = Q(circle=circle)
+                if start:
+                    # Also the meeting moving it in, which may have started
+                    # the day before (running past midnight)
+                    period &= (
+                        Q(started_at__date__gte=start)
+                        | Q(ended_at=None)
+                        | Q(ended_at__date__gte=start)
+                    )
+                if end:
+                    # Also the meeting moving it out
+                    period &= Q(started_at__date__lte=end)
+                meetings |= period
         return self.filter(meetings).distinct()
+
+
+def circle_periods(role):
+    """``(circle, first day, last day)`` of the circles the role was in, by
+    its moves; ``None`` for the open ends"""
+    from governance.history.models import Change
+
+    moves = list(
+        Change.objects
+        .filter(role=role, subject="", action="moved")
+        .order_by("date", "pk")
+        .values_list("date", "old", "new")
+    )
+    periods, start = [], None
+    for date, old, _new in moves:
+        if old:
+            periods.append((old, start, date))
+        start = date
+    periods.append((role.circle_id, start, None))
+    return periods
 
 
 class Meeting(models.Model):
