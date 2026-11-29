@@ -57,7 +57,13 @@ class MeetingQuerySet(models.QuerySet):
             )
             circle = Q(circle=role.circle_id)
             if moved_in:
-                circle &= Q(started_at__date__gte=moved_in)
+                # Also the meeting moving it, which may have started the
+                # day before (running past midnight)
+                circle &= (
+                    Q(started_at__date__gte=moved_in)
+                    | Q(ended_at=None)
+                    | Q(ended_at__date__gte=moved_in)
+                )
             meetings |= circle
         return self.filter(meetings).distinct()
 

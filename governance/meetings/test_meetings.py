@@ -139,13 +139,21 @@ class MeetingsTest(TestCase):
             new=self.kitchen.pk,
         )
         self.assertEqual(list(Meeting.objects.of_role(self.cook)), [])
+        # Moved in by a meeting which ran past midnight
+        late = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.make_aware(dt.datetime(2025, 1, 4, 23)),
+            ended_at=timezone.make_aware(dt.datetime(2025, 1, 5, 1)),
+        )
+        self.assertEqual(list(Meeting.objects.of_role(self.cook)), [late])
         self.assertEqual(
             set(
                 Meeting.objects.of_role(
                     Role.objects.create(name="Dishes", circle=self.kitchen)
                 )
             ),
-            {before, after},
+            {before, after, late},
         )
 
     def test_lifecycle(self):
