@@ -402,7 +402,14 @@ are answered and discussed with them. A published proposal can't be
 edited: the proposer takes it back to its draft (responses since
 republishing count, `Proposal.responses_since`, also when the draft is
 brought into a meeting or went back to its draft otherwise) or withdraws it, not while its meeting runs (the
-secretary discards it there, decided 2026-11-07). Somebody leaving the circle doesn't adopt a proposal early, even when
+secretary discards it there, decided 2026-11-07). Who requested a
+meeting takes it back with "no objection" while the proposal isn't on an
+agenda (`process.can_take_back()`, also through the API and `gov
+proposals consent`): without other requests it's published again with
+its deadline, adopted at once when everybody consented, else by the
+hourly task after the deadline; the concern isn't shown anymore
+(decided 2026-11-29: people change their minds; only the requester, a
+proposal waiting because it couldn't be adopted async stays). Somebody leaving the circle doesn't adopt a proposal early, even when
 everybody remaining has consented: it waits for its deadline like
 announced (decided 2026-11-06); without deadline the hourly task adopts
 it once everybody remaining consented (decided 2026-11-29). Role and policy pages show pending
@@ -743,7 +750,8 @@ the proposer's answers to everybody who got the proposal (the members,
 "Everything"; an answer may matter to everybody deciding, decided
 2026-11-29), requests for
 a meeting to the proposer and the circle's Secretary (else who stands
-in), who prepares the meeting; consents stay silent until adopting.
+in), who prepares the meeting, so does taking the request back
+(`mails.proposal_back_to_async()`); consents stay silent until adopting.
 Not configurable, people filter their mails; the
 only setting is `User.notify_all` ("everything in all circles").
 `MAIL_COPIES`, copies of every mail to verify them, was removed once

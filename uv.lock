@@ -253,7 +253,7 @@ dev = [
 
 [[package]]
 name = "governance-cli"
-version = "0.33.4"
+version = "0.33.5"
 source = { editable = "cli" }
 dependencies = [
     { name = "click" },

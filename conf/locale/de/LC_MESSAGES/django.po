@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:39+0100\n"
+"POT-Creation-Date: 2026-11-29 14:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -882,6 +882,11 @@ msgstr "Wartet auf ein Meeting in %(circle)s: %(proposal)s"
 
 #: governance/notifications/mails.py
 #, python-format
+msgid "No meeting needed anymore in %(circle)s: %(proposal)s"
+msgstr "Kein Meeting mehr nötig in %(circle)s: %(proposal)s"
+
+#: governance/notifications/mails.py
+#, python-format
 msgid "Conflict in %(circle)s: %(proposal)s"
 msgstr "Konflikt in %(circle)s: %(proposal)s"
 
@@ -1678,6 +1683,10 @@ msgstr "Zurückziehen"
 #: governance/proposals/views.py
 msgid "Everybody consented, the proposal is adopted."
 msgstr "Alle sind einverstanden, der Vorschlag ist angenommen."
+
+#: governance/proposals/views.py
+msgid "No meeting needed anymore: the proposal is async again."
+msgstr "Kein Meeting mehr nötig: der Vorschlag ist wieder asynchron."
 
 #: governance/proposals/views.py
 msgid "The proposal goes to the next governance meeting."
@@ -2842,6 +2851,7 @@ msgstr "Eine Spannung, in ein bis zwei Wörtern; „– Name“ für jemand ande
 
 #: governance/templates/meetings/meeting_detail.html
 #: governance/templates/notifications/proposal_adopted.txt
+#: governance/templates/notifications/proposal_back_to_async.txt
 #: governance/templates/notifications/proposal_back_to_draft.txt
 #: governance/templates/notifications/proposal_conflicting.txt
 #: governance/templates/notifications/proposal_expired.txt
@@ -3037,6 +3047,11 @@ msgstr "Ausgetreten"
 #, python-format
 msgid "A proposal has been adopted in %(circle)s."
 msgstr "In %(circle)s wurde ein Vorschlag angenommen."
+
+#: governance/templates/notifications/proposal_back_to_async.txt
+#, python-format
+msgid "The request to discuss the proposal in %(circle)s in a governance meeting has been taken back. It doesn't wait for a meeting anymore and is adopted async again, after its deadline unless somebody requests a meeting."
+msgstr "Der Wunsch, den Vorschlag in %(circle)s in einem Governance Meeting zu besprechen, wurde zurückgenommen. Er wartet nicht mehr auf ein Meeting und wird wieder asynchron angenommen, nach seiner Frist, ausser jemand möchte ihn in einem Meeting besprechen."
 
 #: governance/templates/notifications/proposal_back_to_draft.txt
 #, python-format

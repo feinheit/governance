@@ -36,10 +36,13 @@ class ResponseForm(Form):
         ),
     )
 
-    def __init__(self, *args, is_open, is_proposer=False, **kwargs):
+    def __init__(self, *args, is_open, is_proposer=False, taking_back=False, **kwargs):
         super().__init__(*args, **kwargs)
-        # In a meeting, and for the proposer: only questions and comments
-        if not is_open or is_proposer:
+        # In a meeting, and for the proposer: only questions and comments;
+        # who requested a meeting may take it back (process.can_take_back())
+        if taking_back:
+            self.fields["kind"].choices = Response.KIND_CHOICES[:2]
+        elif not is_open or is_proposer:
             self.fields["kind"].choices = Response.KIND_CHOICES[:1]
             self.fields["kind"].initial = Response.COMMENT
 
@@ -215,6 +218,7 @@ def proposal_detail(request, pk):
             context["response_form"] = ResponseForm(
                 is_open=proposal.status == Proposal.PUBLISHED,
                 is_proposer=proposal.proposer_id == request.user.pk,
+                taking_back=process.can_take_back(proposal, request.user),
             )
         context["can_withdraw"] = (
             proposal.proposer_id == request.user.pk and "amended_in" not in context
@@ -335,6 +339,7 @@ def proposal_respond(request, pk):
         request.POST,
         is_open=proposal.status == Proposal.PUBLISHED,
         is_proposer=proposal.proposer_id == request.user.pk,
+        taking_back=process.can_take_back(proposal, request.user),
     )
     if not form.is_valid():
         for errors in form.errors.values():
@@ -349,10 +354,16 @@ def proposal_respond(request, pk):
         for problem in exc.problems:
             messages.error(request, problem)
         return redirect(proposal)
+    was = proposal.status
     proposal.refresh_from_db()
     if proposal.status == Proposal.ADOPTED:
         messages.success(
             request, gettext("Everybody consented, the proposal is adopted.")
+        )
+    elif was == Proposal.IN_MEETING and proposal.status == Proposal.PUBLISHED:
+        messages.success(
+            request,
+            gettext("No meeting needed anymore: the proposal is async again."),
         )
     elif proposal.status == Proposal.IN_MEETING:
         messages.info(

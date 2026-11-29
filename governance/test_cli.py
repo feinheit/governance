@@ -396,10 +396,17 @@ class CLITest(TestCase):
         later.refresh_from_db()
         self.assertEqual(later.status, Proposal.IN_MEETING)
         self.assertEqual(later.responses.get().text, "Hm")
-        # Not open for consents anymore, the server explains
+        # Others can't consent anymore, the server explains
+        eve_client.post(
+            f"/proposals/{later.pk}/respond/", {"kind": "consent", "text": ""}
+        )
+        self.assertFalse(later.responses.filter(user=eve).exists())
+        # Ada changes her mind: no objection after all, async again
+        # (decided 2026-11-29)
         result = self.gov("proposals", "consent", later.pk)
-        self.assertEqual(result.exit_code, 1)
-        self.assertIn("Select a valid choice", result.output)
+        self.assertEqual(result.exit_code, 0, result.output)
+        later.refresh_from_db()
+        self.assertEqual(later.status, Proposal.PUBLISHED)
         # A question needs its text
         result = self.gov("proposals", "comment", later.pk, " ")
         self.assertIn("Please explain", result.output)

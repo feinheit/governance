@@ -318,6 +318,7 @@ def proposal_respond(request, pk: int, data: ResponseIn):
         {"kind": data.kind, "text": data.text},
         is_open=proposal.status == Proposal.PUBLISHED,
         is_proposer=proposal.proposer_id == request.user.pk,
+        taking_back=process.can_take_back(proposal, request.user),
     )
     if not form.is_valid():
         return Status(

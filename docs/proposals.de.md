@@ -78,7 +78,10 @@ Policy eine festlegt), antworten sie:
 - **Frage oder Kommentar**: du erhältst eine Mail und beantwortest sie;
   deine Antwort geht per Mail an die Mitglieder des Kreises.
 - **im Meeting besprechen**, wenn nötig mit dem Bedenken. Der Vorschlag
-  wartet dann auf das nächste Governance Meeting; du und wer im Kreis Secretary ist, erhaltet eine Mail.
+  wartet dann auf das nächste Governance Meeting; du und wer im Kreis Secretary ist, erhaltet eine Mail. Meinung geändert? "kein Einwand" nimmt
+  den Wunsch zurück, solange der Vorschlag nicht auf der Agenda eines
+  Meetings ist: er ist wieder asynchron mit seiner Frist (innert einer
+  Stunde angenommen, wenn sie vorbei ist).
 
 Sind alle anderen ohne Einwand, ist der Vorschlag sofort angenommen,
 sonst innert einer Stunde nach der Frist ("wird angenommen am"); ohne Frist

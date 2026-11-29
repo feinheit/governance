@@ -97,6 +97,65 @@ class ProcessTest(TestCase):
             self.cook.name = "Cook"
             self.cook.save()
 
+    def test_meeting_request_taken_back(self):
+        """Who requested a meeting changes their mind while the proposal
+        isn't on an agenda: once no request remains, it's published again
+        with its deadline, adopted after it like before (decided
+        2026-11-29); not by others, not once on an agenda"""
+        from django.core import mail
+
+        from governance.meetings.models import AgendaItem, Meeting
+        from governance.proposals.process import response_summary
+
+        Assignment.objects.create(role=self.cook, user=self.eve)
+        proposal = publish(self.proposal())
+        deadline = proposal.deadline
+        respond(proposal, self.bob, Response.MEETING, "Too short")
+        self.assertEqual(proposal.status, Proposal.IN_MEETING)
+        # Eve didn't request it
+        with self.assertRaises(ProposalError):
+            respond(proposal, self.eve, Response.CONSENT)
+        # The page offers it to Bob
+        self.client.force_login(self.bob)
+        self.assertContains(
+            self.client.get(proposal.get_absolute_url()), 'value="consent"'
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            respond(proposal, self.bob, Response.CONSENT)
+        proposal.refresh_from_db()
+        # Bob's concern isn't one anymore
+        self.assertFalse(response_summary(proposal)["responses"].exists())
+        self.assertEqual(
+            (proposal.status, proposal.deadline), (Proposal.PUBLISHED, deadline)
+        )
+        self.assertIn(self.ada.email, [m.to[0] for m in mail.outbox])
+        with time_machine.travel(NOW + dt.timedelta(days=2, minutes=1), tick=False):
+            self.assertEqual(adopt_due_proposals(), [proposal])
+
+        # Not once it's on an agenda: the meeting handles it
+        other = publish(
+            Proposal.objects.create(
+                circle=self.kitchen,
+                role=self.cook,
+                proposer=self.ada,
+                tension="Soup",
+                created_at=timezone.now(),
+                instructions=[
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
+                ],
+            )
+        )
+        respond(other, self.bob, Response.MEETING)
+        meeting = Meeting.objects.create(
+            circle=self.kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        AgendaItem.objects.create(meeting=meeting, proposal=other, position=1)
+        Proposal.objects.filter(pk=other.pk).update(meeting=meeting)
+        other.refresh_from_db()
+        with self.assertRaises(ProposalError):
+            respond(other, self.bob, Response.CONSENT)
+
     def test_comment_after_adoption(self):
         """A comment sent while the last consent adopts the proposal (the
         view checked before): refused, not on the adopted proposal"""
@@ -232,9 +291,8 @@ class ProcessTest(TestCase):
         proposal.refresh_from_db()
         self.assertEqual(proposal.status, Proposal.IN_MEETING)
         self.assertContains(self.client.get(proposal.get_absolute_url()), "Causes harm")
-        # In the meeting only questions and comments remain
-        with self.assertRaises(ProposalError):
-            respond(proposal, self.bob, Response.CONSENT)
+        # Waiting, questions and comments remain (and taking the request
+        # back, test_meeting_request_taken_back())
         respond(proposal, self.bob, Response.COMMENT, "Let's talk")
 
         other = publish(self.proposal())

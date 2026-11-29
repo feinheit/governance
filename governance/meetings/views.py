@@ -40,12 +40,13 @@ from governance.modals import is_modal
 from governance.proposals.describe import summarize
 from governance.proposals.drafting import can_edit
 from governance.proposals.instructions import consequences, problems
-from governance.proposals.models import Proposal, Response
+from governance.proposals.models import Proposal
 from governance.proposals.process import (
     current_responses,
     follow,
     locked_status,
     recheck_conflicts,
+    requests,
     start_over,
 )
 from governance.proposals.views import (
@@ -249,7 +250,7 @@ def current_context(request, meeting):
             "summary": summarize(changes),
             # Concerns of the members who requested the meeting
             "concerns": current_responses(proposal)
-            .filter(kind__in=[Response.MEETING, Response.OBJECTION])
+            .filter(pk__in=[r.pk for r in requests(proposal)])
             .exclude(text="")
             .select_related("user"),
         }

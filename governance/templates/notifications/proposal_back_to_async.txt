@@ -1,0 +1,7 @@
+{% load governance i18n %}{% autoescape off %}{% blocktranslate with circle=proposal.circle %}The request to discuss the proposal in {{ circle }} in a governance meeting has been taken back. It doesn't wait for a meeting anymore and is adopted async again, after its deadline unless somebody requests a meeting.{% endblocktranslate %}
+
+{% translate "Tension" %}:
+{{ proposal.tension|plain }}
+
+{{ url }}
+{% endautoescape %}

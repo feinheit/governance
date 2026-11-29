@@ -280,7 +280,8 @@ def _respond(id, kind, text):
 @click.argument("id", type=int, shell_complete=complete_proposals)
 def consent(id):
     """No objection to the published proposal; adopted when everybody else
-    consented"""
+    consented. Also takes back one's request for a meeting while the
+    proposal isn't on an agenda yet: it's async again"""
     _respond(id, "consent", "")
 
 

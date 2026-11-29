@@ -151,8 +151,9 @@ def response_summary(proposal):
         "responses": current_responses(proposal)
         .filter(
             Q(kind=Response.COMMENT)
-            # Concerns, and objections raised async before
-            | Q(kind__in=[Response.MEETING, Response.OBJECTION]) & ~Q(text="")
+            # Concerns, and objections raised async before, not those taken
+            # back
+            | Q(pk__in=[r.pk for r in requests(proposal)]) & ~Q(text="")
         )
         .select_related("user"),
         "consents": sum(1 for r in found if r.kind == Response.CONSENT),
@@ -200,8 +201,11 @@ def respond(proposal, user, kind, text=""):
     # Locked, with its status in the database (two last consents at once);
     # comments also while it waits for a meeting
     status = locked_status(proposal)
-    if status != Proposal.PUBLISHED and (
-        kind != Response.COMMENT or status != Proposal.IN_MEETING
+    taking_back = kind == Response.CONSENT and can_take_back(proposal, user)
+    if (
+        status != Proposal.PUBLISHED
+        and not taking_back
+        and (kind != Response.COMMENT or status != Proposal.IN_MEETING)
     ):
         raise ProposalError([_("The proposal isn't open for responses anymore.")])
     if kind == Response.OBJECTION:
@@ -215,11 +219,59 @@ def respond(proposal, user, kind, text=""):
         proposal=proposal, user=user, kind=kind, text=text
     )
     transaction.on_commit(partial(mails.response_given, response))
-    if kind in {Response.MEETING, Response.OBJECTION}:
+    if taking_back:
+        back_to_async(proposal)
+    elif kind in {Response.MEETING, Response.OBJECTION}:
         to_meeting(proposal)
     elif kind == Response.CONSENT and everybody_consented(proposal):
         try_adopting(proposal)
     return response
+
+
+def can_take_back(proposal, user):
+    """Who requested a meeting changes their mind, while the proposal waits
+    for one and isn't on an agenda yet (decided 2026-11-29); with its
+    status and meeting in the database (``respond()`` locked it)"""
+    status, meeting_id = Proposal.objects.values_list("status", "meeting").get(
+        pk=proposal.pk
+    )
+    if status != Proposal.IN_MEETING or meeting_id or not proposal.published_at:
+        return False
+    position = positions(proposal).get(user.pk)
+    return position is not None and position.kind == Response.MEETING
+
+
+def requests(proposal):
+    """The requests for a meeting and objections raised async before, not
+    those taken back since"""
+    return [
+        response
+        for response in positions(proposal).values()
+        if response.kind in {Response.MEETING, Response.OBJECTION}
+    ]
+
+
+def standing_requests(proposal):
+    """The current members' requests (``requests()``)"""
+    others = set(members(proposal.circle).values_list("pk", flat=True))
+    return [response for response in requests(proposal) if response.user_id in others]
+
+
+def back_to_async(proposal):
+    """No request for a meeting remains: published again with its deadline,
+    adopted like before (at once when everybody consented, else by the
+    hourly task after its deadline)"""
+    if standing_requests(proposal):
+        return
+    if not Proposal.objects.filter(
+        pk=proposal.pk, status=Proposal.IN_MEETING, meeting=None
+    ).update(status=Proposal.PUBLISHED, waiting_since=None):
+        return
+    proposal.status = Proposal.PUBLISHED
+    proposal.waiting_since = None
+    transaction.on_commit(partial(mails.proposal_back_to_async, proposal))
+    if everybody_consented(proposal):
+        try_adopting(proposal)
 
 
 def try_adopting(proposal):

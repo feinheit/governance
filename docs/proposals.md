@@ -73,7 +73,9 @@ Until the deadline the circle sets (if a policy sets one), they respond:
   goes by mail to the circle's members.
 - **discuss in a meeting**, if needed with the concern. The proposal then
   waits for the next governance meeting; you and the circle's Secretary
-  get a mail.
+  get a mail. Changed your mind? "no objection" takes the request back
+  while the proposal isn't on a meeting's agenda yet: it's async again
+  with its deadline (adopted within an hour if it has passed).
 
 When everybody else has no objection, the proposal is adopted right away,
 otherwise within an hour after the deadline ("to be adopted on"); without

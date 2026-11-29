@@ -150,6 +150,23 @@ def proposal_to_meeting(proposal, problems):
     )
 
 
+def proposal_back_to_async(proposal):
+    """Those who requested a meeting took it back: the proposer and the
+    circle's Secretary (or who stands in), who got the requests, learn it
+    doesn't need one anymore"""
+    return send(
+        User.objects.filter(
+            Q(pk=proposal.proposer_id) | Q(pk__in=acting_secretaries(proposal.circle))
+        ),
+        lambda: (
+            _(gettext_noop("No meeting needed anymore in %(circle)s: %(proposal)s"))
+            % {"circle": proposal.circle, "proposal": proposal}
+        ),
+        "notifications/proposal_back_to_async.txt",
+        proposal_context(proposal),
+    )
+
+
 def proposal_conflicting(proposal, problems, adopted):
     """A proposal adopted meanwhile (or another change, ``adopted`` is
     ``None``) conflicts with the published one: it's its proposer's draft

@@ -16,8 +16,9 @@ everything in all circles" in their settings.
 | A change adopted meanwhile conflicts with it: back to the proposer's draft | The same (the link to the draft only the proposer) |
 | It's adopted async (by the last consent or at the deadline) | The same, and the Role Leads of roles it removes or moves away, and the Secretaries (else the Facilitators) and Circle Leads of sub-circles it moves roles or policies into or out of |
 | A question or comment | The proposer |
-| The proposer answers | The circle's members, "Everything" |
+| The proposer answers | The circle's members, "everything" |
 | Somebody asks for a meeting | The proposer and the circle's Secretary (else the Facilitator, else the Circle Leads) |
+| They take the request back ("no objection" after all), it's async again | The same |
 | The circle or role it belongs to is removed (also drafts) | The proposer |
 | It waited three months for a meeting and is the proposer's draft again | The proposer |
 | It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The members of the circle it left, "everything", the proposer; waiting for a meeting also the new circle's Secretary (else the Facilitator, else the Circle Leads) |
