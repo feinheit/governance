@@ -31,7 +31,11 @@ from governance.roles.assignments import (
     sync_circle_role_leads,
 )
 from governance.roles.constitution import CORE_ROLES, LEAD
-from governance.roles.mentions import link_mentions, link_mentions_in_instructions
+from governance.roles.mentions import (
+    MENTION,
+    link_mentions,
+    link_mentions_in_instructions,
+)
 from governance.roles.models import (
     Accountability,
     Assignment,
@@ -475,9 +479,21 @@ class Applier:
                 return
             self.shrunk.add(obj.circle)
             self.moved_from.add(obj.circle_id)
+            old = obj.circle
             obj.circle = target
             obj.save(update_fields=["circle"])
             self.named.add(obj)
+            follow_mentions(
+                [
+                    (obj, "purpose"),
+                    (obj, "strategy"),
+                    *((text, "text") for text in obj.accountabilities.all()),
+                    *((text, "text") for text in obj.domains.all()),
+                    *((policy, "body") for policy in obj.policies.active()),
+                ],
+                old,
+                target,
+            )
         elif obj.domain_id:
             # Like the policies of roles for their domains, which get()
             # refuses: the policy stays with the role holding the domain
@@ -488,8 +504,10 @@ class Applier:
             )
         else:
             self.moved_from.add(obj.role_id)
+            old = obj.role
             obj.role = target
             obj.save(update_fields=["role"])
+            follow_mentions([(obj, "body")], old, target)
 
     def unsupported(self, path):
         self.problem(_("The app can't apply %(path)s yet."), path=path)
@@ -687,6 +705,34 @@ def revert_after_meeting(meeting):
 
     # Like adopting: open proposals may need the circle
     recheck_conflicts(proposal)
+
+
+def follow_mentions(texts, old, new):
+    """Mentions of ``old``'s core roles as mentions of ``new``'s in the
+    texts of what moved there: "@Facilitator" meant the circle's (decided
+    2026-11-29)"""
+    core = dict(old.roles.active().exclude(core_role="").values_list("pk", "core_role"))
+    if not core:
+        return
+    targets = {
+        core_role: (pk, name)
+        for pk, name, core_role in new.roles
+        .active()
+        .exclude(core_role="")
+        .values_list("pk", "name", "core_role")
+    }
+
+    def replace(match):
+        if (core_role := core.get(int(match[2]))) and core_role in targets:
+            pk, name = targets[core_role]
+            return f"@[{name}](role:{pk})"
+        return match[0]
+
+    for obj, field in texts:
+        text = getattr(obj, field) or ""
+        if (moved := MENTION.sub(replace, text)) != text:
+            setattr(obj, field, moved)
+            obj.save(update_fields=[field])
 
 
 def next_position(model, role):

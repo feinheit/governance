@@ -1133,7 +1133,10 @@ Deliberately not modelled:
   are linked when adopting, earlier names stay plain, the history shows
   today's names, core roles' items are archived with them). Its risks,
   open: a mention resolved to the circle's role ("@Facilitator")
-  keeps pointing there when its text moves to another circle; ad hoc
+  kept pointing there when its text moved to another circle (now done:
+  mentions of the old circle's core roles mention the new circle's,
+  `instructions.follow_mentions()`, the history compares texts without
+  the mentioned roles' IDs; decided 2026-11-29); ad hoc
   tactical meetings don't resolve shared names (no circle);
   a running regular tactical meeting keeps the roles
   invited when it started.

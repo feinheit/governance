@@ -116,3 +116,70 @@ class MentionsTest(TestCase):
         self.assertEqual(cook.purpose, f"Ask {mention}")
         proposal.refresh_from_db()
         self.assertEqual(proposal.instructions[0]["value"], f"Dough for {mention}")
+
+
+class MovedMentionsTest(TestCase):
+    def test_core_roles_follow(self):
+        """A role or policy moved into another circle mentions that circle's
+        core roles where it mentioned the old circle's ("@Facilitator"
+        meant the circle's, decided 2026-11-29); the history doesn't show
+        its texts as changed"""
+        from django.utils import timezone
+
+        from governance.accounts.models import User
+        from governance.history.changes import diff_roles
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+        from governance.roles.models import Accountability, Policy
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        old, new = (
+            circle.roles.get(core_role="facilitator") for circle in [kitchen, bakery]
+        )
+        text = f"Telling @[Facilitator](role:{old.pk}) and @[Cook](role:{cook.pk})"
+        baker = Role.objects.create(name="Baker", circle=kitchen, purpose=text)
+        accountability = Accountability.objects.create(role=baker, text=text)
+        tea = Policy.objects.create(role=kitchen, title="Tea", body=text)
+        adopt(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=User.objects.create_user("ada@example.com"),
+                tension="Bread",
+                created_at=timezone.now(),
+                instructions=[
+                    {
+                        "op": "move",
+                        "path": f"/roles/{bakery.pk}/supporting_circle/{kind}/{pk}",
+                        "from": f"/{kind}/{pk}",
+                    }
+                    for kind, pk in [("roles", baker.pk), ("policies", tea.pk)]
+                ],
+            )
+        )
+        moved = f"Telling @[Facilitator](role:{new.pk}) and @[Cook](role:{cook.pk})"
+        baker.refresh_from_db()
+        accountability.refresh_from_db()
+        tea.refresh_from_db()
+        self.assertEqual(
+            [baker.purpose, accountability.text, tea.body], [moved, moved, moved]
+        )
+
+        def snapshot(text):
+            return {
+                "roles": {
+                    "1": {
+                        "name": "Baker",
+                        "circle": 1,
+                        "is_circle": False,
+                        "accountabilities": [text],
+                        "domains": [],
+                        "assignments": [],
+                    }
+                }
+            }
+
+        self.assertEqual(list(diff_roles(snapshot(text), snapshot(moved))), [])
