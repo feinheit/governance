@@ -1176,7 +1176,11 @@ Deliberately not modelled:
   others keep it open to discard; decided 2026-11-29); a proposal withdrawn with its circle turning back into
   a role could be drafted again in that role (now refused,
   `Proposal.closed_with_circle`, not set on those withdrawn before;
-  decided 2026-11-29).
+  decided 2026-11-29) Measured again with following
+  (2026-11-29): an adoption rechecks about 8 ms per open proposal (0.8 s
+  for 100), each proposal following a move costs about 40 ms more (saving
+  it checks it again), 2.7 s for 50 following and 50 others; fine at our
+  size, no change.
   Round of 2026-11-29 on the history, the API and `gov` after
   restructuring (its bugs fixed: policies moving out of a circle were
   missing in its history, roles becoming circles or circles turning back
