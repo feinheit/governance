@@ -187,7 +187,7 @@ def proposal_retracted(proposal):
 
 def response_given(response):
     """Questions and comments go to the proposer, the proposer's answers to
-    those who asked; requests for a meeting to the proposer and the
+    everybody who got the proposal; requests for a meeting to the proposer and the
     circle's Secretary (or who stands in), who prepares the meeting.
     Consents stay silent, adopting sends its own mail."""
     from governance.proposals.models import Response
@@ -198,11 +198,9 @@ def response_given(response):
         users = User.objects.filter(pk=proposal.proposer_id)
         subject = gettext_noop("Question or comment in %(circle)s: %(proposal)s")
     elif response.kind == Response.COMMENT:
-        # Those who asked or commented, also in an earlier round (they may
-        # be invested), unless they left the circle meanwhile
-        users = User.objects.filter(
-            pk__in=proposal.responses.filter(kind=Response.COMMENT).values("user")
-        ).filter(pk__in=members(proposal.circle).values("pk"))
+        # Everybody who got the proposal: an answer may matter to everybody
+        # deciding, not only to those who asked (decided 2026-11-29)
+        users = recipients(proposal.circle)
         subject = gettext_noop("Answer in %(circle)s: %(proposal)s")
     elif response.kind == Response.MEETING:
         users = User.objects.filter(

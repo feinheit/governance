@@ -76,7 +76,7 @@ Policy eine festlegt), antworten sie:
 
 - **kein Einwand**, ohne Text (wird nur gezählt)
 - **Frage oder Kommentar**: du erhältst eine Mail und beantwortest sie;
-  deine Antwort geht per Mail an alle, die gefragt oder kommentiert haben.
+  deine Antwort geht per Mail an die Mitglieder des Kreises.
 - **im Meeting besprechen**, wenn nötig mit dem Bedenken. Der Vorschlag
   wartet dann auf das nächste Governance Meeting; du und wer im Kreis Secretary ist, erhaltet eine Mail.
 

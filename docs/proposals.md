@@ -70,7 +70,7 @@ Until the deadline the circle sets (if a policy sets one), they respond:
 
 - **no objection**, without a text (it's only counted)
 - **question or comment**: you get a mail and answer it; your answer
-  goes by mail to those who asked or commented.
+  goes by mail to the circle's members.
 - **discuss in a meeting**, if needed with the concern. The proposal then
   waits for the next governance meeting; you and the circle's Secretary
   get a mail.

@@ -151,7 +151,8 @@ class NotificationsTest(TestCase):
         self.assertIn("Rolle hinzugefügt", to_bob.body)
 
     def test_responses(self):
-        """Questions go to the proposer, their answers to those who asked;
+        """Questions go to the proposer, their answers to everybody who got
+        the proposal (decided 2026-11-29);
         requests for a meeting to the proposer and the Secretary, who
         prepares it. Consents stay silent."""
         secretary = self.kitchen.roles.create(name="Secretary", core_role="secretary")
@@ -186,16 +187,19 @@ class NotificationsTest(TestCase):
         self.assertIn("Why Chef?", to["eve@example.com"].body)
         self.assertIn(f"/proposals/{proposal.pk}/", to["eve@example.com"].body)
 
-        # The proposer's answer goes to everybody who asked
+        # The proposer's answer goes to everybody who got the proposal, also
+        # those who didn't ask (Zoe)
         sent(self.bob, Response.COMMENT, "And when?")
         to = sent(self.eve, Response.COMMENT, "Shorter, and now.")
-        self.assertEqual(sorted(to), ["ada@example.com", "bob@example.com"])
+        self.assertEqual(
+            sorted(to), ["ada@example.com", "bob@example.com", "zoe@example.com"]
+        )
         self.assertIn("Shorter, and now.", to["ada@example.com"].body)
         self.assertIn("Antwort", to["bob@example.com"].subject)  # German
         # Not to those who left the circle meanwhile
         Assignment.objects.filter(user=self.bob).update(ends_on=timezone.localdate())
         to = sent(self.eve, Response.COMMENT, "Tomorrow.")
-        self.assertEqual(sorted(to), ["ada@example.com"])
+        self.assertEqual(sorted(to), ["ada@example.com", "zoe@example.com"])
         Assignment.objects.filter(user=self.bob).update(ends_on=None)
 
         self.assertEqual(sent(self.ada, Response.CONSENT), {})

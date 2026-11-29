@@ -16,7 +16,7 @@ die Mails "Zu allem in allen Kreisen" gewählt haben.
 | Eine inzwischen angenommene Änderung steht im Konflikt damit: wieder ein Entwurf | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
 | Er wird asynchron angenommen (mit der letzten Zustimmung oder an der Frist) | Dieselben, dazu wer Rollen hat, die er entfernt oder wegschiebt, und wer in den Sub-Kreisen Secretary ist (sonst Facilitator) und ihre Circle Leads, in die oder aus denen er Rollen oder Policies verschiebt |
 | Eine Frage oder ein Kommentar | Wer ihn vorschlägt |
-| Die Antwort darauf | Wer gefragt oder kommentiert hat (noch Mitglieder des Kreises) |
+| Die Antwort darauf | Die Mitglieder des Kreises, "Alles" |
 | Jemand wünscht ein Meeting | Wer ihn vorschlägt und wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 | Der Kreis oder die Rolle, zu der er gehört, wird entfernt (auch Entwürfe) | Wer ihn vorschlägt |
 | Er hat drei Monate auf ein Meeting gewartet und ist wieder ein Entwurf | Wer ihn vorschlägt |

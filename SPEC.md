@@ -739,8 +739,9 @@ follows the core roles), and the circle's Secretaries (else whoever fills the ro
 left the circle; changing a Role Lead's focus tells the Role Lead
 (`mails.focus_changed()`, nobody else, decided 2026-11-07). Assigning, removing, changing the focus and a role's policies for its domains name who did it ("Ada assigned you the role Cook in Kitchen.", "Changed by Ada."), not to themselves; elections and deactivations name nobody (decided 2026-11-11). Changes by adopted proposals are in their mails. Responses to proposals
 (`mails.response_given()`): questions and comments go to the proposer,
-the proposer's answers to everybody who asked or commented (also in an
-earlier round, unless they left the circle), requests for
+the proposer's answers to everybody who got the proposal (the members,
+"Everything"; an answer may matter to everybody deciding, decided
+2026-11-29), requests for
 a meeting to the proposer and the circle's Secretary (else who stands
 in), who prepares the meeting; consents stay silent until adopting.
 Not configurable, people filter their mails; the
@@ -1269,9 +1270,9 @@ Deliberately not modelled:
   core role's ID as `circle_id` (now 404 like the page); an async
   proposal brought into a meeting which ends without processing it waits
   for the next one without its deadline (only its proposer's own now,
-  who was there; left); open: the proposer's answers go to those who
-  commented, not to those who requested a meeting with a concern (like
-  `mails.md` says); the secretary's text being autosaved is lost when an
+  who was there; left); the proposer's answers went to those who
+  commented, not to those who requested a meeting with a concern (now
+  to everybody who got the proposal, decided 2026-11-29); the secretary's text being autosaved is lost when an
   adoption in the super-circle closes the circle while its meeting runs
   (rare, left).
 - **Next deploy**: not while a governance meeting which recorded
