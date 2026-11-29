@@ -648,6 +648,10 @@ def revert_after_meeting(meeting):
         proposal.ended_role_leads.add(*applier.ended_users)
     close_circles([circle], proposal)
     update_changes(since=timezone.localdate())
+    from governance.proposals.process import recheck_conflicts
+
+    # Like adopting: open proposals may need the circle
+    recheck_conflicts(proposal)
 
 
 def role_texts_count(model, role):

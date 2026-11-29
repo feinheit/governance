@@ -622,12 +622,39 @@ class CircleEmptiedFromAboveScenarioTest(TestCase):
             )
         )
 
-        end_meeting(meeting)
+        # An async proposal moving a policy into the bakery can't be
+        # adopted anymore once it turned back
+        flour = Policy.objects.create(role=kitchen, title="Flour", body="Dry")
+        into_bakery = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Flour",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=2),
+            instructions=[
+                {
+                    "op": "move",
+                    "path": f"/roles/{bakery.pk}/supporting_circle/policies/{flour.pk}",
+                    "from": f"/policies/{flour.pk}",
+                }
+            ],
+            created_at=timezone.now(),
+        )
+
+        with self.captureOnCommitCallbacks(execute=True):
+            end_meeting(meeting)
         bakery.refresh_from_db()
         moving.refresh_from_db()
         renaming.refresh_from_db()
+        into_bakery.refresh_from_db()
         self.assertEqual(len(renaming.instructions), 1)
         self.assertFalse(bakery.is_circle)
+        # Its proposer's draft again, the circle learns why
+        self.assertEqual(
+            (into_bakery.status, into_bakery.conflicting), (Proposal.DRAFT, True)
+        )
+        self.assertIn("Conflict in Kitchen: Flour", [m.subject for m in mail.outbox])
         self.assertIn(
             {"op": "remove", "path": f"/roles/{bakery.pk}/supporting_circle"},
             moving.instructions,
