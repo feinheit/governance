@@ -197,8 +197,12 @@ def to_meeting(proposal):
 @transaction.atomic
 def respond(proposal, user, kind, text=""):
     """Records the response, adopts or moves the proposal if it decides"""
-    # Locked, with its status in the database (two last consents at once)
-    if locked_status(proposal) != Proposal.PUBLISHED and kind != Response.COMMENT:
+    # Locked, with its status in the database (two last consents at once);
+    # comments also while it waits for a meeting
+    status = locked_status(proposal)
+    if status != Proposal.PUBLISHED and (
+        kind != Response.COMMENT or status != Proposal.IN_MEETING
+    ):
         raise ProposalError([_("The proposal isn't open for responses anymore.")])
     if kind == Response.OBJECTION:
         # Objections are tested by the facilitator, so they're raised in the

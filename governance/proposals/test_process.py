@@ -97,6 +97,16 @@ class ProcessTest(TestCase):
             self.cook.name = "Cook"
             self.cook.save()
 
+    def test_comment_after_adoption(self):
+        """A comment sent while the last consent adopts the proposal (the
+        view checked before): refused, not on the adopted proposal"""
+        proposal = publish(self.proposal())
+        stale = Proposal.objects.get(pk=proposal.pk)
+        respond(Proposal.objects.get(pk=proposal.pk), self.bob, Response.CONSENT)
+        with self.assertRaises(ProposalError):
+            respond(stale, self.bob, Response.COMMENT, "Why Chef?")
+        self.assertFalse(proposal.responses.filter(kind=Response.COMMENT).exists())
+
     def test_back_to_draft_and_into_a_meeting(self):
         """The responses of a round taken back don't count when the draft is
         brought into a meeting either, the circle starts over"""
