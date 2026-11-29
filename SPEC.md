@@ -216,6 +216,45 @@ imported). No kind: the
 policies of domains are recorded as adopted proposals (titled by what
 they change), spelling goes through governance (decided 2026-11-08).
 
+**Transitions** (`proposals/transitions.py`, decided 2026-11-29): the
+status changes in one place. `transition(proposal, to, *, from_,
+**fields)` locks the proposal's row, reads its status again and changes
+it only if it's one of `from_` (else returns `False`: adopted, withdrawn
+or moved by another request meanwhile, the caller tells why); an edge
+not in `TRANSITIONS` raises, it's a bug. The table:
+
+| From | To | When |
+|---|---|---|
+| draft | published | published (async) |
+| draft | waiting | brought into a meeting |
+| published | draft | taken back, a conflict, followed its roles into another circle |
+| published | waiting | a meeting requested, a failed async adoption, brought into a meeting by its proposer |
+| published | adopted | everybody consented, the deadline |
+| published | withdrawn | withdrawn, with its circle or role |
+| waiting | draft | three months without a meeting, removed from the agenda (a draft, or published and processed) |
+| waiting | published | the requests taken back, removed from the agenda unprocessed |
+| waiting | adopted | adopted in the meeting |
+| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role |
+| draft | withdrawn | with its circle or role (not drawn) |
+| draft | adopted | `adopt()` directly, scripts and tests (not drawn; the app publishes or brings into a meeting first) |
+
+The invariants hold after each transition, set there instead of by each
+caller: entering "waiting" starts `waiting_since`; leaving it clears
+`waiting_since` and `async_paused_at`; draft and published have no
+`meeting`; back to the draft starts a new round (`published_at`,
+`deadline` cleared, `responses_since` now); adopted and withdrawn get
+`decided_at`, withdrawn `withdrawn_as_draft`; back to published from
+anywhere but a draft follows its roles into another circle or has its
+conflicts checked again (a published proposal doesn't conflict: else
+it's its proposer's draft, `follow()`, `recheck_conflicts()`). The
+callers keep what differs: the mails, the reasons, the fields of their
+own (the deadline moved after requests taken back, the meeting of the
+agenda, the circle followed into). Creating a proposal isn't a
+transition (a copy or a tension's proposal start waiting). The diagram
+(`scripts/proposal_states.py`, `EDGES`) draws the drawn edges, a test
+compares them with the table, another one that no code outside
+`transitions.py` sets a proposal's status.
+
 GlassFrog's format made the import 1:1, every proposal a readable diff,
 and `test`/`original_value` detect conflicts instead of silently
 overwriting (the API refuses changing or removing existing texts without
@@ -1323,16 +1362,6 @@ Deliberately not modelled:
 - **Django Tasks** for jobs which belong to a moment, not a schedule:
   ending a meeting when its inactivity runs out (instead of the hourly
   `end_inactive_meetings`), sending mails outside the request.
-- **Transitions of proposals in one place**, if their bugs keep coming:
-  the status changes in about a dozen functions (back to the draft,
-  withdrawing, to and back from a meeting, following, expiring,
-  conflicts, the agenda, adopting), each locking and checking on its own.
-  A `transition(proposal, to, *, from_)` with a conditional update and a
-  table of the allowed transitions, the invariants after each (published
-  without conflict, a meeting only while waiting for one, back to the
-  draft starts a new round), the diagram drawn from the table and a test
-  that the code only makes transitions the diagram shows. What we have
-  is fine for now (decided 2026-11-29).
 - **Tensions piling up** in the inboxes: only collapsed after three
   months for now; expiring them (e.g. into their owners' drafts, like
   proposals waiting for a meeting) or deleting them when it becomes a
