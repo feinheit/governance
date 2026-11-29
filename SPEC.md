@@ -1233,8 +1233,9 @@ Deliberately not modelled:
   meeting's circle's roles); a role elected by policy turned into a circle
   in the same meeting announces neither the elected nor the replaced
   person (circle roles aren't in `role_leads_and_members()`); somebody
-  elected who loses the role before the meeting ends gets "no longer"
-  without ever "you got"; the history showed a re-election and a
+  elected who loses the role before the meeting ends was suspected to get
+  "no longer" without ever "you got" (checked 2026-11-29: nothing, the
+  meeting's net change, the replaced person "no longer"); the history showed a re-election and a
   removal of the same person on one day (now only the removal, the day's
   net change); `undo_election()` reopens
   replaced assignments without checking (no lasting effect today,
