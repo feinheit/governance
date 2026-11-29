@@ -337,12 +337,27 @@ def back_to_draft(proposal):
     transaction.on_commit(partial(mails.proposal_back_to_draft, proposal))
 
 
+def close_original(original, copy):
+    """The copy was adopted with the same changes in a meeting: the original,
+    still published or waiting, is adopted as it, shown as adopted and
+    withdrawn so that only the copy counts (``Proposal.closed_by_copy``);
+    those who got it learn it"""
+    if transition(
+        original,
+        Proposal.WITHDRAWN,
+        from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
+        closed_by_copy=True,
+    ):
+        transaction.on_commit(partial(mails.proposal_adopted_as, original, copy))
+
+
 def can_draft_again(proposal):
     """Withdrawn, not with its circle (its changes were about the circle's
-    inside, decided 2026-11-29)"""
+    inside, decided 2026-11-29), not adopted as its copy"""
     return (
         proposal.status == Proposal.WITHDRAWN
         and not proposal.closed_with_circle
+        and not proposal.closed_by_copy
         and not proposal.circle.archived_on
     )
 

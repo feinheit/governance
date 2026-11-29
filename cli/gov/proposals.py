@@ -46,7 +46,13 @@ def echo_proposal(proposal):
             ("ID", proposal["id"]),
             ("Circle", f"{proposal['circle']} ({proposal['circle_id']})"),
             ("Proposer", proposal["proposer"]),
-            ("Status", proposal["status"]),
+            (
+                "Status",
+                # Its copy adopted unchanged in a meeting
+                f"adopted (as #{proposal['adopted_as']})"
+                if proposal.get("adopted_as")
+                else proposal["status"],
+            ),
             ("Published", _day(proposal["published_at"])),
             (
                 "To be adopted on",
@@ -120,7 +126,7 @@ def proposals(ctx, circle, status, as_json):
             link(proposal["title"], proposal["url"]),
             proposal["circle"],
             proposal["proposer"] or "",
-            proposal["status"],
+            "adopted" if proposal.get("adopted_as") else proposal["status"],
         )
     console.print(table)
 

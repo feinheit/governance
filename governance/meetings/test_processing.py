@@ -282,9 +282,13 @@ class ProcessingTest(TestCase):
             (published.status, published.deadline), (Proposal.PUBLISHED, deadline)
         )
 
-        # Adopted: the published one conflicts, its proposer gets it back
+        # Adopted unchanged: the published one is closed and shown as
+        # adopted (as the copy, which changed the roles: withdrawn with a
+        # flag, the history and role pages list the copy once), those who got
+        # it learn it (decided 2026-11-29)
         self.client.post(add, {"proposal": published.pk})
         item = self.meeting.agenda_items.get()
+        mail.outbox = []
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(f"/agenda/{item.pk}/adopt/")
         item.proposal.refresh_from_db()
@@ -293,9 +297,49 @@ class ProcessingTest(TestCase):
         self.assertEqual(item.proposal.status, Proposal.ADOPTED)
         self.assertEqual(self.cook.name, "Chef")
         self.assertEqual(
-            (published.status, published.conflicting), (Proposal.DRAFT, True)
+            (published.status, published.closed_by_copy, published.conflicting),
+            (Proposal.WITHDRAWN, True, False),
         )
-        self.assertIn(self.eve.email, [m.to[0] for m in mail.outbox])
+        self.assertEqual(
+            {m.subject for m in mail.outbox if self.eve.email in m.to},
+            {"Adopted in Kitchen: Better name"},
+        )
+        response = self.client.get(published.get_absolute_url())
+        self.assertContains(response, ">adopted</span>")
+        self.assertContains(response, "the proposal adopted there")
+        self.assertContains(response, item.proposal.get_absolute_url())
+        self.assertNotContains(response, "Draft again")
+        self.assertEqual(
+            self.client.get(f"/api/proposals/{published.pk}/").json()["adopted_as"],
+            item.proposal.pk,
+        )
+
+    def test_amended_copy(self):
+        """A copy the meeting amended: its original conflicts, its proposer
+        gets it back to merge"""
+        self.item.delete()
+        published = self.proposal
+        Proposal.objects.filter(pk=published.pk).update(
+            status=Proposal.PUBLISHED,
+            meeting=None,
+            published_at=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=4),
+        )
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
+        )
+        copy = Proposal.objects.get(copied_from=published)
+        copy.instructions[0]["value"] = "Head chef"
+        copy.save()
+        item = self.meeting.agenda_items.get()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f"/agenda/{item.pk}/adopt/")
+        published.refresh_from_db()
+        self.assertEqual(
+            (published.status, published.conflicting, published.closed_by_copy),
+            (Proposal.DRAFT, True, False),
+        )
 
     def test_copy_and_original_add_the_same(self):
         """A copy adopted in the meeting and its original adding the same
@@ -334,6 +378,9 @@ class ProcessingTest(TestCase):
             f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
         )
         item = self.meeting.agenda_items.get()
+        # Amended a little: else the original is adopted through the copy
+        item.proposal.instructions[-1]["value"] = "Hot, always"
+        item.proposal.save()
         self.client.post(f"/agenda/{item.pk}/adopt/")
         item.proposal.refresh_from_db()
         self.assertEqual(item.proposal.status, Proposal.ADOPTED)

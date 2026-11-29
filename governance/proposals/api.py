@@ -103,6 +103,9 @@ class ProposalOut(Schema):
     # The day the hourly task adopts it, like the pages show it
     adopted_on: str | None
     decided_at: str | None
+    # Its copy adopted unchanged in a meeting (status withdrawn, shown as
+    # adopted): the proposal adopted
+    adopted_as: int | None
     url: str
     # A change adopted meanwhile conflicts with it (open ones only)
     conflicting: bool
@@ -161,6 +164,7 @@ def out(request, proposal):
         "deadline": _iso(proposal.deadline),
         "adopted_on": proposal.adopted_on and proposal.adopted_on.isoformat(),
         "decided_at": _iso(proposal.decided_at),
+        "adopted_as": getattr(proposal.adopted_as, "pk", None),
         "url": settings.BASE_URL + proposal.get_absolute_url(),
         "conflicting": proposal.is_conflicting,
         "problems": problems(proposal)

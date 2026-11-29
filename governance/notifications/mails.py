@@ -169,6 +169,18 @@ def proposal_back_to_async(proposal):
     )
 
 
+def proposal_adopted_as(original, copy):
+    """Somebody brought a copy of the published proposal into a meeting,
+    which adopted it unchanged: the original is adopted as it"""
+    return to_everybody(
+        original,
+        gettext_noop("Adopted in %(circle)s: %(proposal)s"),
+        "notifications/proposal_adopted_as.txt",
+        copy=copy,
+        copy_url=settings.BASE_URL + copy.get_absolute_url(),
+    )
+
+
 def proposal_conflicting(proposal, problems, adopted):
     """A proposal adopted meanwhile (or another change, ``adopted`` is
     ``None``) conflicts with the published one: it's its proposer's draft

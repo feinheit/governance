@@ -804,6 +804,11 @@ def adopt(proposal):
         raise ProposalError([_("The proposal has been withdrawn.")])
     if not proposal.has_changes:
         raise ProposalError([_("A proposal without changes isn't adopted.")])
+    # A copy of somebody else's async proposal (agenda_add()) adopted with
+    # the same changes: the original is adopted as it (whatever the author
+    # and tension), not a conflict (decided 2026-11-29)
+    original = proposal.copied_from
+    unchanged = original is not None and original.instructions == proposal.instructions
     # Who is affected, before roles are removed or moved away
     before = list(members(proposal.circle).values_list("pk", flat=True))
     # The names of what it changes as of now, not of when it was drafted:
@@ -854,6 +859,10 @@ def adopt(proposal):
     from governance.proposals.process import follow_moves, recheck_conflicts
 
     follow_moves(applier.moved_from, proposal)
+    if unchanged:
+        from governance.proposals.process import close_original
+
+        close_original(original, proposal)
     recheck_conflicts(proposal)
     if not (proposal.meeting and proposal.meeting.is_running):
         # The meeting mails its outputs together when it ends

@@ -105,6 +105,14 @@ class Proposal(models.Model):
             " from the agenda, it goes back to them."
         ),
     )
+    closed_by_copy = models.BooleanField(
+        _("closed by its copy"),
+        default=False,
+        help_text=_(
+            "Its copy was adopted unchanged in a meeting: shown as adopted,"
+            " withdrawn so that only the copy counts."
+        ),
+    )
     copied_from = models.ForeignKey(
         "self",
         on_delete=models.SET_NULL,
@@ -331,6 +339,22 @@ class Proposal(models.Model):
 
     def get_absolute_url(self):
         return reverse("proposal", kwargs={"pk": self.pk})
+
+    @property
+    def shown_status(self):
+        """Adopted when its copy was adopted unchanged (``closed_by_copy``),
+        else its status: for the badges"""
+        return self.ADOPTED if self.closed_by_copy else self.status
+
+    def get_shown_status_display(self):
+        return dict(self.STATUS_CHOICES)[self.shown_status]
+
+    @property
+    def adopted_as(self):
+        """The copy adopted in a meeting instead of it"""
+        if self.closed_by_copy:
+            return self.copies.filter(status=self.ADOPTED).first()
+        return None
 
     def lock(self):
         """Its row, then the structure, like ``adopt()`` (the other order

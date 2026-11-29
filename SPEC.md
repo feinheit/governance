@@ -673,7 +673,13 @@ conflict mail; also what both add: an accountability or domain with the
 text of another one of the role, a policy with another one's title is a
 problem, `Applier.check_duplicates()`) unless the meeting changed it
 entirely; the original's page links copies on agendas, no mail (decided
-2026-11-29); removed, the copy
+2026-11-29); a copy adopted with the original's changes (the instructions
+compared, not the author or tension, which the meeting may change)
+closes the original as adopted through it: withdrawn with
+`closed_by_copy`, so that only the copy counts in the history and the
+roles' proposals, shown as adopted with a link to the copy (badges,
+`adopted_as` in the API and `gov`), mailed to everybody who got it, not
+drafted again (`process.close_original()`, decided 2026-11-29); removed, the copy
 is their draft (decided 2026-11-29). The select starts empty. Removing
 the item puts them back (`AgendaItem.proposal_status`, waiting ones and
 tensions turned into proposals wait for the next meeting, none of them

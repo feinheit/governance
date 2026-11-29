@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 15:35+0100\n"
+"POT-Creation-Date: 2026-11-29 16:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -887,6 +887,11 @@ msgstr "Kein Meeting mehr nötig in %(circle)s: %(proposal)s"
 
 #: governance/notifications/mails.py
 #, python-format
+msgid "Adopted in %(circle)s: %(proposal)s"
+msgstr "Angenommen in %(circle)s: %(proposal)s"
+
+#: governance/notifications/mails.py
+#, python-format
 msgid "Conflict in %(circle)s: %(proposal)s"
 msgstr "Konflikt in %(circle)s: %(proposal)s"
 
@@ -914,11 +919,6 @@ msgstr "Antwort in %(circle)s: %(proposal)s"
 #, python-format
 msgid "To discuss in a meeting in %(circle)s: %(proposal)s"
 msgstr "Im Meeting besprechen in %(circle)s: %(proposal)s"
-
-#: governance/notifications/mails.py
-#, python-format
-msgid "Adopted in %(circle)s: %(proposal)s"
-msgstr "Angenommen in %(circle)s: %(proposal)s"
 
 #: governance/notifications/mails.py
 #, python-format
@@ -1434,6 +1434,14 @@ msgstr "vorher vorgeschlagen von"
 #: governance/proposals/models.py
 msgid "Who proposed it before somebody took it on in a meeting; removed from the agenda, it goes back to them."
 msgstr "Wer den Vorschlag gemacht hat, bevor ihn jemand im Meeting übernahm; von der Agenda entfernt, geht er dorthin zurück."
+
+#: governance/proposals/models.py
+msgid "closed by its copy"
+msgstr "durch seine Kopie geschlossen"
+
+#: governance/proposals/models.py
+msgid "Its copy was adopted unchanged in a meeting: shown as adopted, withdrawn so that only the copy counts."
+msgstr "Seine Kopie wurde unverändert in einem Meeting angenommen: als angenommen angezeigt, zurückgezogen, damit nur die Kopie zählt."
 
 #: governance/proposals/models.py
 msgid "copied from"
@@ -2860,6 +2868,7 @@ msgstr "Eine Spannung, in ein bis zwei Wörtern; „– Name“ für jemand ande
 
 #: governance/templates/meetings/meeting_detail.html
 #: governance/templates/notifications/proposal_adopted.txt
+#: governance/templates/notifications/proposal_adopted_as.txt
 #: governance/templates/notifications/proposal_back_to_async.txt
 #: governance/templates/notifications/proposal_back_to_draft.txt
 #: governance/templates/notifications/proposal_conflicting.txt
@@ -3056,6 +3065,11 @@ msgstr "Ausgetreten"
 #, python-format
 msgid "A proposal has been adopted in %(circle)s."
 msgstr "In %(circle)s wurde ein Vorschlag angenommen."
+
+#: governance/templates/notifications/proposal_adopted_as.txt
+#, python-format
+msgid "The proposal in %(circle)s has been adopted unchanged in a governance meeting, brought in by somebody else:"
+msgstr "Der Vorschlag in %(circle)s wurde unverändert in einem Governance Meeting angenommen, eingebracht von jemand anderem:"
 
 #: governance/templates/notifications/proposal_back_to_async.txt
 #, python-format
@@ -3280,6 +3294,11 @@ msgstr "Nach %(circle)s verschieben"
 #: governance/templates/proposals/proposal_detail.html
 msgid "conflict"
 msgstr "Konflikt"
+
+#: governance/templates/proposals/proposal_detail.html
+#, python-format
+msgid "Adopted unchanged in <a href=\"%(meeting_url)s\">%(meeting)s</a>, see <a href=\"%(url)s\">the proposal adopted there</a>."
+msgstr "Unverändert angenommen in <a href=\"%(meeting_url)s\">%(meeting)s</a>, siehe <a href=\"%(url)s\">den dort angenommenen Vorschlag</a>."
 
 #: governance/templates/proposals/proposal_detail.html
 #, python-format
