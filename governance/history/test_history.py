@@ -373,6 +373,18 @@ class HistoryViewsTest(TestCase):
             self.client.get(f"/roles/{waiter.pk}/as-of/?date=2026-01-01"),
             "didn't exist",
         )
+        # Without a date today's, the organization's day also when the
+        # server's clock runs in UTC
+        import zoneinfo
+
+        import time_machine
+
+        with time_machine.travel(
+            dt.datetime(2026, 1, 1, 23, 30, tzinfo=zoneinfo.ZoneInfo("UTC")),
+            tick=False,
+        ):
+            response = self.client.get(f"/roles/{cook.pk}/as-of/")
+        self.assertEqual(response.context["day"], dt.date(2026, 1, 2))
 
 
 class TimelineTest(TestCase):
