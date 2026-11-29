@@ -1387,10 +1387,11 @@ Deliberately not modelled:
   follow the shown status, lists mark copies, the API's `my_response`
   includes waiting proposals, `gov` says what taking a request back did,
   the help's sentences on conflicts of waiting proposals and copies).
-  Open: the history and the roles' pages credit the copy's proposer
-  (whoever brought it), not the original's; "waiting for your response"
-  lists published proposals only, not waiting ones one may still request
-  a meeting on.
+  Decided: the history and the roles' pages credit the copy's proposer,
+  whoever brought it into the meeting, who argues from their point of
+  view there; "waiting for your response" lists published proposals
+  only, waiting ones one may still request a meeting on are in the
+  proposals' list (2026-11-29).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
