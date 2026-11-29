@@ -104,6 +104,17 @@ you left as it was takes the new version, accountabilities and domains
 added meanwhile stay, and what you changed differently comes back to
 merge before it's saved.
 
+When a proposal moves roles or policies into another circle (or out of a
+sub-circle), the open proposals changing only those follow them there,
+if their proposer may propose in that circle (from the same role if it's
+there, else from another one of theirs): a draft stays a draft, a
+published one becomes the proposer's draft again (the new circle's
+members respond once it's published again), one waiting for a meeting
+waits for the new circle's. One on the agenda of a running meeting
+follows once it's removed from the agenda. Otherwise the proposal is a
+conflict: its changes of what moved away can still be opened and
+discarded.
+
 ## Waiting for a meeting
 
 A proposal waiting for a meeting (asked for, or left waiting by a meeting

@@ -110,6 +110,9 @@ class Applier:
         # Roles and circles removed, also those inside removed circles
         self.removed = []
         self.removed_directly = []  # By the proposal's instructions
+        # Circles roles or policies were moved out of: their proposals may
+        # follow them (process.follow_moves())
+        self.moved_from = set()
         self.made_circles = []  # Automatically, by adding roles inside
         self.ended_users = set()
         # Circle Reps leading their circle afterwards resign (5.1.1)
@@ -470,6 +473,7 @@ class Applier:
                 self.problem(_("%(role)s can't be moved."), role=obj)
                 return
             self.shrunk.add(obj.circle)
+            self.moved_from.add(obj.circle_id)
             obj.circle = target
             obj.save(update_fields=["circle"])
             self.named.add(obj)
@@ -482,6 +486,7 @@ class Applier:
                 role=obj.role,
             )
         else:
+            self.moved_from.add(obj.role_id)
             obj.role = target
             obj.save(update_fields=["role"])
 
@@ -769,8 +774,9 @@ def adopt(proposal):
     proposal.ended_role_leads.add(*applier.ended_users)
     close_circles([*applier.removed, *applier.reverted], proposal)
     update_changes(since=timezone.localdate())
-    from governance.proposals.process import recheck_conflicts
+    from governance.proposals.process import follow_moves, recheck_conflicts
 
+    follow_moves(applier.moved_from, proposal)
     recheck_conflicts(proposal)
     if not (proposal.meeting and proposal.meeting.is_running):
         # The meeting mails its outputs together when it ends

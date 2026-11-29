@@ -362,7 +362,16 @@ when their changes were last saved, `Proposal.had_problems`, e.g.
 unfinished drafts: their problems are their own, decided 2026-11-19;
 proposals open before that keep their mark until saved), published ones go back to their
 proposer's draft at once with a mail to the circle (the consents were to
-a proposal which can't pass; no new state). One still failing at its
+a proposal which can't pass; no new state). Before that, open
+proposals of the circles a move left which change only what moved (no
+moves or conversions of their own) follow it into its circle when their
+proposer may propose there, from the same role if it's there
+(`process.follow()`, decided 2026-11-29): drafts as they are, published
+ones as their proposer's draft (the new circle starts over), those
+waiting for a meeting wait for the new circle's, with a mail to the
+circle they left; not those on a running meeting's agenda, until
+removed from it. The others are conflicts which still open the moved
+role or policy's form, to discard their changes. One still failing at its
 deadline or last consent (e.g. its role left) goes to the meeting.
 Adoptions run one after the other (`locking.lock_structure()`, an
 advisory lock until the transaction ends), so that two at once check
@@ -1140,8 +1149,10 @@ Deliberately not modelled:
   publishing proposals doesn't take the structure's lock, at the same
   moment as an adoption a conflict may stay unmarked until the night
   (adopting later still fails cleanly); a proposal's role moved into a
-  sub-circle by another proposal can't be edited in it anymore (404),
-  only discarded; a proposal withdrawn with its circle turning back into
+  sub-circle by another proposal couldn't be edited in it anymore (now
+  done: open proposals changing only what moved follow it into the new
+  circle when their proposer may propose there, `process.follow()`, the
+  others keep it open to discard; decided 2026-11-29); a proposal withdrawn with its circle turning back into
   a role can be drafted again in that role (private, publishing checks
   it).
 - **Next deploy**: not while a governance meeting which recorded

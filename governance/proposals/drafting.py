@@ -621,7 +621,11 @@ def get_role(proposal, key):
     return get_object_or_404(
         Role.objects.active().filter(
             # The anchor circle's own definition is changed in its governance
-            Q(circle=circle) | Q(pk=circle.pk, circle=None)
+            Q(circle=circle)
+            | Q(pk=circle.pk, circle=None)
+            # Moved to another circle since: its changes stay open, to drop
+            # them (a problem of the proposal)
+            | Q(pk=key if instructions_of(proposal, f"roles/{key}") else None)
         ),
         pk=key,
     )
@@ -635,7 +639,11 @@ def get_policy(proposal, key):
     # Not the policies of its roles for their domains, they change them
     # themselves (1.3.2), also not those of a role it adds roles inside
     return get_object_or_404(
-        Policy.objects.active().filter(role=proposal.circle, role__is_circle=True),
+        Policy.objects.active().filter(
+            Q(role=proposal.circle, role__is_circle=True)
+            # Moved to another circle since, like roles
+            | Q(pk=key if instructions_of(proposal, f"policies/{key}") else None)
+        ),
         pk=key,
     )
 

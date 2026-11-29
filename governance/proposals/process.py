@@ -17,7 +17,13 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from governance.notifications import mails
-from governance.proposals.instructions import ProposalError, adopt, problems
+from governance.proposals.instructions import (
+    NEW_KEY,
+    ProposalError,
+    adopt,
+    problems,
+    subject_of,
+)
 from governance.proposals.models import Proposal, Response
 from governance.roles.constitution import LEAD
 from governance.roles.models import Policy, Role
@@ -282,6 +288,99 @@ def retract(proposal):
     meeting; everybody learns where it went, also those who consented"""
     withdraw(proposal)
     transaction.on_commit(partial(mails.proposal_retracted, proposal))
+
+
+def governing_circle(subject):
+    """The pk of the circle governing an existing role or policy
+    (``roles/123``), ``None`` for new or archived ones and the policies of
+    roles for their domains"""
+    kind, _sep, key = (subject or "").partition("/")
+    if NEW_KEY.fullmatch(key) or not key.isdigit():
+        return None
+    if kind == "roles":
+        role = Role.objects.active().filter(pk=key).first()
+        return role and (role.circle_id or role.pk)
+    policy = Policy.objects.active().filter(pk=key).select_related("role").first()
+    return policy and policy.role.is_circle and policy.role_id or None
+
+
+def follow_target(proposal):
+    """The circle now governing everything the proposal changes, if another
+    one and the proposer may propose there, with the role to propose from
+    (the proposal's own if it's there too)"""
+    if proposal.proposer_id is None or any(
+        instruction["op"] == "move" or "/supporting_circle" in instruction["path"]
+        for instruction in proposal.instructions
+    ):
+        # Moves and conversions are about the circle's own structure
+        return None
+    owners = {
+        governing_circle(subject_of(instruction["path"]))
+        for instruction in proposal.instructions
+    }
+    if len(owners) != 1 or None in owners or proposal.circle_id in owners:
+        return None
+    target = Role.objects.active().filter(pk=owners.pop(), is_circle=True).first()
+    if target is None:
+        return None
+    roles = proposer_roles(proposal.proposer, target)
+    role = (
+        roles.filter(pk=proposal.role_id).first()
+        or roles.order_by("-core_role", "name").last()
+    )
+    return role and (target, role)
+
+
+def follow(proposal, adopted=None):
+    """The proposal follows the roles and policies it changes into the
+    circle they were moved to (decided 2026-11-29): a draft as it is, a
+    published one as its proposer's draft (the new circle starts over),
+    one waiting for a meeting waits for the new circle's; not one on a
+    running meeting's agenda (removed from it, it follows)"""
+    if proposal.status not in {
+        Proposal.DRAFT,
+        Proposal.PUBLISHED,
+        Proposal.IN_MEETING,
+    } or (proposal.meeting_id and proposal.meeting.is_running):
+        return False
+    if (found := follow_target(proposal)) is None:
+        return False
+    old, was = proposal.circle, proposal.status
+    proposal.circle, proposal.role = found
+    proposal.conflicting = False
+    if was == Proposal.PUBLISHED:
+        proposal.status = Proposal.DRAFT
+        proposal.published_at = proposal.deadline = None
+    proposal.save(
+        update_fields=[
+            "circle",
+            "role",
+            "conflicting",
+            "status",
+            "published_at",
+            "deadline",
+        ]
+    )
+    if was != Proposal.DRAFT:
+        # Those who knew it learn where it went
+        transaction.on_commit(partial(mails.proposal_followed, proposal, old, adopted))
+    return True
+
+
+def follow_moves(circles, adopted):
+    """After adopting ``adopted``, which moved roles or policies out of the
+    ``circles``: their open proposals changing only those follow them"""
+    for proposal in (
+        Proposal.objects
+        .filter(
+            circle__in=circles,
+            status__in=[Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING],
+        )
+        .exclude(pk=adopted.pk)
+        .exclude(instructions=[])
+        .select_related("circle", "proposer", "meeting")
+    ):
+        follow(proposal, adopted)
 
 
 def recheck_conflicts(adopted=None, only=None):

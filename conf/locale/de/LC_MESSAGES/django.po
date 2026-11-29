@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 02:19+0100\n"
+"POT-Creation-Date: 2026-11-29 03:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -865,6 +865,11 @@ msgstr "Vorschlag in %(circle)s: %(proposal)s"
 #, python-format
 msgid "Back to the draft in %(circle)s: %(proposal)s"
 msgstr "Zurück zum Entwurf in %(circle)s: %(proposal)s"
+
+#: governance/notifications/mails.py
+#, python-format
+msgid "Moved to %(circle)s: %(proposal)s"
+msgstr "Verschoben nach %(circle)s: %(proposal)s"
 
 #: governance/notifications/mails.py
 #, python-format
@@ -2612,6 +2617,7 @@ msgstr "Ergebnisse"
 #: governance/templates/meetings/_outputs.html
 #: governance/templates/notifications/meeting_ended.txt
 #: governance/templates/notifications/proposal_conflicting.txt
+#: governance/templates/notifications/proposal_followed.txt
 #: governance/templates/notifications/proposal_withdrawn.txt
 msgid "Adopted"
 msgstr "Angenommen"
@@ -2787,6 +2793,7 @@ msgstr "Eine Spannung, in ein bis zwei Wörtern; „– Name“ für jemand ande
 #: governance/templates/notifications/proposal_back_to_draft.txt
 #: governance/templates/notifications/proposal_conflicting.txt
 #: governance/templates/notifications/proposal_expired.txt
+#: governance/templates/notifications/proposal_followed.txt
 #: governance/templates/notifications/proposal_published.txt
 #: governance/templates/notifications/proposal_retracted.txt
 #: governance/templates/notifications/proposal_to_meeting.txt
@@ -3002,6 +3009,21 @@ msgstr "Er ist wieder ein Entwurf und nicht mehr offen für Antworten; wird er a
 #, python-format
 msgid "The proposal in %(circle)s waited three months for a governance meeting without being processed. It's your draft again, only you see it: bring it to a meeting, publish it async or delete it."
 msgstr "Der Vorschlag in %(circle)s hat drei Monate auf ein Governance Meeting gewartet, ohne behandelt zu werden. Er ist wieder dein Entwurf, nur du siehst ihn: bring ihn in ein Meeting, veröffentliche ihn async oder lösche ihn."
+
+#: governance/templates/notifications/proposal_followed.txt
+#, python-format
+msgid "\"%(adopted)s\", adopted in %(old)s, moved what the proposal changes to %(circle)s: the proposal followed it there."
+msgstr "\"%(adopted)s\", angenommen in %(old)s, hat nach %(circle)s verschoben, was der Vorschlag ändert: Der Vorschlag ist dorthin mitgekommen."
+
+#: governance/templates/notifications/proposal_followed.txt
+#, python-format
+msgid "It's a draft again and not open for responses anymore: once published again, the members of %(circle)s respond."
+msgstr "Er ist wieder ein Entwurf und nicht mehr offen für Antworten; wird er wieder veröffentlicht, antworten die Mitglieder von %(circle)s."
+
+#: governance/templates/notifications/proposal_followed.txt
+#, python-format
+msgid "It waits for the next governance meeting of %(circle)s."
+msgstr "Er wartet auf das nächste Governance Meeting von %(circle)s."
 
 #: governance/templates/notifications/proposal_published.txt
 #, python-format

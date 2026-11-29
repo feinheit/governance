@@ -112,6 +112,18 @@ Fassung, inzwischen hinzugefügte Accountabilities und Domains bleiben, und
 was du anders geändert hast, kommt vor dem Speichern zum Zusammenführen
 zurück.
 
+Verschiebt ein Vorschlag Rollen oder Policies in einen anderen Kreis
+(oder aus einem Sub-Kreis heraus), folgen ihnen die offenen Vorschläge,
+die nur diese ändern, wenn wer sie vorschlägt in jenem Kreis vorschlagen
+darf (aus derselben Rolle, wenn sie dort ist, sonst aus einer anderen
+eigenen): ein Entwurf bleibt Entwurf, ein veröffentlichter wird wieder
+ein Entwurf (die Mitglieder des neuen Kreises antworten, sobald er wieder
+veröffentlicht ist), einer, der auf ein Meeting wartet, wartet auf das
+des neuen Kreises. Einer auf der Agenda eines laufenden Meetings folgt,
+sobald er von der Agenda entfernt wird. Sonst ist der Vorschlag ein
+Konflikt: seine Änderungen an dem, was weggezogen ist, lassen sich
+weiterhin öffnen und verwerfen.
+
 ## Wartet auf ein Meeting
 
 Ein Vorschlag, der auf ein Meeting wartet (gewünscht, oder von einem

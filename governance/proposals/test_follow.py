@@ -1,0 +1,167 @@
+import datetime as dt
+
+from django.core import mail
+from django.test import TestCase
+from django.utils import timezone
+
+from governance.accounts.models import User
+from governance.meetings.models import AgendaItem, Meeting
+from governance.proposals.instructions import adopt, problems
+from governance.proposals.models import Proposal
+from governance.roles.models import Accountability, Assignment, Policy, Role
+
+
+class FollowTest(TestCase):
+    """Open proposals changing roles or policies moved into another circle
+    follow them there when their proposer can propose there (decided
+    2026-11-29)"""
+
+    def setUp(self):
+        self.ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        self.bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        self.eve = User.objects.create_user("eve@example.com", full_name="Eve")
+        self.kitchen = Role.objects.create(
+            name="Kitchen", is_circle=True, async_acceptance_days=2
+        )
+        self.kitchen.create_core_roles()
+        self.cook = Role.objects.create(name="Cook", circle=self.kitchen)
+        self.soup = Accountability.objects.create(role=self.cook, text="Soup")
+        self.waiter = Role.objects.create(name="Waiter", circle=self.kitchen)
+        self.bakery = Role.objects.create(
+            name="Bakery", is_circle=True, circle=self.kitchen
+        )
+        self.bakery.create_core_roles()
+        self.baker = Role.objects.create(name="Baker", circle=self.bakery)
+        self.tea = Policy.objects.create(role=self.kitchen, title="Tea", body="Hot")
+        Assignment.objects.create(role=self.waiter, user=self.ada)
+        Assignment.objects.create(role=self.baker, user=self.ada)
+        Assignment.objects.create(role=self.cook, user=self.bob)
+        Assignment.objects.create(role=self.waiter, user=self.eve)
+
+    def proposal(self, proposer=None, *, policy=False, **kwargs):
+        instructions = [
+            {"op": "test", "path": f"/roles/{self.cook.pk}"},
+            {
+                "op": "replace",
+                "path": f"/roles/{self.cook.pk}/accountabilities/{self.soup.pk}/description",
+                "original_value": "Soup",
+                "value": "Soup and stew",
+            },
+        ]
+        if policy:
+            instructions += [
+                {"op": "test", "path": f"/policies/{self.tea.pk}"},
+                {
+                    "op": "replace",
+                    "path": f"/policies/{self.tea.pk}/body",
+                    "original_value": "Hot",
+                    "value": "Very hot",
+                },
+            ]
+        proposer = proposer or self.ada
+        return Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=proposer,
+            role=self.cook if proposer == self.bob else self.waiter,
+            tension=kwargs.pop("tension", "Stew"),
+            created_at=timezone.now(),
+            instructions=instructions,
+            names={f"roles/{self.cook.pk}": "Cook"},
+            **kwargs,
+        )
+
+    def move_cook(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(
+                Proposal.objects.create(
+                    circle=self.kitchen,
+                    proposer=self.bob,
+                    role=self.cook,
+                    tension="Bread",
+                    status=Proposal.PUBLISHED,
+                    created_at=timezone.now(),
+                    instructions=[
+                        {
+                            "op": "move",
+                            "path": f"/roles/{self.bakery.pk}/supporting_circle/roles/{self.cook.pk}",
+                            "from": f"/roles/{self.cook.pk}",
+                        }
+                    ],
+                )
+            )
+
+    def test_follow(self):
+        draft = self.proposal(tension="Draft")
+        published = self.proposal(
+            tension="Published",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=2),
+        )
+        waiting = self.proposal(tension="Waiting", status=Proposal.IN_MEETING)
+        mixed = self.proposal(tension="Mixed", policy=True)
+        eves = self.proposal(self.eve, tension="Eve's")
+        mail.outbox.clear()
+        self.move_cook()
+        for proposal in [draft, published, waiting, mixed, eves]:
+            proposal.refresh_from_db()
+
+        # Into Bakery, from Ada's role there, nothing to conflict with
+        for proposal, status in [
+            (draft, Proposal.DRAFT),
+            (published, Proposal.DRAFT),  # Bakery's members start over
+            (waiting, Proposal.IN_MEETING),  # Bakery's next meeting
+        ]:
+            with self.subTest(proposal=proposal):
+                self.assertEqual(
+                    (proposal.circle, proposal.role, proposal.status),
+                    (self.bakery, self.baker, status),
+                )
+                self.assertFalse(proposal.conflicting)
+                self.assertEqual(problems(proposal), [])
+        self.assertIsNone(published.deadline)
+        # Kitchen's members learn where the ones they knew went, not drafts
+        subjects = {m.subject for m in mail.outbox}
+        self.assertIn("Moved to Bakery: Published", subjects)
+        self.assertIn("Moved to Bakery: Waiting", subjects)
+        self.assertFalse([s for s in subjects if "Draft" in s])
+
+        # Also changing what stays, or without a role in Bakery: a conflict
+        # in Kitchen, the changes of Cook still open to drop them
+        for proposal in [mixed, eves]:
+            with self.subTest(proposal=proposal):
+                self.assertEqual(proposal.circle, self.kitchen)
+                self.assertTrue(proposal.conflicting)
+        self.client.force_login(self.ada)
+        url = f"/proposals/{mixed.pk}/roles/{self.cook.pk}/"
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.post(f"/proposals/{mixed.pk}/roles/{self.cook.pk}/undo/")
+        mixed.refresh_from_db()
+        self.assertEqual(problems(mixed), [])
+
+    def test_on_a_running_agenda(self):
+        """On the agenda of a running meeting it stays there (a conflict the
+        secretary sees), removed from the agenda it follows"""
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=self.bob,
+        )
+        proposal = self.proposal(status=Proposal.IN_MEETING, meeting=meeting)
+        item = AgendaItem.objects.create(
+            meeting=meeting,
+            proposal=proposal,
+            label="Stew",
+            proposal_status=Proposal.IN_MEETING,
+        )
+        self.move_cook()
+        proposal.refresh_from_db()
+        self.assertEqual((proposal.circle, proposal.conflicting), (self.kitchen, True))
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{item.pk}/remove/")
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.circle, proposal.status, proposal.conflicting),
+            (self.bakery, Proposal.IN_MEETING, False),
+        )

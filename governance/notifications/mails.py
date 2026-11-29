@@ -115,6 +115,26 @@ def proposal_back_to_draft(proposal):
     )
 
 
+def proposal_followed(proposal, old, adopted):
+    """``adopted`` moved the roles or policies it changes from ``old`` to
+    its circle, it followed them; those who knew it in ``old`` and its
+    proposer learn where it went"""
+    return send(
+        User.objects.filter(Q(pk__in=recipients(old)) | Q(pk=proposal.proposer_id)),
+        lambda: (
+            _(gettext_noop("Moved to %(circle)s: %(proposal)s"))
+            % {"circle": proposal.circle, "proposal": proposal}
+        ),
+        "notifications/proposal_followed.txt",
+        proposal_context(proposal)
+        | {
+            "old": old,
+            "adopted": adopted,
+            "adopted_url": adopted and settings.BASE_URL + adopted.get_absolute_url(),
+        },
+    )
+
+
 def proposal_to_meeting(proposal, problems):
     """It couldn't be adopted async (e.g. a conflict with a change made
     meanwhile): it waits for a meeting"""
