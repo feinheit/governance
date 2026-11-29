@@ -1159,6 +1159,22 @@ Deliberately not modelled:
   others keep it open to discard; decided 2026-11-29); a proposal withdrawn with its circle turning back into
   a role can be drafted again in that role (private, publishing checks
   it).
+  Round of 2026-11-29 on the history, the API and `gov` after
+  restructuring (its bugs fixed: policies moving out of a circle were
+  missing in its history, roles becoming circles or circles turning back
+  by themselves didn't list the proposal, `gov` showed the mention syntax
+  in domains, policies, a role's context, tensions, the search, links,
+  notes and items, the API and `gov` didn't say a role or policy was
+  archived, a role's structure "as of today" took the server's day, new
+  accountabilities and domains could come before existing ones; decided
+  and done: the history with sub-circles includes removed ones and those
+  turned back, a circle's history lists other circles' proposals which
+  changed its roles, a role lists the meetings of each circle it was in
+  while it was there; decided: the history stays a day's net changes,
+  A→B→A in a day shows nothing, the proposals show the steps; recording
+  steps would need a transaction ID in the audit log, decided
+  2026-11-05 and again 2026-11-29). No leaks of drafts or private
+  tensions through the API or the history, read tokens don't write.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
