@@ -183,3 +183,33 @@ class MovedMentionsTest(TestCase):
             }
 
         self.assertEqual(list(diff_roles(snapshot(text), snapshot(moved))), [])
+
+
+class AdHocMentionsTest(TestCase):
+    def test_shared_names_via_invited_roles(self):
+        """Ad hoc tactical meetings have no circle: names several roles
+        share resolve to the invited role, else to the role of the invited
+        roles' circle if they're all in one (decided 2026-11-29)"""
+        from django.utils import timezone
+
+        from governance.meetings.models import AgendaItem, Meeting
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Role.objects.create(name="Cook", circle=bakery)
+        waiter = Role.objects.create(name="Waiter", circle=kitchen)
+        meeting = Meeting.objects.create(
+            kind=Meeting.TACTICAL, started_at=timezone.now()
+        )
+        meeting.invited_roles.set([cook, waiter])
+        item = AgendaItem.objects.create(
+            meeting=meeting, label="Knives", outcome="@Cook asks @Facilitator"
+        )
+        facilitator = kitchen.roles.get(core_role="facilitator")
+        self.assertEqual(
+            item.outcome,
+            f"@[Cook](role:{cook.pk}) asks @[Facilitator](role:{facilitator.pk})",
+        )

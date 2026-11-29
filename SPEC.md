@@ -1137,9 +1137,13 @@ Deliberately not modelled:
   mentions of the old circle's core roles mention the new circle's,
   `instructions.follow_mentions()`, the history compares texts without
   the mentioned roles' IDs; decided 2026-11-29); ad hoc
-  tactical meetings don't resolve shared names (no circle);
-  a running regular tactical meeting keeps the roles
-  invited when it started.
+  tactical meetings didn't resolve shared names (no circle; now through
+  the invited roles and their circle if they're all in one,
+  `Meeting.mention_scope()`, decided 2026-11-29); a running regular
+  tactical meeting keeps the roles invited when it started (only a role
+  added while it runs, by an async adoption or the circle's governance
+  meeting at the same time, isn't invited: decided 2026-11-29, too rare
+  to matter).
   Round of 2026-11-29 on time and the scheduled jobs (its bugs fixed: a
   Circle Rep's election corrected after midnight left the circle's role
   in the super-circle to the person corrected away for a day and a gap

@@ -180,11 +180,24 @@ class Meeting(models.Model):
     def save(self, *args, **kwargs):
         from governance.roles.mentions import link_mentions_of
 
-        link_mentions_of(self, ["minutes"], kwargs, self.circle_id)
+        link_mentions_of(self, ["minutes"], kwargs, *self.mention_scope())
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
         return reverse("meeting", kwargs={"pk": self.pk})
+
+    def mention_scope(self):
+        """Where names several roles share resolve (``link_mentions()``): the
+        circle; an ad hoc tactical meeting's invited roles, and their circle
+        if they're all in one (decided 2026-11-29)"""
+        if self.circle_id or self._state.adding:
+            return self.circle_id, ()
+        invited = list(self.invited_roles.values_list("pk", "circle"))
+        circles = {circle for _pk, circle in invited}
+        return (
+            circles.pop() if len(circles) == 1 else None,
+            {pk for pk, _circle in invited},
+        )
 
     @property
     def is_ad_hoc(self):
@@ -309,7 +322,7 @@ class AgendaItem(models.Model):
     def save(self, *args, **kwargs):
         from governance.roles.mentions import link_mentions_of
 
-        link_mentions_of(self, ["outcome"], kwargs, self.meeting.circle_id)
+        link_mentions_of(self, ["outcome"], kwargs, *self.meeting.mention_scope())
         super().save(*args, **kwargs)
 
     def complete(self):

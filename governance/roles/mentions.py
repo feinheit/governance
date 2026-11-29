@@ -21,11 +21,12 @@ PLAIN = re.compile(r"(?<![\w@\[])@(?!\[)")
 VERBATIM = re.compile(r"(`+).*?\1|\[[^\]]*\]\([^)]*\)|<[^>\s]+>|\w+://\S+", re.DOTALL)
 
 
-def link_mentions(text, circle_id=None):
+def link_mentions(text, circle_id=None, preferred=()):
     """``@Name`` as ``@[Name](role:ID)`` where exactly one active role has
-    the name, or else exactly one of the circle's roles (ignoring case, the
-    longest name wins: "@Facilitator" is the circle's, other circles have
-    one too)"""
+    the name, or else exactly one of the ``preferred`` roles (an ad hoc
+    tactical meeting's invited roles), or else exactly one of the circle's
+    roles (ignoring case, the longest name wins: "@Facilitator" is the
+    circle's, other circles have one too)"""
     from governance.roles.models import Role
 
     if not text or not PLAIN.search(text):
@@ -36,11 +37,11 @@ def link_mentions(text, circle_id=None):
             candidates[key].append((pk, name.strip(), circle))
     names = []
     for key, roles in candidates.items():
-        found = (
-            roles
-            if len(roles) == 1
-            else [role for role in roles if circle_id and role[2] == circle_id]
-        )
+        found = roles
+        if len(found) > 1:
+            found = [role for role in roles if role[0] in preferred]
+        if len(found) != 1:
+            found = [role for role in roles if circle_id and role[2] == circle_id]
         # Ambiguous names match too, and stay plain: "@Marketing Lead" isn't
         # "@Marketing" followed by "Lead"
         names.append((key, len(roles[0][1]), found[0][:2] if len(found) == 1 else None))
@@ -110,12 +111,12 @@ def render_mentions(text):
     return MENTION.sub(link, text)
 
 
-def link_mentions_of(instance, fields, kwargs, circle_id):
+def link_mentions_of(instance, fields, kwargs, circle_id, preferred=()):
     """``link_mentions()`` in the instance's fields which ``save()`` writes"""
     update_fields = kwargs.get("update_fields")
     for field in fields:
         if update_fields is None or field in update_fields:
-            text = link_mentions(getattr(instance, field), circle_id)
+            text = link_mentions(getattr(instance, field), circle_id, preferred)
             setattr(instance, field, text)
 
 
