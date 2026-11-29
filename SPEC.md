@@ -222,7 +222,10 @@ overwriting (the API refuses changing or removing existing texts without
 build them (`proposals/drafting.py`), pages render a diff. New objects use
 keys like `n1` until adoption. `adopt()` (`proposals/instructions.py`)
 applies all or nothing, validated against the constitution; the draft
-page lists the `problems()` and `consequences()` adopting now would have;
+page lists the `problems()` and `consequences()` adopting now would have
+(also the roles archived inside the roles and circles it removes, those
+added since drafting too: no conflict, the circle doesn't govern its
+sub-circles' inside, decided 2026-11-29);
 published proposals show everybody their `consequences()` (decided
 2026-11-07).
 The meeting shows the `problems()` of the item being processed to

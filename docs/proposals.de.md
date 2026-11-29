@@ -47,7 +47,9 @@ Kreis entfernt oder wieder zur Rolle, werden seine offenen Vorschläge
 zurückgezogen, das laufende Meeting eines entfernten Kreises endet;
 ebenso bei einer entfernten Rolle die Vorschläge für ihr Inneres.
 Werden eine Domain, eine Rolle oder ein Kreis entfernt, werden ihre
-Policies archiviert, der Vorschlag listet sie auf. Die Namen der Rollen
+Policies archiviert, der Vorschlag listet sie auf, ebenso die Rollen
+innerhalb entfernter Rollen und Kreise (auch die nach dem Entwurf
+hinzugefügten). Die Namen der Rollen
 sind innerhalb ihres Kreises eindeutig: ein Vorschlag, der eine Rolle in
 einen Kreis hinzufügt, umbenennt oder verschiebt, wo es schon eine Rolle
 dieses Namens gibt, lässt sich nicht annehmen.

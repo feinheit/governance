@@ -859,6 +859,28 @@ class DraftingTest(TestCase):
             adopt(leftover)
         self.assertFalse(Role.objects.filter(name="Sous").exists())
 
+    def test_removing_lists_the_roles_inside(self):
+        """Removing a role or circle archives everything inside, also what
+        was added since the proposal was drafted (no conflict: the circle
+        doesn't govern the inside); the proposal lists it"""
+        proposal = self.draft()
+        proposal.instructions = [{"op": "remove", "path": f"/roles/{self.cook.pk}"}]
+        proposal.save()
+        # The Role Leads' own governance meanwhile
+        sous = Role.objects.create(name="Sous-chef", circle=self.cook)
+        Role.objects.filter(pk=self.cook.pk).update(is_circle=True)
+        self.cook.refresh_from_db()
+        self.cook.create_core_roles()
+        Role.objects.create(name="Pastry", circle=sous)
+        Role.objects.filter(pk=sous.pk).update(is_circle=True)
+        response = self.client.get(proposal.get_absolute_url())
+        self.assertContains(
+            response,
+            "Adopting the proposal archives these roles inside the roles or"
+            " circles it removes: Pastry, Sous-chef.",
+        )
+        self.assertEqual(problems(proposal), [])
+
     def test_turns_back_when_the_meeting_ends(self):
         """A circle losing its last roles in its own meeting turns back when
         the meeting ends: the draft says which policies are archived then"""

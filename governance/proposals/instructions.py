@@ -109,6 +109,7 @@ class Applier:
         self.deferred = []
         # Roles and circles removed, also those inside removed circles
         self.removed = []
+        self.removed_directly = []  # By the proposal's instructions
         self.made_circles = []  # Automatically, by adding roles inside
         self.ended_users = set()
         # Circle Reps leading their circle afterwards resign (5.1.1)
@@ -499,6 +500,7 @@ class Applier:
             self.problem(_("The anchor circle can't be removed."))
             return
         self.shrunk.add(obj.circle)
+        self.removed_directly.append(obj)
         self.archive(obj)
 
     def archive(self, role):
@@ -822,7 +824,10 @@ def consequences(proposal):
     back into roles because they lose their last roles (``reverting``), the
     Circle Reps resigning because they'd lead their circle (``reps``), the
     policies archived with the domains and circles it removes
-    (``policies``, without those of the circles turning back)"""
+    (``policies``, without those of the circles turning back), the roles
+    archived inside the roles and circles it removes (``roles``, also those
+    added since drafting: the circle doesn't govern its sub-circles' inside,
+    decided 2026-11-29)"""
     applier = Applier(proposal)
     try:
         with transaction.atomic():
@@ -837,6 +842,14 @@ def consequences(proposal):
             "reverting": [*applier.reverted, *applier.deferred],
             "reps": applier.ended_reps,
             "policies": policies,
+            "roles": sorted(
+                (
+                    role
+                    for role in applier.removed
+                    if not role.core_role and role not in applier.removed_directly
+                ),
+                key=lambda role: role.name.lower(),
+            ),
         }
 
 
