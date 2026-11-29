@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 06:23+0100\n"
+"POT-Creation-Date: 2026-11-29 06:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1412,6 +1412,14 @@ msgstr "zurückgezogen"
 #: governance/templates/proposals/proposal_detail.html
 msgid "proposer"
 msgstr "vorgeschlagen von"
+
+#: governance/proposals/models.py
+msgid "taken on from"
+msgstr "vorher vorgeschlagen von"
+
+#: governance/proposals/models.py
+msgid "Who proposed it before somebody took it on in a meeting; removed from the agenda, it goes back to them."
+msgstr "Wer den Vorschlag gemacht hat, bevor ihn jemand im Meeting übernahm; von der Agenda entfernt, geht er dorthin zurück."
 
 #: governance/proposals/models.py
 msgid "role of the proposer"

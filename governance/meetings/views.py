@@ -749,7 +749,22 @@ def agenda_remove(request, pk):
             proposal.status = Proposal.DRAFT
             proposal.published_at = proposal.deadline = None
         proposal.meeting = None
-        proposal.save(update_fields=["status", "meeting", "published_at", "deadline"])
+        if proposal.taken_on_from_id:
+            # Somebody took it on in the meeting: it goes back to its
+            # proposer, who chooses a role (decided 2026-11-29)
+            proposal.proposer_id = proposal.taken_on_from_id
+            proposal.taken_on_from = proposal.role = None
+        proposal.save(
+            update_fields=[
+                "status",
+                "meeting",
+                "published_at",
+                "deadline",
+                "proposer",
+                "taken_on_from",
+                "role",
+            ]
+        )
         # Its roles moved to another circle meanwhile, it follows them;
         # else a conflicting change adopted while on the agenda only marked
         # it: published, it's its proposer's draft again

@@ -112,7 +112,9 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Hat, wer ihn gemacht hat, eine andere, wählt sie, wer Secretary ist, in
   "Spannung bearbeiten"; ist keine mehr da (z.B. weil er seither auf das
   Meeting gewartet hat), übernimmt ihn jemand aus einer eigenen Rolle
-  ("Übernommen von") und macht ihn damit zum eigenen Vorschlag.
+  ("Übernommen von") und macht ihn damit zum eigenen Vorschlag. Von der
+  Agenda entfernt, geht er zurück an die Person, die ihn vorher
+  vorgeschlagen hat.
 - **Wahlen**: wer Facilitator ist, führt die Wahl durch; wer Secretary ist, speichert mit "Wahl festhalten" Person und Ende der Amtszeit (Facilitator, Secretary, Circle
   Rep und durch Policy gewählte Rollen). Circle Rep darf unbesetzt
   bleiben: "Niemand (nur Circle Rep)" beendet die Zuweisung, ohne jemanden

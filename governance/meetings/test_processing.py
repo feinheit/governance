@@ -437,6 +437,29 @@ class ProcessingTest(TestCase):
         self.proposal.refresh_from_db()
         self.assertEqual(self.proposal.status, Proposal.ADOPTED)
 
+    def test_sponsor_removed_from_the_agenda(self):
+        """A draft somebody took on in the meeting goes back to its proposer
+        when removed from the agenda, without role: they choose one when
+        publishing (decided 2026-11-29)"""
+        AgendaItem.objects.filter(pk=self.item.pk).update(
+            proposal_status=Proposal.DRAFT
+        )
+        Assignment.objects.filter(user=self.eve).update(ends_on=timezone.localdate())
+        self.client.force_login(self.bob)  # The secretary
+        facilitator = self.kitchen.roles.get(core_role="facilitator")
+        self.client.post(
+            f"/proposals/{self.proposal.pk}/tension/",
+            {"sponsor": f"{facilitator.pk}-{self.ada.pk}", "tension": "Better name"},
+        )
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.proposer, self.ada)
+        self.client.post(f"/agenda/{self.item.pk}/remove/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, self.proposal.proposer, self.proposal.role),
+            (Proposal.DRAFT, self.eve, None),
+        )
+
     def test_removed_conflicting(self):
         """An async proposal removed from the agenda after a conflicting
         change was adopted goes back to its proposer's draft, like a

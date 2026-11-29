@@ -115,7 +115,8 @@ circle.
   circle. If its proposer holds another one, the secretary chooses it in
   "Edit the tension"; if they hold none anymore (e.g. it waited for the
   meeting since), somebody takes it on from one of their roles ("Taken on
-  by") and becomes its proposer.
+  by") and becomes its proposer. Removed from the agenda, it goes back to
+  whoever proposed it before.
 - **Elections**: the facilitator runs the election, the secretary's
   "Record the election" saves the person and the end of the term (Facilitator,
   Secretary, Circle Rep and roles elected by policy). The Circle Rep may

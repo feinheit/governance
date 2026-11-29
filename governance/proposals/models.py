@@ -93,6 +93,18 @@ class Proposal(models.Model):
         related_name="proposals",
         verbose_name=_("proposer"),
     )
+    taken_on_from = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("taken on from"),
+        help_text=_(
+            "Who proposed it before somebody took it on in a meeting; removed"
+            " from the agenda, it goes back to them."
+        ),
+    )
     role = models.ForeignKey(
         "roles.Role",
         on_delete=models.PROTECT,

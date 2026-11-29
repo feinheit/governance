@@ -607,6 +607,8 @@ class SponsorForm(TensionForm):
     def clean(self):
         data = super().clean()
         if sponsor := data.get("sponsor"):
+            if self.instance.taken_on_from_id is None:
+                self.instance.taken_on_from_id = self.instance.proposer_id
             self.instance.role, self.instance.proposer = self.sponsors[sponsor]
         return data
 
