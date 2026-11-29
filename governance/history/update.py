@@ -197,7 +197,9 @@ def focus_changes(since, roles):
         )
 
 
-def update_today():
+def update_today(*, since=None):
     """For changes outside ``adopt()`` (assignments, elections, domain
-    policies): today's changes after the transaction, not only nightly"""
-    transaction.on_commit(lambda: update_changes(since=timezone.localdate()))
+    policies): today's changes after the transaction, not only nightly
+    (``since`` an earlier day they changed too)"""
+    day = min(since or timezone.localdate(), timezone.localdate())
+    transaction.on_commit(lambda: update_changes(since=day))

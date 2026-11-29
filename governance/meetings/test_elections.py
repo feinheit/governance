@@ -432,6 +432,45 @@ class ElectionsTest(TestCase):
             [(self.bob.pk, dt.date(2026, 1, 1), None, dt.date(2027, 12, 31))],
         )
 
+    def test_rep_corrected_after_midnight(self):
+        """Correcting a Circle Rep's election after midnight undoes the
+        circle's role in the super-circle too: the person corrected away
+        never held it, the previous Rep holds it without a gap"""
+        from governance.roles.assignments import sync_circle_role_leads
+
+        eve = User.objects.create_user("eve@example.com", full_name="Eve")
+        Assignment.objects.create(
+            role=Role.objects.create(name="Cook", circle=self.kitchen), user=eve
+        )
+        since = dt.date(2026, 1, 1)
+        Assignment.objects.create(role=self.rep, user=self.bob, starts_on=since)
+        sync_circle_role_leads(self.kitchen, since)
+        self.client.force_login(self.ada)
+        url = f"/meetings/{self.meeting.pk}/elections/"
+        for user, at in [
+            (self.ada, dt.datetime(2026, 12, 7, 22, 50, tzinfo=dt.UTC)),
+            (eve, dt.datetime(2026, 12, 7, 23, 10, tzinfo=dt.UTC)),  # Local 00:10
+        ]:
+            with time_machine.travel(at, tick=False):
+                self.client.post(
+                    url,
+                    {
+                        "role": self.rep.pk,
+                        "user": user.pk,
+                        "term_ends_on": "2027-12-31",
+                    },
+                )
+        self.assertEqual(
+            sorted(
+                (a.user.full_name, a.starts_on, a.ends_on)
+                for a in Assignment.objects.filter(role=self.kitchen)
+            ),
+            [
+                ("Bob", since, dt.date(2026, 12, 8)),
+                ("Eve", dt.date(2026, 12, 8), None),
+            ],
+        )
+
     def test_rep_corrected(self):
         """A Circle Rep corrected in the meeting: only the one recorded last
         holds the circle's role in the super-circle"""

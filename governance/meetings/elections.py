@@ -22,7 +22,7 @@ from governance.notifications.role_leads import (
     role_leads_and_members,
 )
 from governance.roles.assignments import affected_circles, sync_circle_role_leads
-from governance.roles.constitution import FACILITATOR, REP, SECRETARY
+from governance.roles.constitution import FACILITATOR, LEAD, REP, SECRETARY
 from governance.roles.models import Assignment, Role
 from governance.roles.permissions import is_circle_lead, members
 
@@ -52,12 +52,14 @@ def record_election(meeting, role, user, term_ends_on):
     """The elected person holds the role until the term ends, nobody (the
     Circle Rep only) ends its assignment; announced when the meeting ends
     (``announce_elections()``)"""
-    day = timezone.localdate()
+    day = since = timezone.localdate()
     # Recorded again in the meeting (a correction, a second vote): the
     # latest result replaces the earlier one, the role has one Role Lead
     for earlier in meeting.elections.filter(role=role):
         undo_election(earlier, day)
         earlier.delete()
+        # Corrected after midnight: the day before changes too
+        since = min(since, timezone.localdate(earlier.created_at))
     election = Election(
         meeting=meeting,
         role=role,
@@ -87,7 +89,7 @@ def record_election(meeting, role, user, term_ends_on):
         )
     if role.core_role == REP:
         sync_circle_role_leads(role.circle, day)
-    update_today()
+    update_today(since=since)
     election.save()
     return election
 
@@ -115,7 +117,27 @@ def undo_election(election, day):
                 elected_until=data["elected_until"],
             )
     if role.core_role == REP:
+        undo_circle_role_leads(role.circle, timezone.localdate(election.created_at))
         sync_circle_role_leads(role.circle, day)
+
+
+def undo_circle_role_leads(circle, day):
+    """The circle's role in the super-circle as before the Circle Rep's
+    election of the day, also when correcting it after midnight: those it
+    added never held it, those it ended hold it without a gap"""
+    wanted = set(
+        Assignment.objects
+        .current()
+        .of_core_role([LEAD, REP], circle)
+        .values_list("user", flat=True)
+    )
+    held = Assignment.objects.current().filter(role=circle)
+    held.filter(starts_on=day).exclude(user__in=wanted).delete()
+    for assignment in Assignment.objects.filter(
+        role=circle, ends_on=day, user__in=wanted
+    ).exclude(user__in=held.values("user")):
+        assignment.ends_on = None
+        assignment.save(update_fields=["ends_on"])
 
 
 class _Undone(Exception):
