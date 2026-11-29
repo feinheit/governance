@@ -26,6 +26,7 @@ LABELS = {
         "to_meeting": ["brought to", "a meeting"],
         "expired": ["three months", "without a meeting"],
         "requested": ["a meeting asked for,", "or brought to one"],
+        "taken_back": ["requests", "taken back"],
         "consented": ["everybody consented,", "or the deadline"],
         "withdraw": ["Withdraw"],
         "adopt": ["Adopt", "(in the meeting)"],
@@ -45,6 +46,7 @@ LABELS = {
         "to_meeting": ["in ein Meeting", "gebracht"],
         "expired": ["drei Monate", "ohne Meeting"],
         "requested": ["Meeting gewünscht,", "oder in eines gebracht"],
+        "taken_back": ["Wünsche", "zurückgenommen"],
         "consented": ["alle haben zugestimmt,", "oder die Frist"],
         "withdraw": ["Zurückziehen"],
         "adopt": ["Annehmen", "(im Meeting)"],
@@ -174,7 +176,7 @@ def draw(labels):
             f"M{left(p)} {STATES[p][1] + 10} C300 {STATES[p][1] + 10},"
             f" {STATES[d][0] + 30} 130, {STATES[d][0] + 30} {top(d) - 2}",
             labels["back"],
-            STATES[p][0] - 8,
+            STATES[p][0] - 20,
             150,
             "end",
         ),
@@ -195,13 +197,20 @@ def draw(labels):
             318,
             "end",
         ),
-        # published → waiting
+        # published ⇄ waiting
         edge(
-            f"M{STATES[p][0]} {bottom(p)} V{top(w) - 2}",
+            f"M{STATES[p][0] + 10} {bottom(p)} V{top(w) - 2}",
             labels["requested"],
-            STATES[p][0] + 10,
+            STATES[p][0] + 20,
             140,
             "start",
+        ),
+        edge(
+            f"M{STATES[p][0] - 10} {top(w)} V{bottom(p) + 2}",
+            labels["taken_back"],
+            STATES[p][0] - 20,
+            205,
+            "end",
         ),
         # → adopted, → withdrawn
         edge(

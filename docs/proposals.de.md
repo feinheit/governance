@@ -9,7 +9,11 @@ ist **angenommen** oder **zurückgezogen**:
 Eine Spannung, die im Meeting zum Vorschlag wird, wartet zuerst auf ein
 Meeting. Von der Agenda eines Meetings genommen, ist ein Vorschlag
 wieder, was er vorher war, ausser ein veröffentlichter, den das Meeting
-schon behandelt hat: der wird ein Entwurf. Wird ein Kreis oder eine
+schon behandelt hat: der wird ein Entwurf. Bringt jemand anderes deinen
+veröffentlichten Vorschlag in ein Meeting, arbeitet das Meeting an einer
+Kopie, deiner bleibt veröffentlicht. Werden die Meeting-Wünsche
+zurückgenommen, ist ein wartender Vorschlag wieder veröffentlicht (siehe
+"Asynchron veröffentlichen" unten). Wird ein Kreis oder eine
 Rolle entfernt, werden ihre offenen Vorschläge zurückgezogen, auch
 Entwürfe (die nur für dich sichtbar bleiben).
 
