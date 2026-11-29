@@ -767,7 +767,11 @@ def adopt(proposal):
     proposal.save()
     # The circles turning back when their meeting ends, for
     # revert_after_meeting()
-    proposal.roles.add(*applier.roles, *applier.deferred)
+    # Also the roles becoming circles and the circles turning back on their
+    # own: their pages and history list the proposal
+    proposal.roles.add(
+        *applier.roles, *applier.deferred, *applier.converted, *applier.reverted
+    )
     proposal.reverting_circles.add(*applier.deferred)
     proposal.policies.add(*applier.policies)
     # For the mails (assignments started today are deleted)

@@ -954,6 +954,8 @@ class DraftingTest(TestCase):
         self.assertContains(
             self.client.get(proposal.get_absolute_url()), "Turned back into a role"
         )
+        # Its page and its history list the proposal
+        self.assertIn(proposal, bakery.changed_by_proposals.all())
 
         # A circle keeping roles stays a circle
         other = Role.objects.create(name="Pastry", is_circle=True, circle=self.kitchen)
@@ -1148,6 +1150,7 @@ class DraftingTest(TestCase):
             proposal.instructions[0],
             {"op": "add", "path": f"/roles/{self.cook.pk}/supporting_circle"},
         )
+        self.assertIn(proposal, self.cook.changed_by_proposals.all())
 
         # Others don't
         self.client.force_login(self.bob)
