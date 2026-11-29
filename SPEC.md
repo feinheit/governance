@@ -502,7 +502,8 @@ Facilitator, then the Circle Leads; also for "Take over" and the
 requests for a meeting) confirm starting it, they don't take over
 afterwards. The members (and admins,
 marked) take over (`can_take_over()`, "Take over", e.g. for a late
-Secretary), the page asks those who aren't acting as the circle's
+Secretary; ad hoc tactical meetings have no circle: their attendees and
+those filling the invited roles, decided 2026-11-29), the page asks those who aren't acting as the circle's
 Secretary to confirm. Attendees are the members when it starts; the
 secretary invites others (also guests of Circle Reps) and removes them.
 One meeting at a time per circle (a constraint): starting another one

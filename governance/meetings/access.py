@@ -21,10 +21,17 @@ def can_run(user, meeting):
 def can_take_over(user, meeting):
     """Who takes over as the meeting's secretary (e.g. standing in, 5.3.6):
     the circle's members, the meeting's secretary (also when they aren't a
-    member), and for tactical meetings whoever called it"""
+    member), and for tactical meetings whoever called it; ad hoc ones have
+    no circle: their attendees and those filling the invited roles, e.g.
+    when whoever called it left (decided 2026-11-29)"""
     if meeting.circle and is_member(user, meeting.circle):
         return ALLOWED
     if user.pk in {meeting.called_by_id, meeting.secretary_id}:
+        return ALLOWED
+    if meeting.circle_id is None and (
+        meeting.attendees.filter(pk=user.pk).exists()
+        or user.pk in filling(meeting.invited_roles.all())
+    ):
         return ALLOWED
     return as_admin(user)
 

@@ -16,7 +16,9 @@ meeting has it).
   Facilitator, then the Circle Leads, constitution 5.3.6); the tool asks
   others to confirm starting it. "Take over" next to the secretary makes
   somebody else the secretary, e.g. when the Secretary arrives; the tool
-  asks those who aren't acting as the circle's Secretary to confirm.
+  asks those who aren't acting as the circle's Secretary to confirm. In ad
+  hoc tactical meetings, the attendees and those in the invited roles take
+  over, e.g. when whoever called it left.
 - **Following**: the others see the current step and agenda item
   highlighted, a summary of what the proposal changes (updated while the
   secretary amends it), and open it with "Open the proposal".

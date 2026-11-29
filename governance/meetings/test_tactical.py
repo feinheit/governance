@@ -550,6 +550,29 @@ class TacticalTest(TestCase):
         self.assertTrue(can_add_items(zoe, meeting))
         self.assertEqual(owner_from_label(meeting, "Trays – Zoe"), ("Trays", zoe))
 
+    def test_ad_hoc_taken_over(self):
+        """Without circle, the attendees and those filling the invited roles
+        take over an ad hoc meeting, e.g. when whoever called it left
+        (decided 2026-11-29); others don't"""
+        meeting = Meeting.objects.create(
+            kind=Meeting.TACTICAL,
+            called_by=self.bob,
+            secretary=self.bob,
+            started_at=timezone.now(),
+        )
+        meeting.invited_roles.add(self.sales)
+        zoe = User.objects.create_user("zoe@example.com", full_name="Zoe")
+        meeting.attendees.add(zoe)
+        outsider = User.objects.create_user("max@example.com")
+        url = f"/meetings/{meeting.pk}/secretary/"
+        self.client.force_login(outsider)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        for user in [self.eve, zoe]:  # Sales' Role Lead, an attendee
+            self.client.force_login(user)
+            self.client.post(url)
+            meeting.refresh_from_db()
+            self.assertEqual(meeting.secretary, user)
+
     def test_ad_hoc_named(self):
         """Ad hoc tactical meetings are named so, e.g. in the outputs mail
         and the running meetings"""

@@ -14,7 +14,9 @@ eine Person im Meeting hat).
   Meeting beenden, dazu das Ändern der Vorschläge. Das ist, wer das
   Meeting startet: meist, wer im Kreis Secretary ist; ist die Rolle nicht besetzt, eine Vertretung (Facilitator, dann die Circle Leads,
   Verfassung 5.3.6); andere bestätigen den Start zuerst. "Übernehmen" bei "Secretary" lässt eine andere Person das Meeting als Secretary leiten, z.B. wenn die Person mit der Rolle Secretary des Kreises dazukommt; wer nicht als Secretary
-  des Kreises handelt, bestätigt das zuerst.
+  des Kreises handelt, bestätigt das zuerst. In Ad-hoc Tactical Meetings
+  übernehmen die Teilnehmenden und wer eine der eingeladenen Rollen hat,
+  z.B. wenn die Person, die es einberufen hat, gegangen ist.
 - **Folgen**: Die anderen sehen den aktuellen Schritt und Agendapunkt
   hervorgehoben, eine Übersicht, was der Vorschlag ändert (aktualisiert, während er angepasst wird), und öffnen ihn mit "Vorschlag
   öffnen". In Tactical Meetings schauen sie sich mit einem Klick einen
