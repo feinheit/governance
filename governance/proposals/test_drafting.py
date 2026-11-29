@@ -1009,6 +1009,46 @@ class DraftingTest(TestCase):
         self.client.post(f"/proposals/{inside.pk}/draft-again/")
         self.assertFalse(Proposal.objects.filter(tension="Ovens", status="draft"))
 
+    def test_drafts_withdrawn_with_the_circle_stay_private(self):
+        """Drafts withdrawn because their circle was removed stay their
+        proposer's, published ones stay visible (decided 2026-11-29)"""
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        bakery.create_core_roles()
+        baker = Role.objects.create(name="Baker", circle=bakery)
+        Assignment.objects.create(role=baker, user=self.bob)
+        draft, _published = (
+            Proposal.objects.create(
+                circle=bakery,
+                proposer=self.bob,
+                role=baker,
+                tension=tension,
+                status=status,
+                published_at=timezone.now() if status == Proposal.PUBLISHED else None,
+                created_at=timezone.now(),
+            )
+            for tension, status in [
+                ("Secret ovens", Proposal.DRAFT),
+                ("Public ovens", Proposal.PUBLISHED),
+            ]
+        )
+        proposal = self.draft()
+        proposal.instructions = [{"op": "remove", "path": f"/roles/{bakery.pk}"}]
+        proposal.save()
+        adopt(proposal)
+        draft.refresh_from_db()
+        self.assertEqual(draft.status, Proposal.WITHDRAWN)
+
+        # Ada
+        self.assertEqual(self.client.get(draft.get_absolute_url()).status_code, 404)
+        self.assertEqual(
+            self.client.get(f"/api/proposals/{draft.pk}/").status_code, 404
+        )
+        response = self.client.get("/proposals/?status=withdrawn")
+        self.assertNotContains(response, "Secret ovens")
+        self.assertContains(response, "Public ovens")
+        self.client.force_login(self.bob)
+        self.assertContains(self.client.get(draft.get_absolute_url()), "Secret ovens")
+
     def test_turned_back_circles_items(self):
         """A circle turning back into a role reports the whole circle's items
         itself, in its circle"""

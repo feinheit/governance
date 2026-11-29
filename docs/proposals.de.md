@@ -11,7 +11,7 @@ Meeting. Von der Agenda eines Meetings genommen, ist ein Vorschlag
 wieder, was er vorher war, ausser ein veröffentlichter, den das Meeting
 schon behandelt hat: der wird ein Entwurf. Wird ein Kreis oder eine
 Rolle entfernt, werden ihre offenen Vorschläge zurückgezogen, auch
-Entwürfe.
+Entwürfe (die nur für dich sichtbar bleiben).
 
 ## Spannung festhalten und Änderungen entwerfen
 

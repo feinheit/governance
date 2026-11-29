@@ -10,7 +10,7 @@ A tension turned into a proposal in a meeting starts out waiting.
 Removed from a meeting's agenda, a proposal goes back to where it was,
 except a published one the meeting processed already: that one becomes
 a draft. Removing a circle or role withdraws its open proposals, drafts
-too.
+too (those stay visible only to you).
 
 ## Capturing a tension and drafting changes
 

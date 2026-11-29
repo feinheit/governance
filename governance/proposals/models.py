@@ -16,8 +16,12 @@ HOURLY_RUN_MINUTE = 15
 
 class ProposalQuerySet(models.QuerySet):
     def visible_to(self, user):
-        """Drafts are private to their proposer"""
-        return self.filter(~models.Q(status=Proposal.DRAFT) | models.Q(proposer=user))
+        """Drafts are private to their proposer, also those withdrawn with
+        their circle (decided 2026-11-29)"""
+        return self.filter(
+            (~models.Q(status=Proposal.DRAFT) & models.Q(withdrawn_as_draft=False))
+            | models.Q(proposer=user)
+        )
 
 
 def summarize(changes):
@@ -124,6 +128,14 @@ class Proposal(models.Model):
         help_text=_(
             "Withdrawn because its circle was removed or turned back into a"
             " role: it isn't drafted again."
+        ),
+    )
+    withdrawn_as_draft = models.BooleanField(
+        _("withdrawn as a draft"),
+        default=False,
+        help_text=_(
+            "Withdrawn with its circle while it was a draft: it stays private"
+            " to its proposer."
         ),
     )
     had_problems = models.BooleanField(

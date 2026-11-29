@@ -299,7 +299,8 @@ were unclear). Removing a circle moves the
 selected roles and policies to the super-circle and archives the rest
 (like GlassFrog). Circles and roles removed (also inside a removed
 circle) and circles turned back into roles close: their open proposals
-(drafts too, and those for inside a role) are withdrawn, their running
+(drafts too, and those for inside a role) are withdrawn (drafts stay
+private to their proposer, `withdrawn_as_draft`, decided 2026-11-29), their running
 meetings end (`instructions.close_circles()`), their proposers get a
 mail; a proposal of an archived
 circle or role isn't adopted. The anchor circle changes its own purpose,

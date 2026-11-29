@@ -291,10 +291,18 @@ def draft_again(proposal):
 
 
 def withdraw(proposal, *, with_circle=False):
+    proposal.withdrawn_as_draft = proposal.status == Proposal.DRAFT
     proposal.status = Proposal.WITHDRAWN
     proposal.decided_at = timezone.now()
     proposal.closed_with_circle = with_circle
-    proposal.save(update_fields=["status", "decided_at", "closed_with_circle"])
+    proposal.save(
+        update_fields=[
+            "status",
+            "decided_at",
+            "closed_with_circle",
+            "withdrawn_as_draft",
+        ]
+    )
 
 
 def retract(proposal):
