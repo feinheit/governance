@@ -340,6 +340,16 @@ class Proposal(models.Model):
     def get_absolute_url(self):
         return reverse("proposal", kwargs={"pk": self.pk})
 
+    @classmethod
+    def shown_status_q(cls, status):
+        """Filters by the status shown (``shown_status``): adopted includes
+        the originals adopted as their copy, withdrawn doesn't"""
+        if status == cls.ADOPTED:
+            return models.Q(status=cls.ADOPTED) | models.Q(closed_by_copy=True)
+        if status == cls.WITHDRAWN:
+            return models.Q(status=cls.WITHDRAWN, closed_by_copy=False)
+        return models.Q(status=status)
+
     @property
     def shown_status(self):
         """Adopted when its copy was adopted unchanged (``closed_by_copy``),

@@ -467,7 +467,8 @@ shown anymore; one a change adopted while it waited conflicts with goes
 back to its proposer's draft instead, like a published one. How many requested a meeting isn't shown (page, API,
 `gov` 0.34, `MINIMUM`): nobody relies on others' requests (decided
 2026-11-29: people change their minds; a proposal waiting because it
-couldn't be adopted async stays). Somebody leaving the circle doesn't adopt a proposal early, even when
+couldn't be adopted async stays). The API's `my_response` includes
+waiting proposals, `gov` says what taking back did. Somebody leaving the circle doesn't adopt a proposal early, even when
 everybody remaining has consented: it waits for its deadline like
 announced (decided 2026-11-06); without deadline the hourly task adopts
 it once everybody remaining consented (decided 2026-11-29). Role and policy pages show pending
@@ -685,7 +686,9 @@ problem, `Applier.check_duplicates()`) unless the meeting changed it
 entirely; the original's page links copies on agendas and those
 waiting for the next meeting, no mail, an original with a waiting copy
 isn't offered for agendas again (the copy is), the meeting shows the
-concerns raised on the original with the copy's (decided 2026-11-29); a copy adopted in a meeting with the original's changes (the
+concerns raised on the original with the copy's, lists mark copies,
+the status filters (pages, API, `gov`) follow the shown status
+(`Proposal.shown_status_q()`) (decided 2026-11-29); a copy adopted in a meeting with the original's changes (the
 instructions compared, not the author or tension, which the meeting may
 change; one adopted async after leaving the agenda is a change like
 others) closes the original as adopted through it: withdrawn with

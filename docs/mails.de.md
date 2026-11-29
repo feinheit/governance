@@ -50,7 +50,8 @@ Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht h
 
 Im Meeting angenommene Vorschläge und Wahlen kommen mit seinen
 Ergebnissen, wenn es endet ("Meeting beenden", oder drei Stunden nach
-der letzten Aktivität), nicht einzeln.
+der letzten Aktivität), nicht einzeln; das Original einer unverändert
+angenommenen Kopie erhält seine Mail sofort.
 
 ## Keine Mails
 

@@ -50,7 +50,8 @@ These mails and those about policies for domains name who changed them, unless i
 
 Proposals adopted and elections held in a meeting come with its outputs
 when it ends ("End the meeting", or three hours after the last
-activity), not one by one.
+activity), not one by one; the original of a copy adopted unchanged gets
+its mail at once.
 
 ## No mails
 

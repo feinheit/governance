@@ -5,6 +5,8 @@
     <div class="wb-row-meta">
       {% if show_circle %}<span>{{ proposal.circle }}</span>{% endif %}
       {% if proposal.proposer %}<span>{{ proposal.proposer }}</span>{% endif %}
+      {# Of somebody else's async proposal, for a meeting (agenda_add()) #}
+      {% if proposal.copied_from_id %}<span>{% translate "copy" %}</span>{% endif %}
       <span>{{ proposal.decided_at|default:proposal.created_at|timestamp }}</span>
     </div>
   </div>

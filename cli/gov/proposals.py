@@ -272,10 +272,17 @@ def _respond(id, kind, text):
         "POST", f"proposals/{id}/responses/", json={"kind": kind, "text": text}
     )
     url = link(proposal["url"], proposal["url"])
-    if proposal["status"] == "adopted":
+    status = proposal["status"]
+    if status == "adopted":
         console.print("Everybody consented, the proposal is adopted:", url)
-    elif proposal["status"] == "in_meeting":
+    elif kind == "meeting":
         console.print("The proposal goes to the next governance meeting:", url)
+    elif kind == "consent" and status == "in_meeting":
+        # Taken back, others requested one too
+        console.print("Others requested a meeting too, it still waits:", url)
+    elif kind == "consent" and status == "draft":
+        # Taken back, but a change adopted meanwhile conflicts with it
+        console.print("It conflicts now and is its proposer's draft again:", url)
     else:
         console.print("Responded:", url)
 

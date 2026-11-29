@@ -313,6 +313,14 @@ class ProcessingTest(TestCase):
             self.client.get(f"/api/proposals/{published.pk}/").json()["adopted_as"],
             item.proposal.pk,
         )
+        # Filtered as adopted, not withdrawn, like it's shown; the copy is
+        # marked in the lists
+        url = published.get_absolute_url()
+        self.assertContains(self.client.get("/proposals/?status=adopted"), url)
+        self.assertNotContains(self.client.get("/proposals/?status=withdrawn"), url)
+        api = self.client.get("/api/proposals/?status=adopted").json()
+        self.assertIn(published.pk, [p["id"] for p in api])
+        self.assertContains(self.client.get("/proposals/"), ">copy</span>")
 
     def original(self):
         """Eve's published proposal, the agenda empty"""

@@ -11,7 +11,8 @@ Meeting. Von der Agenda eines Meetings genommen, ist ein Vorschlag
 wieder, was er vorher war, ausser ein veröffentlichter, den das Meeting
 schon behandelt hat: der wird ein Entwurf. Bringt jemand anderes deinen
 veröffentlichten Vorschlag in ein Meeting, arbeitet das Meeting an einer
-Kopie, deiner bleibt veröffentlicht. Werden die Meeting-Wünsche
+Kopie, deiner bleibt veröffentlicht; nimmt es sie ohne Änderung an, ist
+es deiner auch. Werden die Meeting-Wünsche
 zurückgenommen, ist ein wartender Vorschlag wieder veröffentlicht (siehe
 "Asynchron veröffentlichen" unten). Wird ein Kreis oder eine
 Rolle entfernt, werden ihre offenen Vorschläge zurückgezogen, auch
@@ -118,7 +119,9 @@ wird sofort wieder dein Entwurf, und die Mitglieder des Kreises erhalten
 eine Mail: öffne die Rolle oder Policy im Vorschlag, das Formular zeigt
 beide Fassungen zum Zusammenführen, und veröffentliche ihn wieder (der
 Kreis beginnt von vorne). Einer, der auf ein Meeting wartet, wartet
-weiter, wer Secretary ist, führt ihn im Meeting zusammen. Änderungen
+weiter, wer Secretary ist, führt ihn im Meeting zusammen; werden die
+Meeting-Wünsche zurückgenommen, ist er wie ein veröffentlichter wieder
+dein Entwurf. Änderungen
 einer Rolle an den Policies ihrer Domains werden in der folgenden Nacht
 gefunden.
 

@@ -177,7 +177,8 @@ def out(request, proposal):
 
 
 def my_response(user, proposal):
-    if proposal.status != Proposal.PUBLISHED:
+    """Also while it waits for a meeting: who requested it may take it back"""
+    if proposal.status not in {Proposal.PUBLISHED, Proposal.IN_MEETING}:
         return None
     position = process.positions(proposal).get(user.pk)
     return position.kind if position else None
@@ -228,7 +229,8 @@ def proposal_list(
     if circle_id:
         proposals = proposals.filter(circle_id=circle_id)
     if status:
-        proposals = proposals.filter(status=status)
+        # Like the pages: originals adopted as their copy are adopted
+        proposals = proposals.filter(Proposal.shown_status_q(status))
     if open:
         proposals = [
             proposal

@@ -10,7 +10,8 @@ A tension turned into a proposal in a meeting starts out waiting.
 Removed from a meeting's agenda, a proposal goes back to where it was,
 except a published one the meeting processed already: that one becomes
 a draft. Somebody else bringing your published proposal into a meeting
-works on a copy, yours stays published. Once the requests for a meeting
+works on a copy, yours stays published; adopted unchanged there, yours
+is adopted too. Once the requests for a meeting
 are taken back, a waiting proposal is published again (see "Publishing
 async" below). Removing a circle or role withdraws its open proposals, drafts
 too (those stay visible only to you).
@@ -108,7 +109,8 @@ with the same title), the open one can't be adopted like this anymore. Lists and
 right away, and the circle's members get a mail: open the role or policy
 in the proposal, the form shows both versions to merge, and publish it
 again (the circle starts over). One waiting for a meeting stays there,
-the secretary merges it in the meeting. A role's own changes of the
+the secretary merges it in the meeting; when the requests for the
+meeting are taken back, it's your draft again like a published one. A role's own changes of the
 policies for its domains are found the next night.
 
 A form open while a change is adopted doesn't undo it when saved: what

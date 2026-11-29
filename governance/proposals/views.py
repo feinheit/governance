@@ -109,7 +109,7 @@ def proposal_list(request):
     if role_id := filters.get("role"):
         proposals = proposals.filter(roles=role_id)
     if status := filters.get("status"):
-        proposals = proposals.filter(status=status)
+        proposals = proposals.filter(Proposal.shown_status_q(status))
     page = Paginator(proposals.distinct(), 50).get_page(request.GET.get("page"))
     return render(
         request,

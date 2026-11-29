@@ -396,6 +396,13 @@ class CLITest(TestCase):
         later.refresh_from_db()
         self.assertEqual(later.status, Proposal.IN_MEETING)
         self.assertEqual(later.responses.get().text, "Hm")
+        # A comment while it waits doesn't claim it goes to a meeting; the
+        # API knows Ada requested one
+        result = self.gov("proposals", "comment", later.pk, "Or tomorrow?")
+        self.assertNotIn("next governance meeting", result.output)
+        self.assertIn("Responded", result.output)
+        result = self.gov("proposals", "show", later.pk, "--json")
+        self.assertIn('"my_response": "meeting"', result.output)
         # Others can't consent anymore, the server explains
         eve_client.post(
             f"/proposals/{later.pk}/respond/", {"kind": "consent", "text": ""}
