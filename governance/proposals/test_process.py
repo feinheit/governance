@@ -762,6 +762,17 @@ class ProcessTest(TestCase):
         response = self.client.get(f"/people/{self.bob.pk}/")
         self.assertEqual(list(response.context["waiting"]), [inside, proposal])
 
+    def test_waiting_for_without_published_at(self):
+        """A published proposal from GlassFrog without the moment it was
+        published: a consent takes it off the list like any other"""
+        from governance.proposals.process import waiting_for
+
+        Assignment.objects.create(role=self.cook, user=self.eve)  # Silent
+        proposal = self.proposal(status=Proposal.PUBLISHED, glassfrog_id=7)
+        self.assertEqual(waiting_for(self.bob), [proposal])
+        respond(proposal, self.bob, Response.CONSENT)
+        self.assertEqual(waiting_for(self.bob), [])
+
     def test_consequences_for_everybody(self):
         """Those responding see what adopting does automatically, not only
         the proposer"""

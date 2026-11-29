@@ -119,12 +119,17 @@ def current_responses(proposal):
 
 def waiting_for(user):
     """Published proposals of the user's circles without their consent or
-    request since the latest publication, the nearest deadline first"""
-    responded = Response.objects.filter(
-        proposal=OuterRef("pk"),
-        user=user,
-        created_at__gte=OuterRef("published_at"),
-    ).exclude(kind=Response.COMMENT)
+    request in the current round (like ``current_responses()``: all of them
+    without its start, e.g. from GlassFrog), the nearest deadline first"""
+    responded = (
+        Response.objects
+        .filter(proposal=OuterRef("pk"), user=user)
+        .filter(
+            Q(proposal__responses_since=None)
+            | Q(created_at__gte=OuterRef("responses_since"))
+        )
+        .exclude(kind=Response.COMMENT)
+    )
     return [
         proposal
         for proposal in Proposal.objects
