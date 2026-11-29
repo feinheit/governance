@@ -771,8 +771,10 @@ they had proven themselves (2026-11-15).
   `generic/_filters.html`, `frontend/filters.js`: GET forms submitting when
   changed). The history is one page (`/history/`, `?role=`): a circle
   with its roles (a sub-circle as a role; "With sub-circles" with what's
-  inside them; today's roles, whose past moved along with them, those
-  which left show their move, decided 2026-11-08, so do policies) or a
+  inside them, also those removed or turned back into roles since; today's
+  roles, whose past moved along with them, with the proposals of other
+  circles which changed them, those which left show their move, decided
+  2026-11-08 and 2026-11-29, so do policies) or a
   role alone (a former circle with its roles coming, going and moving out,
   its policies moving out, not their history), with assignments, with links, notes, metrics and
   checklists; links to a day (`?day=`) open its page. A policy's page has

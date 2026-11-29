@@ -19,7 +19,7 @@ anderer.
 - **Vorschläge**: alle Vorschläge, gefiltert nach Status, Kreis (mit
   seinen Sub-Kreisen) und der Rolle, die sie ändern.
 - **Geschichte**: was sich wann geändert hat; für einen Kreis mit seinen
-  Rollen ("Mit Sub-Kreisen" auch, was darin ist) oder für eine Rolle, auf
+  Rollen ("Mit Sub-Kreisen" auch, was darin ist, auch inzwischen entfernte Sub-Kreise) oder für eine Rolle, auf
   Wunsch mit den Zuweisungen und mit Links, Notizen, Metriken und Checklisten. Die
   Seiten der Kreise und Rollen verlinken ihre.
 - **Suchen** findet Personen (nach Name, Kurzname und Mailadresse, mit ihren Kreisen),

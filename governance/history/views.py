@@ -270,6 +270,21 @@ def filtered(changes, filters):
     return changes
 
 
+def circles_inside(circle):
+    """The circles inside at any depth, also those removed or turned back
+    into roles since (decided 2026-11-29): their roles keep their circle"""
+    found, parents = [], [circle]
+    while parents:
+        parents = list(
+            Role.objects
+            .filter(circle__in=parents)
+            .filter(Q(is_circle=True) | Q(roles__isnull=False))
+            .distinct()
+        )
+        found.extend(parents)
+    return found
+
+
 def history(request):
     """What changed when: everything, a circle with its roles (with its
     sub-circles on request) or one role, both ``?role=``"""
@@ -296,7 +311,7 @@ def history(request):
         circle = subject
         circles = [circle]
         if filters.get("sub_circles"):
-            circles.extend(circle.sub_circles())
+            circles.extend(circles_inside(circle))
         # The circles and their roles (a sub-circle as a role too), today's;
         # roles and policies which left say so, their past moved along with
         # them
@@ -314,7 +329,11 @@ def history(request):
                 old__role__in=[c.pk for c in circles],
             )
         )
-        adopted = adopted.filter(circle__in=circles)
+        # Also other circles' proposals changing them or their roles, e.g.
+        # before a role moved in (its past moved along, decided 2026-11-29)
+        adopted = adopted.filter(
+            Q(circle__in=circles) | Q(roles__in=circles) | Q(roles__circle__in=circles)
+        ).distinct()
     all_days = sorted(
         set(changes.order_by().values_list("date", flat=True).distinct())
         | set(adopted.order_by().values_list("day", flat=True).distinct()),

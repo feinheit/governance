@@ -789,6 +789,55 @@ class OneHistoryTest(TestCase):
             self.client.get(kitchen.get_absolute_url()), f"/history/?role={kitchen.pk}"
         )
 
+    def test_former_sub_circles_and_moved_roles(self):
+        """With sub-circles also those removed or turned back into roles
+        since; a circle's history lists the proposals of other circles
+        which changed its roles (e.g. before they moved in, their past moved
+        along) (decided 2026-11-29)"""
+        from django.utils import timezone
+
+        from governance.accounts.models import User
+        from governance.proposals.models import Proposal
+
+        ada = User.objects.create_user("ada@example.com")
+        self.client.force_login(ada)
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        bakery = Role.objects.create(
+            name="Bakery",
+            is_circle=True,
+            circle=kitchen,
+            archived_on=dt.date(2026, 2, 1),
+        )
+        baker = Role.objects.create(
+            name="Baker", circle=bakery, archived_on=dt.date(2026, 2, 1)
+        )
+        pastry = Role.objects.create(name="Pastry", circle=kitchen)  # Turned back
+        cake = Role.objects.create(
+            name="Cake", circle=pastry, archived_on=dt.date(2026, 2, 1)
+        )
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        day = dt.date(2026, 1, 2)
+        for role, old, new in [(baker, "Becker", "Baker"), (cake, "Kake", "Cake")]:
+            Change.objects.create(date=day, role=role, action="name", old=old, new=new)
+        text = self.client.get(f"/history/?role={kitchen.pk}&sub_circles=on")
+        self.assertContains(text, "Becker")
+        self.assertContains(text, "Kake")
+
+        # Cook came from elsewhere, renamed there before
+        elsewhere = Role.objects.create(name="Elsewhere", is_circle=True)
+        renamed = Proposal.objects.create(
+            circle=elsewhere,
+            proposer=ada,
+            tension="Better name",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+            decided_at=timezone.make_aware(dt.datetime(2026, 1, 2, 10)),
+        )
+        renamed.roles.add(cook)
+        self.assertContains(
+            self.client.get(f"/history/?role={kitchen.pk}"), renamed.get_absolute_url()
+        )
+
     def test_page_of_a_day(self):
         """A link to a day opens the page with that day"""
         from governance.accounts.models import User
