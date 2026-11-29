@@ -120,6 +120,7 @@ class ProcessTest(TestCase):
         self.client.force_login(self.eve)
         page = self.client.get(proposal.get_absolute_url())
         self.assertContains(page, 'value="meeting"')
+        self.assertContains(page, "A meeting has already been requested.")
         self.assertNotContains(page, 'value="consent"')
         self.assertNotContains(page, "meeting requested")
         with time_machine.travel(NOW + dt.timedelta(days=2), tick=False):
@@ -128,9 +129,9 @@ class ProcessTest(TestCase):
             respond(proposal, self.eve, Response.MEETING)
         # Bob changes his mind, Eve's request remains
         self.client.force_login(self.bob)
-        self.assertContains(
-            self.client.get(proposal.get_absolute_url()), 'value="consent"'
-        )
+        page = self.client.get(proposal.get_absolute_url())
+        self.assertContains(page, 'value="consent"')
+        self.assertContains(page, "You requested a meeting.")
         with time_machine.travel(NOW + dt.timedelta(days=3), tick=False):
             respond(proposal, self.bob, Response.CONSENT)
         proposal.refresh_from_db()

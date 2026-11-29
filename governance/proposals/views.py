@@ -219,9 +219,12 @@ def proposal_detail(request, pk):
             proposal.proposer_id == request.user.pk
             or members.filter(pk=request.user.pk).exists()
         ):
-            context["response_form"] = ResponseForm(
-                kinds=process.response_kinds(proposal, request.user)
-            )
+            kinds = process.response_kinds(proposal, request.user)
+            context["response_form"] = ResponseForm(kinds=kinds)
+            if proposal.status == Proposal.IN_MEETING:
+                # Waiting: others request one too, who did takes it back
+                context["also_request"] = Response.MEETING in kinds
+                context["take_back"] = Response.CONSENT in kinds
         context["can_withdraw"] = (
             proposal.proposer_id == request.user.pk and "amended_in" not in context
         )

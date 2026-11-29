@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 15:01+0100\n"
+"POT-Creation-Date: 2026-11-29 15:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3319,6 +3319,14 @@ msgstr "Antworten"
 #: governance/templates/proposals/proposal_detail.html
 msgid "No responses yet."
 msgstr "Noch keine Antworten."
+
+#: governance/templates/proposals/proposal_detail.html
+msgid "A meeting has already been requested. Request one too if you'd rather discuss the proposal: requests can be taken back, only your own is sure to remain, and the meeting hears your concern."
+msgstr "Ein Meeting wurde bereits gewünscht. Wünsche auch eines, wenn du den Vorschlag lieber besprechen möchtest: Wünsche lassen sich zurücknehmen, nur deiner bleibt sicher bestehen, und das Meeting hört dein Bedenken."
+
+#: governance/templates/proposals/proposal_detail.html
+msgid "You requested a meeting. Changed your mind? \"no objection\" takes your request back; once no request remains, the proposal is async again."
+msgstr "Du hast ein Meeting gewünscht. Meinung geändert? \"kein Einwand\" nimmt deinen Wunsch zurück; bleibt kein Wunsch, ist der Vorschlag wieder asynchron."
 
 #: governance/templates/proposals/proposal_detail.html
 msgid "Respond"

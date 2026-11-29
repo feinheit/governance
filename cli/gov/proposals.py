@@ -288,7 +288,9 @@ def consent(id):
 @click.option("--concern", default="", help="The concern to discuss; - for stdin.")
 def request_meeting(id, concern):
     """Discuss the published proposal in the next governance meeting instead
-    of adopting it async"""
+    of adopting it async. Also when a meeting was requested already (until
+    it's on an agenda): requests can be taken back, only your own is sure
+    to remain, and the meeting hears your concern"""
     _respond(id, "meeting", text_or_stdin(concern) if concern else "")
 
 
