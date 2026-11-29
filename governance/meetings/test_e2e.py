@@ -445,6 +445,47 @@ class MeetingE2ETest(LiveServerTestCase):
         self.assertFalse(page.locator("#meeting-paused").is_visible())
         self.assertEqual(self.errors, [])
 
+    def test_sponsor(self):
+        """A proposal whose proposer holds no role in the circle anymore:
+        the secretary picks who takes it on in the panel, then adopts it"""
+        eve = User.objects.create_user("eve@example.com", full_name="Eve")
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=eve,
+            tension="Bread",
+            status=Proposal.IN_MEETING,
+            meeting=self.meeting,
+            created_at=timezone.now(),
+            instructions=[
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
+            ],
+        )
+        AgendaItem.objects.create(
+            meeting=self.meeting, proposal=proposal, label="Bread"
+        )
+        page = self.page
+        page.goto(f"{self.live_server_url}{self.meeting.get_absolute_url()}")
+        page.evaluate("window.marker = 1")
+        page.locator("#agenda li.wb-row-link").first.click()  # Processing it
+        page.wait_for_selector(".wb-amend-area")
+        page.locator(".wb-amend-area a", has_text="Edit the tension").click()
+        page.wait_for_selector("#amend select[name=sponsor]")
+        page.select_option("#amend select[name=sponsor]", label="Cook (Ada)")
+        page.locator("#amend button[type=submit]").click()
+        page.wait_for_selector("#amend form", state="detached")
+        self.assertSamePage()
+        proposal.refresh_from_db()
+        self.assertEqual((proposal.proposer, proposal.role), (self.ada, self.cook))
+
+        page.locator("form[action$='/adopt/'] button").click()
+        page.wait_for_selector("#meeting .wb-amend-area", state="detached")
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.ADOPTED)
+        self.assertTrue(Role.objects.filter(circle=self.kitchen, name="Baker").exists())
+        self.assertSamePage()
+        self.assertEqual(self.errors, [])
+
     def test_paused_notice(self):
         """Updates paused for longer than a moment (typing, something open):
         a notice says so until it continues"""
