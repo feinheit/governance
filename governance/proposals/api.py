@@ -48,6 +48,9 @@ class ResponseIn(Schema):
 
 
 class ProposalPatch(Schema):
+    # One of the proposer's roles in the circle, e.g. for a draft which
+    # followed its roles into another circle (it has none then)
+    role_id: int | None = None
     tension: str | None = None
     instructions: list | None = None
 
@@ -265,6 +268,15 @@ def proposal_update(request, pk: int, data: ProposalPatch):
     proposal = get_object_or_404(Proposal.objects.visible_to(request.user), pk=pk)
     if not own_draft(request.user, proposal):
         raise HttpError(403, "Only the proposer changes a draft.")
+    if data.role_id is not None:
+        role = (
+            proposer_roles(request.user, proposal.circle)
+            .filter(pk=data.role_id)
+            .first()
+        )
+        if role is None:
+            raise HttpError(403, "Propose from one of your roles in the circle.")
+        proposal.role = role
     if data.tension is not None:
         proposal.tension = data.tension.strip()
     if data.instructions is not None:

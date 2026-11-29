@@ -207,6 +207,16 @@ class CLITest(TestCase):
         result = self.gov("proposals", "update", proposal.pk)
         self.assertIn("Nothing to change", result.output)
 
+        # A draft without role (it followed its roles into another circle):
+        # its proposer chooses one of theirs there
+        Proposal.objects.filter(pk=proposal.pk).update(role=None)
+        result = self.gov("proposals", "update", proposal.pk, "--role", self.kitchen.pk)
+        self.assertEqual(result.exit_code, 1)
+        self.assertIn("one of your roles", result.output)
+        self.gov("proposals", "update", proposal.pk, "--role", self.cook.pk)
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.role, self.cook)
+
         # Read only access is enough for looking, not for changes
         result = self.gov("proposals", "publish", proposal.pk, access="read")
         self.assertEqual(result.exit_code, 1)

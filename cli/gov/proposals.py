@@ -189,6 +189,12 @@ def create(circle, role, tension, instructions, as_json):
 
 @proposals.command("update")
 @click.argument("id", type=int, shell_complete=complete_proposals)
+@click.option(
+    "--role",
+    type=int,
+    help="ID of your role in the circle with the tension, see `gov me`.",
+    shell_complete=complete_my_roles,
+)
 @click.option("--tension", help="The tension, Markdown; - for stdin.")
 @click.option(
     "--instructions",
@@ -196,15 +202,19 @@ def create(circle, role, tension, instructions, as_json):
     help="YAML or JSON file with the instructions, replacing the draft's; - for stdin.",
 )
 @click.option("--json", "as_json", is_flag=True)
-def update(id, tension, instructions, as_json):
-    """Change your draft's tension or instructions"""
+def update(id, role, tension, instructions, as_json):
+    """Change your draft's role, tension or instructions"""
     data = {}
+    if role is not None:
+        data["role_id"] = role
     if tension is not None:
         data["tension"] = text_or_stdin(tension)
     if instructions:
         data["instructions"] = _instructions(instructions)
     if not data:
-        raise click.UsageError("Nothing to change, use --tension or --instructions.")
+        raise click.UsageError(
+            "Nothing to change, use --role, --tension or --instructions."
+        )
     proposal = request("PATCH", f"proposals/{id}/", json=data)
     echo_json(proposal) if as_json else echo_proposal(proposal)
 

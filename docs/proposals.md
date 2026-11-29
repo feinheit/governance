@@ -109,7 +109,8 @@ merge before it's saved.
 When a proposal moves roles or policies into another circle (or out of a
 sub-circle), the open proposals changing only those follow them there,
 if their proposer may propose in that circle (from the same role if it's
-there; else you choose one of yours when publishing, one waiting for a
+there; else you choose one of yours when publishing, with `gov`
+`gov proposals update ID --role ROLE`, one waiting for a
 meeting comes from one of them): a draft stays a draft, a
 published one becomes the proposer's draft again (the new circle's
 members respond once it's published again), one waiting for a meeting

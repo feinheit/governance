@@ -371,7 +371,8 @@ a proposal which can't pass; no new state). Before that, open
 proposals of the circles a move left which change only what moved (no
 moves or conversions of their own) follow it into its circle when their
 proposer may propose there, from the same role if it's there, else
-drafts without a role, chosen when publishing, those waiting for a
+drafts without a role, chosen when publishing (the API's PATCH takes
+`role_id`), those waiting for a
 meeting from one of the proposer's roles (`process.follow()`, decided
 2026-11-29): drafts as they are, published
 ones as their proposer's draft (the new circle starts over), those
