@@ -52,7 +52,9 @@ innerhalb entfernter Rollen und Kreise (auch die nach dem Entwurf
 hinzugefügten). Die Namen der Rollen
 sind innerhalb ihres Kreises eindeutig: ein Vorschlag, der eine Rolle in
 einen Kreis hinzufügt, umbenennt oder verschiebt, wo es schon eine Rolle
-dieses Namens gibt, lässt sich nicht annehmen.
+dieses Namens gibt, lässt sich nicht annehmen. Rollen, die schon vorher
+gleich hiessen, bleiben, bis eine umbenannt wird; die Seite des Kreises
+sagt es denen, die Secretary oder Circle Lead sind.
 
 Die Kernrollen (Circle Lead, Facilitator, Secretary, Circle Rep) bleiben,
 wie die Verfassung sie definiert: Vorschläge fügen ihnen keine

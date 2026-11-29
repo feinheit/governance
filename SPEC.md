@@ -199,7 +199,8 @@ can't contain "]" (a problem of the proposal), their mentions wouldn't
 render. Nor can two active roles of a circle share a name (ignoring
 case, the core roles' too), checked for roles a proposal adds, renames
 or moves (`Applier.check_names()`): mentions of them would stay plain;
-duplicates from before stay until one is renamed (decided 2026-11-29).
+duplicates from before stay until one is renamed, the circle's page
+tells its (acting) Secretary and Circle Leads (decided 2026-11-29).
 
 **Text** is light Markdown in plain textareas, no rich text editor.
 

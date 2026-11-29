@@ -445,3 +445,24 @@ class RoleContextTest(TestCase):
 
         anchor = Role.objects.create(name="Company", is_circle=True)
         self.assertEqual(affecting(anchor), [])
+
+
+class DuplicateNamesTest(TestCase):
+    def test_shown_to_secretary_and_circle_leads(self):
+        """Roles sharing a name from before names were unique (decided
+        2026-11-29): the circle's Secretary and Circle Leads see a note"""
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=kitchen.roles.get(core_role="secretary"), user=ada
+        )
+        Role.objects.create(name="Baker", circle=kitchen)
+        Role.objects.create(name="baker", circle=kitchen)
+        Role.objects.create(name="Cook", circle=kitchen)
+        note = "Several roles of the circle are named Baker, baker"
+        self.client.force_login(ada)
+        self.assertContains(self.client.get(kitchen.get_absolute_url()), note)
+        self.client.force_login(bob)
+        self.assertNotContains(self.client.get(kitchen.get_absolute_url()), note)

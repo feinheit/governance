@@ -48,7 +48,9 @@ Removing a domain, a role or a circle archives their policies, the
 proposal lists them, like the roles inside removed roles and circles
 (also those added after drafting). Names of roles are unique within their circle: a
 proposal adding, renaming or moving a role into a circle which already
-has a role of that name can't be adopted.
+has a role of that name can't be adopted. Roles which shared a name
+before stay until one is renamed; the circle's page tells its Secretary
+and Circle Leads.
 
 The core roles (Circle Lead, Facilitator, Secretary, Circle Rep) stay as
 the constitution defines them: proposals don't add accountabilities or

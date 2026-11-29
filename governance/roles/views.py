@@ -36,6 +36,7 @@ from governance.roles.models import (
     by_frequency,
 )
 from governance.roles.permissions import (
+    acting_secretaries,
     asks_before_starting,
     can_assign,
     can_change_settings,
@@ -44,6 +45,7 @@ from governance.roles.permissions import (
     filled_by,
     filling_unassigned,
     held_as_circle_lead,
+    is_circle_lead,
     members,
     proposer_roles,
     role_leads,
@@ -225,6 +227,23 @@ def role_detail(request, pk):
         for r in roles:
             r.filled_by = [] if r.current_assignments else filled_by(r, leads)
         context["core_roles"] = [r for r in roles if r.core_role]
+        # Shared names from before they were unique in a circle (decided
+        # 2026-11-29): those changing the circle's governance rename them
+        if acting_secretaries(role).filter(pk=request.user.pk).exists() or (
+            is_circle_lead(request.user, role)
+        ):
+            names = defaultdict(list)
+            for r in roles:
+                names[r.name.lower()].append(r.name)
+            # Each spelling, they differ in case only
+            context["duplicate_names"] = sorted(
+                (
+                    ", ".join(sorted(set(same)))
+                    for same in names.values()
+                    if len(same) > 1
+                ),
+                key=str.lower,
+            )
         # Sub-circles are roles too, the badge tells them apart
         context["roles"] = [r for r in roles if not r.core_role]
         mark_reps(context["roles"])

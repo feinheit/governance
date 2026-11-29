@@ -444,6 +444,12 @@
             {% translate "Mail addresses" %}</a>
         {% endif %}
       </div>
+      {% if duplicate_names %}
+        <div class="alert alert-warning m-2">
+          {% for name in duplicate_names %}{% blocktranslate %}Several roles of the circle are named {{ name }}: mentions of them stay plain text. Rename one through a proposal.{% endblocktranslate %}
+          {% endfor %}
+        </div>
+      {% endif %}
       <ul class="list-group list-group-flush wb-columns">
         {% include "roles/_role_rows.html" with roles=roles %}
         {% if not roles %}<li class="list-group-item text-body-secondary">{% translate "None" %}</li>{% endif %}

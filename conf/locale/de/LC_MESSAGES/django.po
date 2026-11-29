@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 04:07+0100\n"
+"POT-Creation-Date: 2026-11-29 04:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3631,6 +3631,11 @@ msgstr "Alle Vorschläge dieses Kreises"
 #: governance/templates/roles/role_detail.html
 msgid "All proposals inside this role"
 msgstr "Alle Vorschläge innerhalb dieser Rolle"
+
+#: governance/templates/roles/role_detail.html
+#, python-format
+msgid "Several roles of the circle are named %(name)s: mentions of them stay plain text. Rename one through a proposal."
+msgstr "Mehrere Rollen des Kreises heissen %(name)s: Erwähnungen davon bleiben einfacher Text. Benenne eine mit einem Vorschlag um."
 
 #: governance/templates/search/search.html
 #, python-format
