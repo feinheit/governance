@@ -1294,17 +1294,12 @@ Deliberately not modelled:
   to everybody who got the proposal, decided 2026-11-29); the secretary's text being autosaved is lost when an
   adoption in the super-circle closes the circle while its meeting runs
   (rare, left).
-- **Next deploy**: not while a governance meeting which recorded
-  elections runs: elections before migration `meetings.0006` lack the
-  data to undo them, a correction or the meeting's end would end the
-  wrong assignment or announce wrongly. Remove this item afterwards.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
 - **Django Tasks** for jobs which belong to a moment, not a schedule:
   ending a meeting when its inactivity runs out (instead of the hourly
   `end_inactive_meetings`), sending mails outside the request.
-- **Modals** for more forms where they help.
 - **Tensions piling up** in the inboxes: only collapsed after three
   months for now; expiring them (e.g. into their owners' drafts, like
   proposals waiting for a meeting) or deleting them when it becomes a
