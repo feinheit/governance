@@ -286,8 +286,8 @@ class Proposal(models.Model):
     def adopted_on(self):
         """The day the hourly task adopts the published proposal, if nobody
         objects or requests a meeting before: the deadline's day, unless its
-        last run is earlier"""
-        if self.deadline is None:
+        last run is earlier; nothing once it's in a meeting or decided"""
+        if self.deadline is None or self.status != self.PUBLISHED:
             return None
         run = self.deadline.replace(minute=HOURLY_RUN_MINUTE, second=0, microsecond=0)
         if self.deadline > run:

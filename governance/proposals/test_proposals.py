@@ -321,7 +321,7 @@ class AdoptedOnTest(TestCase):
     def test_adopted_on(self):
         """The hourly task runs at a quarter past: the deadline's day, unless
         the last run of the day is earlier (Zurich, UTC+1 in December)"""
-        proposal = Proposal(deadline=None)
+        proposal = Proposal(deadline=None, status=Proposal.PUBLISHED)
         self.assertIsNone(proposal.adopted_on)
         for deadline, day in [
             (dt.datetime(2026, 12, 3, 14, tzinfo=dt.UTC), dt.date(2026, 12, 3)),

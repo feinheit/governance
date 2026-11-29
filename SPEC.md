@@ -918,7 +918,7 @@ unexpired tokens, `current` marking the one authenticating the request),
 `DELETE tokens/{id}/` and `DELETE tokens/current/` (revoking one's own
 tokens; read only tokens may revoke themselves, but no others); objects come with the URL
 of their page, times in local time (their first ten characters are the
-day the pages show), proposals with `adopted_on`. Clients send instructions only (e.g. written by an LLM from
+day the pages show), published proposals with `adopted_on` (the others without). Clients send instructions only (e.g. written by an LLM from
 a tension); the server fills in names and returns `problems` with every
 draft, the readable `changes` of the proposal's page, and for published
 proposals and those waiting for a meeting the `responses` like the page

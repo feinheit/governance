@@ -506,3 +506,24 @@ class APITest(TestCase):
             "post", f"/api/roles/{self.cook.pk}/notes/", {"title": "Pots"}
         )
         self.assertEqual(response.status_code, 403)
+
+    def test_adopted_on_only_while_published(self):
+        """The day the hourly task adopts a published proposal, not the old
+        deadline's of one adopted in a meeting or by everybody consenting"""
+        deadline = timezone.now() + dt.timedelta(days=2)
+        for status, adopted_on in [
+            (Proposal.PUBLISHED, timezone.localdate(deadline).isoformat()),
+            (Proposal.IN_MEETING, None),
+            (Proposal.ADOPTED, None),
+        ]:
+            with self.subTest(status=status):
+                proposal = Proposal.objects.create(
+                    circle=self.kitchen,
+                    proposer=self.ada,
+                    tension="Soup",
+                    status=status,
+                    deadline=deadline,
+                    created_at=timezone.now(),
+                )
+                data = self.api("get", f"/api/proposals/{proposal.pk}/").json()
+                self.assertEqual(data["adopted_on"], adopted_on)
