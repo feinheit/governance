@@ -1,5 +1,6 @@
 """Mails to the subscribers of circles, see section 5 of SPEC.md"""
 
+import logging
 import re
 
 from django.conf import settings
@@ -30,13 +31,23 @@ def recipients(circle):
     return User.objects.active().filter(Q(pk__in=members(circle)) | Q(notify_all=True))
 
 
+logger = logging.getLogger(__name__)
+
+
 def send(users, subject, template, context):
     """One mail per user, in their language; nothing for people who left.
     ``subject`` is a callable, called in each recipient's language."""
     sent = 0
     for user in users.filter(is_active=True).distinct():
-        _send(user, subject, template, context)
-        sent += 1
+        try:
+            _send(user, subject, template, context)
+        except Exception:
+            # Sent after the change was saved (on_commit): the others still
+            # get theirs, the rest of the request or job goes on; Sentry
+            # gets the error
+            logger.exception("Sending %r to %s failed", template, user.email)
+        else:
+            sent += 1
     return sent
 
 

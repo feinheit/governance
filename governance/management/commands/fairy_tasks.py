@@ -1,4 +1,5 @@
 import datetime as dt
+from functools import partial
 
 from django.core.management import BaseCommand
 from django.utils import timezone
@@ -6,6 +7,7 @@ from django.utils import timezone
 from governance.accounts.middleware import set_user_name
 from governance.accounts.models import prune_api_tokens
 from governance.history.update import update_changes
+from governance.management.steps import run_steps
 from governance.notifications import mails
 from governance.proposals.process import expire_waiting, recheck_conflicts
 
@@ -20,10 +22,16 @@ class Command(BaseCommand):
 
     def handle(self, **options):
         set_user_name("Fairy tasks")
-        # Yesterday's late changes too
-        update_changes(since=timezone.localdate() - dt.timedelta(days=1))
-        prune_api_tokens()
-        expire_waiting()
-        recheck_conflicts()
-        if timezone.localdate().weekday() == 0:  # Mondays
-            mails.elections_due()
+        today = timezone.localdate()
+        steps = [
+            # Yesterday's late changes too
+            partial(update_changes, since=today - dt.timedelta(days=1)),
+            prune_api_tokens,
+            expire_waiting,
+            recheck_conflicts,
+        ]
+        if today.weekday() == 0:
+            # Mondays: twice when run twice, nothing that week when the
+            # run is missed (decided 2026-11-29)
+            steps.append(mails.elections_due)
+        run_steps(*steps)

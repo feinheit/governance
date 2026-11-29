@@ -644,7 +644,10 @@ Open meetings are listed on the attendees' person pages.
 `docs/mails.md` lists them for the users (when, to whom); keep it up to
 date with this section. Every mail greets the recipient by their first
 name ("Hallo Ada,", copies "Hallo,") and ends with a link to that page
-(`mails._send()`).
+(`mails._send()`). A mail failing (SMTP down) is logged for Sentry and
+lost, the other recipients get theirs and the request or job goes on:
+the change it's about is saved already. The scheduled jobs run all their
+steps also after one failed (`management/steps.py`) and fail at the end.
 
 Plain text mails per active recipient in their language (none for
 people who left, also as proposers), after the transaction commits (`notifications/mails.py`), to the circle's members: published

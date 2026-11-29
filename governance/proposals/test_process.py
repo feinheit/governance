@@ -785,3 +785,67 @@ class ConflictTest(TestCase):
         self.assertTrue(published.conflicting)
         messages = [m for m in mail.outbox if "Conflict" in m.subject]
         self.assertIn("a change made meanwhile", messages[0].body)
+
+
+class FailingMailTest(TransactionTestCase):
+    """Mails run after the transaction (on_commit): one failing doesn't stop
+    the others nor the rest of the hourly run"""
+
+    def test_hourly_run_goes_on(self):
+        from unittest import mock
+
+        from django.core import mail
+
+        from governance.meetings.models import Meeting
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(
+            name="Kitchen", is_circle=True, async_acceptance_days=2
+        )
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        for user in [ada, bob]:
+            Assignment.objects.create(role=cook, user=user)
+        with time_machine.travel(NOW, tick=False):
+            proposals = [
+                publish(
+                    Proposal.objects.create(
+                        circle=kitchen,
+                        proposer=ada,
+                        role=cook,
+                        tension=name,
+                        created_at=timezone.now(),
+                        instructions=[
+                            {"op": "add", "path": "/roles/n1"},
+                            {"op": "add", "path": "/roles/n1/name", "value": name},
+                        ],
+                    )
+                )
+                for name in ["Chef", "Baker"]
+            ]
+            meeting = Meeting.objects.create(
+                circle=kitchen, kind=Meeting.TACTICAL, started_at=timezone.now()
+            )
+        sent = []
+        send = mail.EmailMessage.send
+
+        def failing_once(message, *args, **kwargs):
+            if not sent:
+                sent.append(None)
+                raise ConnectionError("SMTP down")
+            sent.append(message.to)
+            return send(message, *args, **kwargs)
+
+        with (
+            time_machine.travel(NOW + dt.timedelta(days=2, hours=1), tick=False),
+            mock.patch.object(mail.EmailMessage, "send", failing_once),
+            self.assertLogs("governance.notifications", "ERROR"),
+        ):
+            call_command("hourly_tasks")
+        self.assertEqual(
+            [Proposal.objects.get(pk=p.pk).status for p in proposals],
+            [Proposal.ADOPTED, Proposal.ADOPTED],
+        )
+        self.assertFalse(Meeting.objects.get(pk=meeting.pk).is_running)
+        self.assertGreater(len(sent), 2)  # The others went out

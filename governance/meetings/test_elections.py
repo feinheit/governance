@@ -67,6 +67,22 @@ class ElectionsTest(TestCase):
         self.assertIn("As Facilitator of Kitchen, you hold", mail.outbox[0].body)
         self.assertIn("* Secretary: Ada, term ends on", mail.outbox[0].body)
 
+    def test_reminders_after_a_failing_step(self):
+        """A step of the daily tasks failing doesn't skip the later ones;
+        the job still fails, the cron shows it"""
+        from unittest import mock
+
+        with (
+            mock.patch(
+                "governance.management.commands.fairy_tasks.expire_waiting",
+                side_effect=RuntimeError("Broken"),
+            ),
+            self.assertRaises(RuntimeError),
+            self.assertLogs("governance.management", "ERROR"),
+        ):
+            call_command("fairy_tasks")
+        self.assertEqual(len(mail.outbox), 1)  # Mondays' reminders
+
     def test_unfilled_rep_not_due(self):
         """The Circle Rep may stay unfilled, only its term ending is due"""
         self.assertNotIn(self.rep, [role for role, _a in due_elections([self.kitchen])])
