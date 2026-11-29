@@ -868,7 +868,31 @@ def validate_format(instructions):
                 _("The values of instruction %(number)s have to be texts.")
                 % {"number": index}
             )
+        elif (
+            (match := EXISTING_TEXT.fullmatch(instruction["path"]))
+            # Adding an accountability or domain adds a new one, whatever
+            # its key; adding to a field replaces it
+            and instruction["op"]
+            in ({"replace", "remove"} if match[2] else OPS - {"test"})
+            and not isinstance(instruction.get("original_value"), str)
+        ):
+            # Else a change adopted meanwhile would be overwritten without
+            # a conflict
+            found.append(
+                _(
+                    "Instruction %(number)s changes what exists: it needs its"
+                    " original_value."
+                )
+                % {"number": index}
+            )
     return found
+
+
+# Fields and texts of existing roles and policies
+EXISTING_TEXT = re.compile(
+    r"/roles/\d+/(name|aim|(accountabilities|domains)/\d+(/description)?)"
+    r"|/policies/\d+/(title|body)"
+)
 
 
 def names_for(instructions):

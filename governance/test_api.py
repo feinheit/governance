@@ -386,6 +386,59 @@ class APITest(TestCase):
                 )
                 self.assertEqual(response.status_code, 400)
 
+    def test_original_values_required(self):
+        """Changing or removing what exists needs its original value, else a
+        change adopted meanwhile would be overwritten without a conflict"""
+        accountability = self.cook.accountabilities.get()
+        role = f"/roles/{self.cook.pk}"
+        missing = [
+            {"op": "replace", "path": f"{role}/name", "value": "Chef"},
+            {"op": "add", "path": f"{role}/aim", "value": "Food"},
+            {
+                "op": "replace",
+                "path": f"{role}/accountabilities/{accountability.pk}/description",
+                "value": "Soup",
+            },
+            {"op": "remove", "path": f"{role}/accountabilities/{accountability.pk}"},
+        ]
+        fine = [
+            {
+                "op": "replace",
+                "path": f"{role}/aim",
+                "original_value": "",
+                "value": "X",
+            },
+            {
+                "op": "add",
+                "path": f"{role}/accountabilities/n1/description",
+                "value": "X",
+            },
+            {
+                "op": "add",
+                "path": f"{role}/accountabilities/{accountability.pk}",
+                "value": "X",
+            },
+            {"op": "add", "path": "/roles/n2"},
+            {"op": "add", "path": "/roles/n2/name", "value": "Baker"},
+            {"op": "remove", "path": role},
+        ]
+        for instructions, status in [
+            *[([instruction], 400) for instruction in missing],
+            *[([instruction], 200) for instruction in fine],
+        ]:
+            with self.subTest(instructions=instructions):
+                response = self.api(
+                    "post",
+                    "/api/proposals/",
+                    {
+                        "circle_id": self.kitchen.pk,
+                        "role_id": self.cook.pk,
+                        "tension": "No bread",
+                        "instructions": instructions,
+                    },
+                )
+                self.assertEqual(response.status_code, status, response.content)
+
     def test_only_proposers_change_proposals(self):
         """The secretary amends in a running meeting's page, not through the
         API: scripts only change their user's own drafts"""

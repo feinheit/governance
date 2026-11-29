@@ -125,6 +125,8 @@ Rules the server enforces (it reports them as problems):
 
 - `original_value` must be the current text exactly; copy it from
   `gov roles show --json`. It lets the server detect changes since drafting.
+  Changing a name, purpose, title, body, accountability or domain, or
+  removing an accountability or domain, without it is refused.
 - The core roles (Circle Lead, Facilitator, Secretary, Circle Rep) stay
   as the constitution defines them: no changed names or purposes, no
   added accountabilities or domains.

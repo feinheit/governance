@@ -213,7 +213,8 @@ they change), spelling goes through governance (decided 2026-11-08).
 
 GlassFrog's format made the import 1:1, every proposal a readable diff,
 and `test`/`original_value` detect conflicts instead of silently
-overwriting. The interface never shows instructions: forms per operation
+overwriting (the API refuses changing or removing existing texts without
+`original_value`, decided 2026-11-29). The interface never shows instructions: forms per operation
 build them (`proposals/drafting.py`), pages render a diff. New objects use
 keys like `n1` until adoption. `adopt()` (`proposals/instructions.py`)
 applies all or nothing, validated against the constitution; the draft
