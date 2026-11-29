@@ -108,6 +108,11 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Ändert der Vorschlag eine inzwischen entfernte Accountability oder
   Domain, steht ihr Text zwischen Markierungen bei den neuen: behalten
   oder löschen. Der Vorschlag geht dann vom aktuellen Stand aus.
+- **Die Rolle ist weg**: ein Vorschlag kommt aus einer Rolle im Kreis.
+  Hat, wer ihn gemacht hat, eine andere, wählt sie, wer Secretary ist, in
+  "Spannung bearbeiten"; ist keine mehr da (z.B. weil er seither auf das
+  Meeting gewartet hat), übernimmt ihn jemand aus einer eigenen Rolle
+  ("Übernommen von") und macht ihn damit zum eigenen Vorschlag.
 - **Wahlen**: wer Facilitator ist, führt die Wahl durch; wer Secretary ist, speichert mit "Wahl festhalten" Person und Ende der Amtszeit (Facilitator, Secretary, Circle
   Rep und durch Policy gewählte Rollen). Circle Rep darf unbesetzt
   bleiben: "Niemand (nur Circle Rep)" beendet die Zuweisung, ohne jemanden

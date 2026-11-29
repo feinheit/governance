@@ -334,7 +334,10 @@ drafts without a role (a guest's item drafted again, drafts imported
 from GlassFrog) get one first (decided 2026-11-07). Adopting async
 (the last consent, the deadline) checks it once more: without the role
 the proposal waits for a meeting, its mail says why (decided
-2026-11-29, before they were adopted anyway). Until the deadline (`async_acceptance_days`) members ask questions
+2026-11-29, before they were adopted anyway). There the secretary
+chooses another role of the proposer in the tension's form, or, without
+any, somebody of the circle takes it on from one of their roles and
+becomes its proposer (`drafting.SponsorForm`, decided 2026-11-29). Until the deadline (`async_acceptance_days`) members ask questions
 (comments), consent ("no objection", without a text: it's only counted,
 a text is refused rather than dropped; the form chooses nothing
 beforehand and shows the text field only for questions and requests,

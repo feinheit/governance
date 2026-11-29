@@ -111,6 +111,11 @@ circle.
   removed in the meantime, its text is among the new ones between
   markers: keep it or delete it. The proposal then starts from the
   current state.
+- **The proposer left the role**: a proposal comes from a role in the
+  circle. If its proposer holds another one, the secretary chooses it in
+  "Edit the tension"; if they hold none anymore (e.g. it waited for the
+  meeting since), somebody takes it on from one of their roles ("Taken on
+  by") and becomes its proposer.
 - **Elections**: the facilitator runs the election, the secretary's
   "Record the election" saves the person and the end of the term (Facilitator,
   Secretary, Circle Rep and roles elected by policy). The Circle Rep may

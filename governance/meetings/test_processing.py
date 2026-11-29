@@ -406,6 +406,37 @@ class ProcessingTest(TestCase):
         self.assertEqual(published.status, Proposal.PUBLISHED)
         self.assertGreater(published.deadline, timezone.now() + dt.timedelta(days=1))
 
+    def test_proposer_left_the_role(self):
+        """A proposal whose proposer holds no role in the circle anymore
+        (e.g. waiting for the meeting since its deadline): somebody else in
+        the circle takes it on from one of their roles, the secretary
+        records it in the tension (5.3.1)"""
+        Assignment.objects.filter(user=self.eve).update(ends_on=timezone.localdate())
+        self.client.force_login(self.bob)  # The secretary
+        self.client.post(f"/agenda/{self.item.pk}/process/")
+        self.client.post(f"/agenda/{self.item.pk}/adopt/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.IN_MEETING)
+
+        url = f"/proposals/{self.proposal.pk}/tension/"
+        facilitator = self.kitchen.roles.get(core_role="facilitator")
+        form = self.client.get(url).context["form"]
+        self.assertIn(
+            (f"{facilitator.pk}-{self.ada.pk}", "Facilitator (Ada)"),
+            list(form.fields["sponsor"].choices),
+        )
+        self.client.post(
+            url,
+            {"sponsor": f"{facilitator.pk}-{self.ada.pk}", "tension": "Better name"},
+        )
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.proposer, self.proposal.role), (self.ada, facilitator)
+        )
+        self.client.post(f"/agenda/{self.item.pk}/adopt/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.ADOPTED)
+
     def test_removed_conflicting(self):
         """An async proposal removed from the agenda after a conflicting
         change was adopted goes back to its proposer's draft, like a

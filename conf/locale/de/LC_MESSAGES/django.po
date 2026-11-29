@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 03:19+0100\n"
+"POT-Creation-Date: 2026-11-29 04:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1141,6 +1141,14 @@ msgstr "Neuer Vorschlag in %(circle)s"
 #: governance/templates/accounts/cli_login_redirect.html
 msgid "Continue"
 msgstr "Weiter"
+
+#: governance/proposals/drafting.py
+msgid "Taken on by"
+msgstr "Übernommen von"
+
+#: governance/proposals/drafting.py
+msgid "The proposer doesn't hold a role in the circle anymore: somebody takes the proposal on from one of their roles."
+msgstr "Wer den Vorschlag gemacht hat, hat keine Rolle im Kreis mehr: jemand übernimmt ihn aus einer eigenen Rolle."
 
 #: governance/proposals/drafting.py
 #: governance/templates/proposals/_drafting.html

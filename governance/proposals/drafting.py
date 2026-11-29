@@ -20,6 +20,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from django.views.decorators.http import require_POST
 
+from governance.accounts.models import User
 from governance.forms import Form, ModelForm, next_url
 from governance.meetings.models import Tension
 from governance.proposals.describe import describe
@@ -568,13 +569,64 @@ def proposal_create(request, pk):
     )
 
 
+def sponsors(circle):
+    """``(role, user)`` of everybody who may propose in the circle"""
+    from governance.roles.permissions import members
+
+    users = User.objects.active().filter(pk__in=members(circle)).order_by("full_name")
+    return [(role, user) for user in users for role in proposer_roles(user, circle)]
+
+
+class SponsorForm(TensionForm):
+    """In a meeting, for a proposer without any role in the circle anymore
+    (e.g. their assignment ended while it waited for the meeting): somebody
+    else takes it on from one of their roles (5.3.1)"""
+
+    def __init__(self, *args, sponsors, **kwargs):
+        super().__init__(*args, roles=Role.objects.none(), **kwargs)
+        del self.fields["role"]
+        self.sponsors = {
+            f"{role.pk}-{user.pk}": (role, user) for role, user in sponsors
+        }
+        self.fields = {
+            "sponsor": forms.ChoiceField(
+                label=_("Taken on by"),
+                choices=[("", "---------")]
+                + [
+                    (key, f"{role} ({user})")
+                    for key, (role, user) in self.sponsors.items()
+                ],
+                help_text=_(
+                    "The proposer doesn't hold a role in the circle anymore:"
+                    " somebody takes the proposal on from one of their roles."
+                ),
+            ),
+            **self.fields,
+        }
+
+    def clean(self):
+        data = super().clean()
+        if sponsor := data.get("sponsor"):
+            self.instance.role, self.instance.proposer = self.sponsors[sponsor]
+        return data
+
+
 def proposal_update(request, pk):
     proposal = editable_proposal(request, pk)
     # The proposer's roles (also in a meeting, where the secretary edits)
     roles = Role.objects.filter(pk=proposal.role_id)
     if proposal.proposer:
         roles = (proposer_roles(proposal.proposer, proposal.circle) | roles).distinct()
-    form = TensionForm(request.POST or None, instance=proposal, roles=roles)
+    if proposal.status == Proposal.IN_MEETING and not (
+        proposal.proposer and proposer_roles(proposal.proposer, proposal.circle)
+    ):
+        form = SponsorForm(
+            request.POST or None,
+            instance=proposal,
+            sponsors=sponsors(proposal.circle),
+        )
+    else:
+        form = TensionForm(request.POST or None, instance=proposal, roles=roles)
     if form.is_valid():
         form.save()
         return done(request, proposal)
