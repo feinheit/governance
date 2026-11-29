@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 06:31+0100\n"
+"POT-Creation-Date: 2026-11-29 13:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -838,6 +838,10 @@ msgstr[1] "%(count)s Agendapunkte sind noch nicht bearbeitet: Vorschläge warten
 msgid "End the meeting"
 msgstr "Meeting beenden"
 
+#: governance/meetings/views.py
+msgid "The proposal has changed meanwhile."
+msgstr "Der Vorschlag hat sich inzwischen geändert."
+
 #: governance/notifications/apps.py
 msgid "notifications"
 msgstr "Benachrichtigungen"
@@ -1595,6 +1599,10 @@ msgstr "Nur veröffentlichte Vorschläge können zurück zum Entwurf."
 #: governance/proposals/process.py
 msgid "Only withdrawn proposals are drafted again."
 msgstr "Nur zurückgezogene Vorschläge werden neu entworfen."
+
+#: governance/proposals/process.py
+msgid "The proposal isn't open anymore."
+msgstr "Der Vorschlag ist nicht mehr offen."
 
 #: governance/proposals/views.py
 msgid "Response"

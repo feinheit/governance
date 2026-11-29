@@ -646,6 +646,47 @@ class MeetingsTest(TestCase):
             self.client.post(f"/agenda/{items[1].pk}/remove/").status_code, 403
         )
 
+    def test_proposal_adopted_while_added_to_the_agenda(self):
+        """The last consent adopting an async proposal while the secretary
+        brings it into the meeting: it stays adopted, not on the agenda"""
+        from unittest import mock
+
+        from governance.meetings import views
+        from governance.proposals.models import Proposal
+
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=self.bob,
+        )
+        published = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension="Async",
+            status=Proposal.PUBLISHED,
+            created_at=timezone.now(),
+            published_at=timezone.now(),
+        )
+
+        def adopted_after_loading(*args, **kwargs):
+            obj = get_object_or_404(*args, **kwargs)
+            if isinstance(obj, Proposal):
+                Proposal.objects.filter(pk=obj.pk).update(status=Proposal.ADOPTED)
+            return obj
+
+        get_object_or_404 = views.get_object_or_404
+        self.client.force_login(self.bob)
+        with mock.patch.object(views, "get_object_or_404", adopted_after_loading):
+            self.client.post(
+                f"/meetings/{meeting.pk}/agenda/add/", {"proposal": published.pk}
+            )
+        published.refresh_from_db()
+        self.assertEqual(
+            (published.status, published.meeting), (Proposal.ADOPTED, None)
+        )
+        self.assertFalse(meeting.agenda_items.exists())
+
     def test_attendees(self):
         self.client.force_login(self.bob)
         self.client.post(f"/roles/{self.kitchen.pk}/meetings/new/")

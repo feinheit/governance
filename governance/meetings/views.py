@@ -3,6 +3,7 @@ from itertools import groupby
 from urllib.parse import urlencode
 
 from django import forms
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
@@ -42,6 +43,7 @@ from governance.proposals.models import Proposal, Response
 from governance.proposals.process import (
     current_responses,
     follow,
+    locked_status,
     recheck_conflicts,
 )
 from governance.proposals.views import (
@@ -661,6 +663,10 @@ def agenda_add(request, pk):
             raise PermissionDenied  # Tactical meetings don't process proposals
         proposal = get_object_or_404(context["addable_proposals"], pk=proposal_id)
         status = proposal.status
+        if locked_status(proposal) != status:
+            # Adopted or withdrawn by another request meanwhile
+            messages.error(request, gettext("The proposal has changed meanwhile."))
+            return redirect(meeting)
         if proposal.status in {Proposal.DRAFT, Proposal.PUBLISHED}:
             # Brought into the meeting: a draft isn't private anymore, an
             # async proposal's acceptance period ends

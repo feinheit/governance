@@ -79,6 +79,24 @@ class ProcessTest(TestCase):
         self.assertEqual(proposal.status, Proposal.ADOPTED)
         self.assertEqual(Role.objects.filter(name="Baker").count(), 1)
 
+    def test_back_to_draft_or_withdrawn_after_adoption(self):
+        """The proposer taking a proposal back or withdrawing it while the
+        last consent adopts it (the page loaded it before): it stays
+        adopted"""
+        from governance.proposals.process import back_to_draft, retract
+
+        for action in [back_to_draft, retract]:
+            proposal = publish(self.proposal())
+            stale = Proposal.objects.get(pk=proposal.pk)
+            respond(Proposal.objects.get(pk=proposal.pk), self.bob, Response.CONSENT)
+            with self.assertRaises(ProposalError):
+                action(stale)
+            proposal.refresh_from_db()
+            self.assertEqual(proposal.status, Proposal.ADOPTED)
+            self.cook.refresh_from_db()
+            self.cook.name = "Cook"
+            self.cook.save()
+
     def test_publish_and_consent(self):
         proposal = self.proposal()
         self.client.force_login(self.ada)

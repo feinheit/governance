@@ -262,7 +262,12 @@ def proposal_publish(request, pk):
 @require_POST
 def proposal_back_to_draft(request, pk):
     proposal = own_proposal(request, pk, [Proposal.PUBLISHED])
-    process.back_to_draft(proposal)
+    try:
+        process.back_to_draft(proposal)
+    except ProposalError as exc:  # Adopted by another request meanwhile
+        for problem in exc.problems:
+            messages.error(request, problem)
+        return redirect(proposal)
     messages.success(
         request,
         gettext(
@@ -305,7 +310,12 @@ def proposal_withdraw(request, pk):
                 "cancel_url": proposal.get_absolute_url(),
             },
         )
-    process.retract(proposal)
+    try:
+        process.retract(proposal)
+    except ProposalError as exc:  # Adopted by another request meanwhile
+        for problem in exc.problems:
+            messages.error(request, problem)
+        return redirect(proposal)
     messages.success(request, gettext("The proposal has been withdrawn."))
     return redirect(proposal)
 

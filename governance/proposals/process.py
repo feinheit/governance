@@ -191,13 +191,7 @@ def to_meeting(proposal):
 def respond(proposal, user, kind, text=""):
     """Records the response, adopts or moves the proposal if it decides"""
     # Locked, with its status in the database (two last consents at once)
-    proposal.status = (
-        Proposal.objects
-        .select_for_update()
-        .values_list("status", flat=True)
-        .get(pk=proposal.pk)
-    )
-    if proposal.status != Proposal.PUBLISHED and kind != Response.COMMENT:
+    if locked_status(proposal) != Proposal.PUBLISHED and kind != Response.COMMENT:
         raise ProposalError([_("The proposal isn't open for responses anymore.")])
     if kind == Response.OBJECTION:
         # Objections are tested by the facilitator, so they're raised in the
@@ -254,9 +248,22 @@ def adopt_published(proposal):
     return True
 
 
+def locked_status(proposal):
+    """Locks the proposal's row and reads its status again: not one adopted
+    or withdrawn since the page loaded it (like ``respond()``)"""
+    proposal.status = (
+        Proposal.objects
+        .select_for_update()
+        .values_list("status", flat=True)
+        .get(pk=proposal.pk)
+    )
+    return proposal.status
+
+
+@transaction.atomic
 def back_to_draft(proposal):
     """The proposer takes a published proposal back to change it"""
-    if proposal.status != Proposal.PUBLISHED:
+    if locked_status(proposal) != Proposal.PUBLISHED:
         raise ProposalError([_("Only published proposals go back to their draft.")])
     proposal.status = Proposal.DRAFT
     proposal.published_at = proposal.deadline = None
@@ -305,9 +312,12 @@ def withdraw(proposal, *, with_circle=False):
     )
 
 
+@transaction.atomic
 def retract(proposal):
     """The proposer withdraws a published proposal or one waiting for a
     meeting; everybody learns where it went, also those who consented"""
+    if locked_status(proposal) not in {Proposal.PUBLISHED, Proposal.IN_MEETING}:
+        raise ProposalError([_("The proposal isn't open anymore.")])
     withdraw(proposal)
     transaction.on_commit(partial(mails.proposal_retracted, proposal))
 
