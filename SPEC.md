@@ -1302,6 +1302,21 @@ Deliberately not modelled:
   to everybody who got the proposal, decided 2026-11-29); the secretary's text being autosaved is lost when an
   adoption in the super-circle closes the circle while its meeting runs
   (rare, left).
+  Round of 2026-11-29 on the day's features combined (its bugs fixed:
+  a copy adopted in a meeting and its original added the same
+  accountabilities, domains or policies twice, now a conflict; a waiting
+  proposal processed and amended in a meeting, removed from the agenda,
+  went async with consents to the earlier version; a meeting ending with
+  it on its agenda broke the paused deadline; a proposal waiting after a
+  failed adoption could be pushed back to async by any member, with
+  mails each time: now `Proposal.async_paused_at`, set by requests only,
+  cleared on any agenda; decided and done: the original's page links its
+  copies). Open: a copy made by somebody without a role in the circle
+  (an admin who took over) is theirs without role, the meeting picks who
+  takes it on (`SponsorForm`), removed it's their draft; requests of the
+  old circle's members don't count after a waiting proposal follows its
+  roles into another circle (the current members' rule), its earlier
+  consents of members of both circles do.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
