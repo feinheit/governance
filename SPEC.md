@@ -251,9 +251,17 @@ conflicts checked again (a published proposal doesn't conflict: else
 it's its proposer's draft, `follow()`, `recheck_conflicts()`). The
 callers keep what differs: the mails, the reasons, the fields of their
 own (the deadline moved after requests taken back, the meeting of the
-agenda, the circle followed into). Creating a proposal isn't a
+agenda, the circle followed into), never a field the transition sets
+itself (refused). After following or the conflict check the caller's
+instance is read again: `True` means changed, its status where it ended.
+`skip_locked` doesn't wait for a proposal another transaction holds:
+`close_original()` locks the original after the structure, its async
+adoption at the same moment the other way round (skipped, that adoption
+finds the conflict). `recheck_conflicts()` still locks the open
+proposals after the structure, like before (a deadlock aborts one of two
+transactions, rare, left). Creating a proposal isn't a
 transition (a copy or a tension's proposal start waiting). The diagram
-(`scripts/proposal_states.py`, `EDGES`) draws the drawn edges, a test
+(`scripts/proposal_states.py`, `transitions()`) draws the drawn edges, a test
 compares them with the table, another one that no code outside
 `transitions.py` sets a proposal's status.
 
