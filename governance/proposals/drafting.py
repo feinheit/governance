@@ -318,6 +318,53 @@ class MergeMixin:
             else format_html("{}", note)
         )
 
+    def track_originals(self, current):
+        """``current``: the values of what exists, by field name. The form
+        sends back those it showed; when changes were adopted since (the
+        form open in a tab or in the meeting while another proposal was
+        adopted), saving doesn't undo them: what it showed and was left
+        unchanged takes the current value, what it didn't show (added
+        since) stays, what was changed differently is merged"""
+        self.fields["originals"] = forms.CharField(
+            widget=forms.HiddenInput,
+            required=False,
+            initial=json.dumps(current, sort_keys=True),
+        )
+        if not self.is_bound or "originals" not in self.data:
+            return
+        try:
+            shown = json.loads(self.data["originals"])
+        except ValueError:
+            shown = None
+        if not isinstance(shown, dict):
+            shown = current
+        data = self.data.copy()
+        data["originals"] = json.dumps(current, sort_keys=True)
+        for name, value in current.items():
+            remove = f"{name}-remove"
+            if name not in shown:
+                data[name] = value
+                data.pop(remove, None)
+                continue
+            if shown[name] == value:
+                continue
+            posted = (
+                ""
+                if data.get(remove)
+                else data.get(name, "").replace("\r\n", "\n").strip()
+            )
+            if posted == shown[name]:
+                data[name] = value
+                data.pop(remove, None)
+            elif posted != value and f"{name}_merged" not in self.fields:
+                if isinstance(self.fields[name].widget, forms.Textarea):
+                    data[name] = conflict(gettext("currently"), value, posted)
+                    data.pop(remove, None)
+                    self.add_note(self.fields[name], MERGE_NOTE)
+                else:
+                    self.merge(name, value, posted)
+        self.data = data
+
     def check_markers(self, data):
         for name, value in list(data.items()):
             if isinstance(value, str) and MARKERS.search(value):
@@ -419,6 +466,16 @@ class RoleForm(MergeMixin, Form):
                 if index >= len(texts) and text:
                     self.add_note(self.fields[name], MERGE_NOTE)
             self.fields[name].widget.attrs["data-more"] = ADD_ANOTHER[kind]
+        if role is not None and not role.core_role:
+            self.track_originals({
+                "name": role.name,
+                "purpose": role.purpose,
+                **{
+                    f"{kind}-{obj.pk}": obj.text
+                    for kind, _label, _new_label in TEXT_KINDS
+                    for obj in getattr(role, kind).all()
+                },
+            })
 
     def clean(self):
         data = super().clean()
@@ -635,6 +692,7 @@ def policy_edit(request, pk, key=None):
                 pending, {f"/policies/{key}/{field}"}, current, values[field]
             ):
                 form.merge(field, current, values[field])
+        form.track_originals({"title": policy.title, "body": policy.body})
     if form.is_valid():
         replace_subject(
             proposal,

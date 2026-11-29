@@ -232,7 +232,11 @@ both versions between Git's conflict markers, single-line fields (name,
 title) show the current value and need a confirmation. The proposal's
 changes of accountabilities and domains removed in the meantime are
 offered as new ones between markers (kept or dropped, not lost
-unnoticed). Texts with
+unnoticed). A form opened before a change was adopted (another tab, the
+meeting's modal) doesn't undo it: the forms send back the current values
+they showed (`MergeMixin.track_originals()`), fields left as shown take
+the current value, texts added since stay, fields changed differently
+are merged before saving (decided 2026-11-29). Texts with
 conflict markers are rejected, by the forms and when applying
 instructions (also from the API) (an accountability removed in the meantime drops the
 proposal's change of it).

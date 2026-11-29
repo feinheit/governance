@@ -100,6 +100,12 @@ weiter, wer Secretary ist, führt ihn im Meeting zusammen. Änderungen
 einer Rolle an den Policies ihrer Domains werden in der folgenden Nacht
 gefunden.
 
+Ein offenes Formular macht eine inzwischen angenommene Änderung beim
+Speichern nicht rückgängig: was du gelassen hast, übernimmt die neue
+Fassung, inzwischen hinzugefügte Accountabilities und Domains bleiben, und
+was du anders geändert hast, kommt vor dem Speichern zum Zusammenführen
+zurück.
+
 ## Wartet auf ein Meeting
 
 Ein Vorschlag, der auf ein Meeting wartet (gewünscht, oder von einem

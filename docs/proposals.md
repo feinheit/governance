@@ -95,6 +95,11 @@ again (the circle starts over). One waiting for a meeting stays there,
 the secretary merges it in the meeting. A role's own changes of the
 policies for its domains are found the next night.
 
+A form open while a change is adopted doesn't undo it when saved: what
+you left as it was takes the new version, accountabilities and domains
+added meanwhile stay, and what you changed differently comes back to
+merge before it's saved.
+
 ## Waiting for a meeting
 
 A proposal waiting for a meeting (asked for, or left waiting by a meeting

@@ -369,6 +369,85 @@ class DraftingTest(TestCase):
             ["Frying", "Tasting", "Cooking meals"],
         )
 
+    def form_data(self, url):
+        form = self.client.get(url).context["form"]
+        return {
+            field.name: field.initial
+            for field in form
+            if field.initial not in {False, None}
+        }
+
+    def test_stale_form(self):
+        """A form opened before a change was adopted doesn't undo it: what
+        it showed unchanged stays as changed meanwhile, texts added
+        meanwhile stay, changed differently it's merged like amendments"""
+        proposal = self.draft()
+        url = f"/proposals/{proposal.pk}/roles/{self.cook.pk}/"
+        data = self.form_data(url)
+        # Adopted meanwhile
+        Role.objects.filter(pk=self.cook.pk).update(name="Chef")
+        Accountability.objects.filter(pk=self.cooking.pk).update(text="Cooking!")
+        Accountability.objects.create(role=self.cook, text="Stewing", position=2)
+        self.client.post(url, data | {"new_accountabilities-0": "Tasting"})
+        proposal.refresh_from_db()
+        self.assertEqual(
+            [(i["op"], i.get("value")) for i in proposal.instructions],
+            [("test", None), ("add", "Tasting")],
+        )
+
+        # Changed differently: merged before saving
+        proposal.instructions = []
+        proposal.save()
+        data = self.form_data(url)
+        Accountability.objects.filter(pk=self.cooking.pk).update(text="Cooking?")
+        Role.objects.filter(pk=self.cook.pk).update(name="Baker")
+        response = self.client.post(
+            url,
+            data
+            | {
+                "name": "Cook",
+                f"accountabilities-{self.cooking.pk}": "Cooking food",
+            },
+        )
+        form = response.context["form"]
+        self.assertEqual(
+            set(form.errors), {"name_merged", f"accountabilities-{self.cooking.pk}"}
+        )
+        self.assertEqual(
+            form[f"accountabilities-{self.cooking.pk}"].value(),
+            "<<<<<<< currently\nCooking?\n=======\nCooking food\n>>>>>>> proposal",
+        )
+        self.assertIn("currently: Baker", form["name"].help_text)
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.instructions, [])
+        data = {field.name: field.value() for field in form} | {
+            "name_merged": "on",
+            f"accountabilities-{self.cooking.pk}": "Cooking food",
+        }
+        self.client.post(url, data)
+        proposal.refresh_from_db()
+        self.assertEqual(problems(proposal), [])
+        self.assertEqual(
+            [i.get("original_value") for i in proposal.instructions],
+            [None, "Baker", "Cooking?"],
+        )
+
+    def test_stale_policy_form(self):
+        proposal = self.draft()
+        url = f"/proposals/{proposal.pk}/policies/{self.tea.pk}/"
+        data = self.form_data(url)
+        Policy.objects.filter(pk=self.tea.pk).update(body="Never")
+        self.client.post(url, data | {"title": "Green tea"})
+        proposal.refresh_from_db()
+        self.assertEqual(
+            [(i["op"], i["path"].rsplit("/", 1)[1]) for i in proposal.instructions],
+            [("test", str(self.tea.pk)), ("replace", "title")],
+        )
+        data = self.form_data(url)
+        Policy.objects.filter(pk=self.tea.pk).update(body="Rarely")
+        form = self.client.post(url, data | {"body": "Often"}).context["form"]
+        self.assertEqual(set(form.errors), {"body"})
+
     def test_undo_and_remove(self):
         proposal = self.draft()
         self.client.post(
