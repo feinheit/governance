@@ -61,7 +61,8 @@ Drafts are private until you publish them or bring them to a meeting.
 ## Publishing async
 
 "Publish (async)" sends the proposal by mail to the circle's members (as
-long as you still hold the role the tension comes from).
+long as you still hold the role the tension comes from; if you don't
+anymore when it would be adopted, it waits for a meeting).
 Until the deadline the circle sets (if a policy sets one), they respond:
 
 - **no objection**, without a text (it's only counted)

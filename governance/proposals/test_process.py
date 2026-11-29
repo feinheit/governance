@@ -410,6 +410,24 @@ class ProcessTest(TestCase):
         publish(proposal)
         self.assertEqual(proposal.status, Proposal.PUBLISHED)
 
+    def test_proposer_left_the_role_before_the_deadline(self):
+        """Adopting async needs the proposer's role still too (5.3.1): it
+        waits for a meeting, the circle learns why"""
+        from django.core import mail
+
+        proposal = publish(self.proposal())
+        Assignment.objects.filter(user=self.ada).update(ends_on=timezone.localdate())
+        with (
+            time_machine.travel(NOW + dt.timedelta(days=2, minutes=1), tick=False),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            self.assertEqual(adopt_due_proposals(), [])
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.IN_MEETING)
+        self.cook.refresh_from_db()
+        self.assertEqual(self.cook.name, "Cook")
+        self.assertIn("doesn't hold Cook in Kitchen anymore", mail.outbox[-1].body)
+
     def test_proposer_without_a_role(self):
         """A draft without a role (e.g. a guest's item of a meeting drafted
         again, a draft imported from GlassFrog) needs one to be published"""

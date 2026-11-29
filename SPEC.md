@@ -327,7 +327,10 @@ accountabilities and domains through its own governance (1.3.3).
 diff. Publishing checks again that the proposer may propose from the
 proposal's role (5.3.1), e.g. their assignment ended since drafting;
 drafts without a role (a guest's item drafted again, drafts imported
-from GlassFrog) get one first (decided 2026-11-07). Until the deadline (`async_acceptance_days`) members ask questions
+from GlassFrog) get one first (decided 2026-11-07). Adopting async
+(the last consent, the deadline) checks it once more: without the role
+the proposal waits for a meeting, its mail says why (decided
+2026-11-29, before they were adopted anyway). Until the deadline (`async_acceptance_days`) members ask questions
 (comments), consent ("no objection", without a text: it's only counted,
 a text is refused rather than dropped; the form chooses nothing
 beforehand and shows the text field only for questions and requests,
@@ -1002,9 +1005,6 @@ switchover, when the app became the source of truth. It imported:
 
 Decided differently:
 
-- **Async proposals are adopted at their deadline** even when their
-  proposer no longer fills the proposal's role (5.3.1 is checked when
-  publishing and in meetings): the circle had its chance to object.
 - **The deadline of async proposals** (`async_acceptance_days`, 5.3)
   changes a default process, so by 5.2.1 a policy setting it applies
   only in its own circle unless it says so. The app treats the anchor's

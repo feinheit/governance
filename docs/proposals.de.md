@@ -66,7 +66,8 @@ bringst.
 
 "Veröffentlichen (asynchron)" schickt den Vorschlag per Mail an die
 Mitglieder des Kreises (solange du die Rolle noch hast, aus der die
-Spannung kommt). Bis zur Frist, die der Kreis festlegt (wenn eine
+Spannung kommt; hast du sie nicht mehr, wenn er angenommen würde, wartet
+er auf ein Meeting). Bis zur Frist, die der Kreis festlegt (wenn eine
 Policy eine festlegt), antworten sie:
 
 - **kein Einwand**, ohne Text (wird nur gezählt)

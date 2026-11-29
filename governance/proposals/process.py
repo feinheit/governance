@@ -214,15 +214,8 @@ def try_adopting(proposal):
     taken back to its draft)"""
     try:
         with transaction.atomic():
-            status = (
-                Proposal.objects
-                .select_for_update()
-                .values_list("status", flat=True)
-                .get(pk=proposal.pk)
-            )
-            if status != Proposal.PUBLISHED:
+            if not adopt_published(proposal):
                 return False
-            adopt(proposal)
     except ProposalError as exc:
         # Those who got it learn why it didn't pass async
         problems = exc.problems
@@ -231,6 +224,24 @@ def try_adopting(proposal):
                 partial(mails.proposal_to_meeting, proposal, problems)
             )
         return False
+    return True
+
+
+def adopt_published(proposal):
+    status = (
+        Proposal.objects
+        .select_for_update()
+        .values_list("status", flat=True)
+        .get(pk=proposal.pk)
+    )
+    if status != Proposal.PUBLISHED:
+        return False
+    # Like publishing and adopting in a meeting: the proposer may have left
+    # the role since (decided 2026-11-29); not those imported from
+    # GlassFrog, without role
+    if proposal.glassfrog_id is None:
+        check_role(proposal)
+    adopt(proposal)
     return True
 
 
