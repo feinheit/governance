@@ -167,6 +167,42 @@ class MeetingsTest(TestCase):
             {before, after, late},
         )
 
+    def test_started_twice_at_once(self):
+        """Somebody else starts the circle's meeting between the check for a
+        running one and creating it: joining that one, not an error"""
+        from unittest import mock
+
+        from governance.meetings import views
+        from governance.meetings.models import MeetingQuerySet
+
+        end_inactive_meetings = views.end_inactive_meetings
+        running = MeetingQuerySet.running
+        other = []
+        unseen = []
+
+        def started_meanwhile(meetings):
+            end_inactive_meetings(meetings)
+            other.append(
+                Meeting.objects.create(
+                    circle=self.kitchen,
+                    kind=Meeting.GOVERNANCE,
+                    started_at=timezone.now(),
+                )
+            )
+            unseen.append(True)
+
+        def not_seen_yet(queryset):
+            return queryset.none() if unseen and unseen.pop() else running(queryset)
+
+        self.client.force_login(self.bob)
+        with (
+            mock.patch.object(views, "end_inactive_meetings", started_meanwhile),
+            mock.patch.object(MeetingQuerySet, "running", not_seen_yet),
+        ):
+            response = self.client.post(f"/roles/{self.kitchen.pk}/meetings/new/")
+        self.assertRedirects(response, other[0].get_absolute_url())
+        self.assertEqual(Meeting.objects.count(), 1)
+
     def test_lifecycle(self):
         self.client.force_login(self.bob)
         response = self.client.get(f"/roles/{self.kitchen.pk}/")

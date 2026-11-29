@@ -6,6 +6,7 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
 from django.db.models import Prefetch, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -311,15 +312,21 @@ def meeting_create(request, pk):
     if running := circle.meetings.running().first():
         return redirect(running)
     # Calling a meeting starts it, the agenda is built in the meeting
-    meeting = Meeting.objects.create(
-        circle=circle,
-        kind=kind,
-        started_at=timezone.now(),
-        called_by=request.user if kind == Meeting.TACTICAL else None,
-        # Whoever starts it: others than the acting Secretary confirmed it
-        # (asks_before_starting()), they don't take over afterwards
-        secretary=request.user,
-    )
+    try:
+        with transaction.atomic():
+            meeting = Meeting.objects.create(
+                circle=circle,
+                kind=kind,
+                started_at=timezone.now(),
+                called_by=request.user if kind == Meeting.TACTICAL else None,
+                # Whoever starts it: others than the acting Secretary confirmed
+                # it (asks_before_starting()), they don't take over afterwards
+                secretary=request.user,
+            )
+    except IntegrityError:
+        # Started by somebody else at the same moment
+        # (one_running_meeting_per_circle): joining it
+        return redirect(circle.meetings.running().get())
     meeting.attendees.set(members(circle))
     if kind == Meeting.TACTICAL:
         # The circle's regular tactical meetings invite all its roles
