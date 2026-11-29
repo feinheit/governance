@@ -973,6 +973,58 @@ class DraftingTest(TestCase):
         other.refresh_from_db()
         self.assertTrue(other.is_circle)
 
+    def test_drafted_again_after_restructuring(self):
+        """Drafted again, a withdrawn proposal follows the roles it changes
+        into the circle they moved to, like open drafts, and leaves the
+        proposer's role to choose when they don't hold it anymore"""
+        from governance.proposals.process import draft_again, withdraw
+
+        def withdrawn(**kwargs):
+            proposal = Proposal.objects.create(
+                circle=self.kitchen,
+                proposer=self.ada,
+                role=self.cook,
+                tension="Less frying",
+                created_at=dt.datetime(2026, 11, 1, tzinfo=dt.UTC),
+                **kwargs,
+            )
+            withdraw(proposal)
+            return proposal
+
+        frying = withdrawn(
+            instructions=[
+                {"op": "test", "path": f"/roles/{self.cook.pk}"},
+                {
+                    "op": "replace",
+                    "path": f"/roles/{self.cook.pk}/accountabilities/{self.frying.pk}/description",
+                    "original_value": "Frying",
+                    "value": "Frying less",
+                },
+            ]
+        )
+        tea = withdrawn(
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/policies/{self.tea.pk}/body",
+                    "original_value": "Always",
+                    "value": "Mornings",
+                },
+            ]
+        )
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        bakery.create_core_roles()
+        Role.objects.filter(pk=self.cook.pk).update(circle=bakery)
+        draft = draft_again(frying)
+        self.assertEqual((draft.circle, draft.role), (bakery, self.cook))
+
+        # Ada left the Cook, holds the Waiter now
+        waiter = Role.objects.create(name="Waiter", circle=self.kitchen)
+        Assignment.objects.filter(user=self.ada).delete()
+        Assignment.objects.create(role=waiter, user=self.ada)
+        draft = draft_again(tea)
+        self.assertEqual((draft.circle, draft.role), (self.kitchen, None))
+
     def test_not_drafted_again_after_the_circle(self):
         """A proposal withdrawn because its circle turned back into a role
         isn't drafted again there (its changes were about the circle's

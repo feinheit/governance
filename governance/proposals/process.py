@@ -351,7 +351,7 @@ def draft_again(proposal):
     meeting discarded"""
     if not can_draft_again(proposal):
         raise ProposalError([_("Only withdrawn proposals are drafted again.")])
-    return Proposal.objects.create(
+    draft = Proposal.objects.create(
         circle=proposal.circle,
         proposer=proposal.proposer,
         role=proposal.role,
@@ -360,6 +360,18 @@ def draft_again(proposal):
         names=proposal.names,
         created_at=timezone.now(),
     )
+    # Into the circle its roles moved to, like open drafts; its role only
+    # while the proposer may still propose from it there, else they choose
+    # one when publishing
+    follow(draft)
+    if (
+        draft.role_id
+        and draft.proposer
+        and not proposer_roles(draft.proposer, draft.circle).filter(pk=draft.role_id)
+    ):
+        draft.role = None
+        draft.save(update_fields=["role"])
+    return draft
 
 
 def withdraw(proposal, *, with_circle=False):

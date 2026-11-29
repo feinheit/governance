@@ -1244,9 +1244,11 @@ Deliberately not modelled:
   their proposer's only; the API and `gov` couldn't choose a draft's role,
   so a draft which followed its roles couldn't be published there;
   decided and done: a proposal taken on in a meeting goes back to its
-  proposer when removed from the agenda). Its risks, open: "draft again"
-  copies the circle and role also after the roles moved or the role
-  ended (the new draft conflicts or needs another role); a proposer
+  proposer when removed from the agenda). Its risks: "draft again"
+  copied the circle and role also after the roles moved or the role
+  ended (now it follows the roles like open drafts, `follow()`, and
+  leaves the role to choose when the proposer doesn't hold it anymore);
+  open: a proposer
   without a role in the circle can't comment on their own published or
   waiting proposal (`is_member`, the same on the page and in the API);
   the super-circle's Circle Lead edits a sub-circle's metrics on the
