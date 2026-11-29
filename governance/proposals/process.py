@@ -346,6 +346,10 @@ def close_original(original, copy):
         original,
         Proposal.WITHDRAWN,
         from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
+        # Locked after the structure: one being adopted async at the same
+        # moment (its row, then the structure) would deadlock; skipped, its
+        # adoption finds the conflict
+        skip_locked=True,
         closed_by_copy=True,
     ):
         transaction.on_commit(partial(mails.proposal_adopted_as, original, copy))

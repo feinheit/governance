@@ -241,8 +241,10 @@ not in `TRANSITIONS` raises, it's a bug. The table:
 The invariants hold after each transition, set there instead of by each
 caller: entering "waiting" starts `waiting_since`; leaving it clears
 `waiting_since` and `async_paused_at`; draft and published have no
-`meeting`; back to the draft starts a new round (`published_at`,
-`deadline` cleared, `responses_since` now); adopted and withdrawn get
+`meeting`; back to the draft from published (or waiting after it was
+published) starts a new round (`published_at`, `deadline` cleared,
+`responses_since` now), a draft brought into a meeting and removed keeps
+its comments; adopted and withdrawn get
 `decided_at`, withdrawn `withdrawn_as_draft`; back to published from
 anywhere but a draft follows its roles into another circle or has its
 conflicts checked again (a published proposal doesn't conflict: else

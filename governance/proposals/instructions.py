@@ -886,9 +886,13 @@ def close_circles(circles, adopted):
     )
     if adopted is not None:
         proposals = proposals.exclude(pk=adopted.pk)
-    withdrawn = list(proposals.select_related("circle", "proposer"))
+    withdrawn = [
+        proposal
+        for proposal in proposals.select_related("circle", "proposer")
+        # Not one adopted or withdrawn by another request meanwhile
+        if withdraw(proposal, with_circle=True)
+    ]
     for proposal in withdrawn:
-        withdraw(proposal, with_circle=True)
         # Their proposers learn why
         transaction.on_commit(partial(mails.proposal_withdrawn, proposal, adopted))
     # Tensions drafted into them go up with the open ones

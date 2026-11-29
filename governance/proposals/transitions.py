@@ -45,24 +45,30 @@ TRANSITIONS = {
 DRAWN = set(TRANSITIONS) - {(DRAFT, WITHDRAWN), (DRAFT, ADOPTED)}
 
 
-def locked_status(proposal):
+def locked_status(proposal, *, skip_locked=False):
     """Locks the proposal's row and reads its status again: not one adopted
-    or withdrawn since the page loaded it"""
-    proposal.status = (
+    or withdrawn since the page loaded it; ``None`` with ``skip_locked``
+    when another transaction holds it"""
+    status = (
         Proposal.objects
-        .select_for_update()
+        .select_for_update(skip_locked=skip_locked)
+        .filter(pk=proposal.pk)
         .values_list("status", flat=True)
-        .get(pk=proposal.pk)
+        .first()
     )
-    return proposal.status
+    if status is not None:
+        proposal.status = status
+    return status
 
 
 @transaction.atomic
-def transition(proposal, to, *, from_, **fields):
+def transition(proposal, to, *, from_, skip_locked=False, **fields):
     """Changes the status to ``to`` if it's one of ``from_`` now (locked),
     with ``fields`` and the invariants; ``False`` when it isn't (changed by
-    another request meanwhile)"""
-    was = locked_status(proposal)
+    another request meanwhile), with ``skip_locked`` also when another
+    transaction holds it (no waiting: e.g. a proposal locked after the
+    structure, which an adoption of it locks the other way round)"""
+    was = locked_status(proposal, skip_locked=skip_locked)
     if was not in from_:
         return False
     if (was, to) not in TRANSITIONS:
@@ -75,13 +81,18 @@ def transition(proposal, to, *, from_, **fields):
         changes["waiting_since"] = changes["async_paused_at"] = None
     if to in {DRAFT, PUBLISHED}:
         changes["meeting"] = None
-    if to == DRAFT and was != DRAFT:
-        # A new round once published again
+    if to == DRAFT and (was == PUBLISHED or proposal.published_at):
+        # Published (or waiting after it was): a new round once published
+        # again; a draft brought into a meeting never had a round, its
+        # comments stay
         changes |= {"published_at": None, "deadline": None, "responses_since": now}
     if to in {ADOPTED, WITHDRAWN}:
         changes["decided_at"] = now
     if to == WITHDRAWN:
         changes["withdrawn_as_draft"] = was == DRAFT
+    if overridden := set(fields) & set(changes):
+        # The invariants aren't the callers' to change
+        raise RuntimeError(f"transition() sets {', '.join(sorted(overridden))}.")
     changes |= fields
     for field, value in changes.items():
         setattr(proposal, field, value)
@@ -98,5 +109,7 @@ def transition(proposal, to, *, from_, **fields):
 
         if not follow(proposal):
             recheck_conflicts(only=[proposal])
-        locked_status(proposal)
+        # Followed or back to the draft: the caller sees it (True means
+        # changed, check the status for where it ended)
+        proposal.refresh_from_db()
     return True

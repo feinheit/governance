@@ -12,6 +12,60 @@ from governance.proposals.transitions import DRAWN, TRANSITIONS, transition
 from governance.roles.models import Role
 
 
+def status_changes(code):
+    """The lines changing a status: assigned, set, updated"""
+
+    def names_status(node):
+        return isinstance(node, ast.Constant) and node.value == "status"
+
+    lines = []
+    for node in ast.walk(ast.parse(code)):
+        if isinstance(node, ast.Assign):
+            targets = [
+                element
+                for target in node.targets
+                for element in getattr(target, "elts", [target])
+            ]
+            if any(
+                isinstance(target, ast.Attribute) and target.attr == "status"
+                for target in targets
+            ):
+                lines.append(node.lineno)
+        elif isinstance(node, ast.Call) and isinstance(
+            node.func, ast.Attribute | ast.Name
+        ):
+            name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+            arguments = [*node.args, *(keyword.value for keyword in node.keywords)]
+            if (
+                (
+                    name == "setattr"
+                    and len(node.args) > 1
+                    and names_status(node.args[1])
+                )
+                or (
+                    name == "update"
+                    and (
+                        any(keyword.arg == "status" for keyword in node.keywords)
+                        or any(
+                            isinstance(argument, ast.Dict)
+                            and any(names_status(key) for key in argument.keys)
+                            for argument in arguments
+                        )
+                    )
+                )
+                or (
+                    name == "bulk_update"
+                    and any(
+                        isinstance(argument, ast.List | ast.Tuple | ast.Set)
+                        and any(names_status(element) for element in argument.elts)
+                        for argument in arguments
+                    )
+                )
+            ):
+                lines.append(node.lineno)
+    return lines
+
+
 class TransitionsTest(TestCase):
     def test_diagram(self):
         """The help's diagram shows the transitions of the table"""
@@ -34,20 +88,22 @@ class TransitionsTest(TestCase):
                 or path.name == "transitions.py"
             ):
                 continue
-            for node in ast.walk(ast.parse(path.read_text())):
-                assigned = isinstance(node, ast.Assign) and any(
-                    isinstance(target, ast.Attribute) and target.attr == "status"
-                    for target in node.targets
-                )
-                updated = (
-                    isinstance(node, ast.Call)
-                    and isinstance(node.func, ast.Attribute)
-                    and node.func.attr == "update"
-                    and any(keyword.arg == "status" for keyword in node.keywords)
-                )
-                if assigned or updated:
-                    found.append(f"{path.relative_to(base)}:{node.lineno}")
+            found += [
+                f"{path.relative_to(base)}:{line}"
+                for line in status_changes(path.read_text())
+            ]
         self.assertEqual(found, [])
+        # It finds them
+        for code in [
+            "p.status = 'draft'",
+            "p.status, x = 'draft', 1",
+            "setattr(p, 'status', 'draft')",
+            "Proposal.objects.update(status='draft')",
+            "Proposal.objects.update(**{'status': 'draft'})",
+            "Proposal.objects.bulk_update(ps, ['status'])",
+        ]:
+            self.assertEqual(status_changes(code), [1], code)
+        self.assertEqual(status_changes("Proposal.objects.create(status='x')"), [])
 
     def test_transition(self):
         """Only from the expected statuses, only edges of the table; the
@@ -71,6 +127,14 @@ class TransitionsTest(TestCase):
         self.assertEqual(proposal.status, Proposal.PUBLISHED)
         with self.assertRaises(RuntimeError):
             transition(proposal, Proposal.PUBLISHED, from_={Proposal.PUBLISHED})
+        # The invariants aren't the callers' to change
+        with self.assertRaises(RuntimeError):
+            transition(
+                proposal,
+                Proposal.IN_MEETING,
+                from_={Proposal.PUBLISHED},
+                waiting_since=None,
+            )
         self.assertTrue(
             transition(proposal, Proposal.IN_MEETING, from_={Proposal.PUBLISHED})
         )

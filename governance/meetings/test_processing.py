@@ -341,6 +341,29 @@ class ProcessingTest(TestCase):
             (Proposal.DRAFT, True, False),
         )
 
+    def test_draft_removed_keeps_its_comments(self):
+        """A draft brought into the meeting and removed again: comments made
+        while it waited stay, a draft never had a round to start over"""
+        from governance.proposals.models import Response
+        from governance.proposals.process import respond, response_summary
+
+        self.item.delete()
+        draft = self.proposal
+        Proposal.objects.filter(pk=draft.pk).update(status=Proposal.DRAFT, meeting=None)
+        self.client.force_login(self.eve)
+        add = f"/meetings/{self.meeting.pk}/agenda/add/"
+        self.client.post(add, {"proposal": draft.pk})
+        draft.refresh_from_db()
+        respond(draft, self.ada, Response.COMMENT, "Why Chef?")
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{self.meeting.agenda_items.get().pk}/remove/")
+        draft.refresh_from_db()
+        self.assertEqual(draft.status, Proposal.DRAFT)
+        self.client.force_login(self.eve)
+        self.client.post(add, {"proposal": draft.pk})
+        draft.refresh_from_db()
+        self.assertEqual(len(response_summary(draft)["responses"]), 1)
+
     def test_copy_and_original_add_the_same(self):
         """A copy adopted in the meeting and its original adding the same
         accountability, domain and policy: the original conflicts instead
