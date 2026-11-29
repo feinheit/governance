@@ -288,7 +288,7 @@ def history(request):
         changes = changes.filter(
             Q(role=role)
             | Q(role__circle=role, subject="", action__in=["added", "removed"])
-            | Q(subject="", action="moved", old=role.pk)
+            | Q(subject__in=["", "policy"], action="moved", old=role.pk)
             | Q(subject__in=ITEM_SUBJECTS, action="moved", old__role=role.pk)
         )
         adopted = adopted.filter(pk__in=role.changed_by_proposals.values("pk"))
@@ -298,11 +298,16 @@ def history(request):
         if filters.get("sub_circles"):
             circles.extend(circle.sub_circles())
         # The circles and their roles (a sub-circle as a role too), today's;
-        # roles which left say so, their past moved along with them
+        # roles and policies which left say so, their past moved along with
+        # them
         changes = changes.filter(
             Q(role__in=circles)
             | Q(role__circle__in=circles)
-            | Q(subject="", action="moved", old__in=[c.pk for c in circles])
+            | Q(
+                subject__in=["", "policy"],
+                action="moved",
+                old__in=[c.pk for c in circles],
+            )
             | Q(
                 subject__in=ITEM_SUBJECTS,
                 action="moved",

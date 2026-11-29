@@ -818,6 +818,23 @@ class MovedAwayTest(TestCase):
         self.assertContains(response, "Moved to another circle")
         self.assertContains(response, cook.get_absolute_url())
 
+        # Policies too, also out of a circle turned back into a role
+        tea = Policy.objects.create(role=bakery, title="Tea")
+        Change.objects.create(
+            date=dt.date(2025, 2, 3),
+            role=bakery,
+            policy=tea,
+            subject="policy",
+            action="moved",
+            old=kitchen.pk,
+            new=bakery.pk,
+        )
+        response = self.client.get(f"/history/?role={kitchen.pk}")
+        self.assertContains(response, "Tea")
+        Role.objects.filter(pk=kitchen.pk).update(is_circle=False)
+        response = self.client.get(f"/history/?role={kitchen.pk}")
+        self.assertContains(response, "Tea")
+
 
 class FormerCircleTest(TestCase):
     def test_roles_of_a_circle_turned_back(self):
