@@ -20,7 +20,7 @@ everything in all circles" in their settings.
 | Somebody asks for a meeting | The proposer and the circle's Secretary (else the Facilitator, else the Circle Leads) |
 | The circle or role it belongs to is removed (also drafts) | The proposer |
 | It waited three months for a meeting and is the proposer's draft again | The proposer |
-| It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The members of the circle it left, "everything", the proposer |
+| It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The members of the circle it left, "everything", the proposer; waiting for a meeting also the new circle's Secretary (else the Facilitator, else the Circle Leads) |
 
 Who wrote a response doesn't get it. Consents send nothing, the mail
 comes when the proposal is adopted. When nobody else has to

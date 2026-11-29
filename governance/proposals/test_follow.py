@@ -101,6 +101,10 @@ class FollowTest(TestCase):
         waiting = self.proposal(tension="Waiting", status=Proposal.IN_MEETING)
         mixed = self.proposal(tension="Mixed", policy=True)
         eves = self.proposal(self.eve, tension="Eve's")
+        sam = User.objects.create_user("sam@example.com", full_name="Sam")
+        Assignment.objects.create(
+            role=self.bakery.roles.get(core_role="secretary"), user=sam
+        )
         mail.outbox.clear()
         self.move_cook()
         for proposal in [draft, published, waiting, mixed, eves]:
@@ -133,6 +137,15 @@ class FollowTest(TestCase):
         self.assertIn("Moved to Bakery: Published", subjects)
         self.assertIn("Moved to Bakery: Waiting", subjects)
         self.assertFalse([s for s in subjects if "Draft" in s])
+        # Bakery's Secretary learns that one waits for Bakery's meeting
+        self.assertEqual(
+            {
+                m.subject
+                for m in mail.outbox
+                if m.to == ["sam@example.com"] and m.subject.startswith("Moved")
+            },
+            {"Moved to Bakery: Waiting"},
+        )
 
         # Also changing what stays, or without a role in Bakery: a conflict
         # in Kitchen, the changes of Cook still open to drop them
