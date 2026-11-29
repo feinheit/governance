@@ -16,7 +16,7 @@ from django.utils.translation import deactivate_all
 from governance import cli_version
 from governance.accounts.models import APIToken, User
 from governance.meetings.models import AgendaItem, Meeting, Tension
-from governance.proposals.models import Proposal
+from governance.proposals.models import Proposal, Response as ProposalResponse
 from governance.roles.models import (
     Accountability,
     Assignment,
@@ -1096,6 +1096,23 @@ class CLITest(TestCase):
         )
         Note.objects.create(role=baker, title="Recipes", body=f"From {mention}")
         Metric.objects.create(role=baker, description=f"Loaves for {mention}")
+        published = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            role=self.cook,
+            tension="Rolls",
+            status=Proposal.PUBLISHED,
+            created_at=timezone.now(),
+            published_at=timezone.now(),
+            instructions=proposal.instructions,
+        )
+        ProposalResponse.objects.create(
+            proposal=published,
+            user=User.objects.create_user("bob@example.com", full_name="Bob"),
+            kind=ProposalResponse.COMMENT,
+            # A role only the response mentions
+            text=f"Ask @[Old dishes](role:{baker.pk})",
+        )
 
         for args, texts in [
             (("roles", "show", baker.pk), ["Bread for @Cook", "Flour for @Cook"]),
@@ -1112,6 +1129,7 @@ class CLITest(TestCase):
             (("links", "list", baker.pk), ["By @Cook"]),
             (("notes", "list", baker.pk), ["From @Cook"]),
             (("metrics", "list", baker.pk), ["Loaves for @Cook"]),
+            (("proposals", "show", published.pk), ["Ask @Baker"]),
         ]:
             with self.subTest(args=args):
                 output = self.gov(*args).output
