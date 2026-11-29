@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from governance.accounts.models import User
 from governance.meetings.models import AgendaItem, Meeting
+from governance.proposals.instructions import adopt
 from governance.proposals.models import Proposal
 from governance.proposals.process import adopt_due_proposals
 from governance.roles.models import Accountability, Assignment, Policy, Role
@@ -404,6 +405,40 @@ class ProcessingTest(TestCase):
         published.refresh_from_db()
         self.assertEqual(published.status, Proposal.PUBLISHED)
         self.assertGreater(published.deadline, timezone.now() + dt.timedelta(days=1))
+
+    def test_removed_conflicting(self):
+        """An async proposal removed from the agenda after a conflicting
+        change was adopted goes back to its proposer's draft, like a
+        published one would have at the adoption"""
+        published = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Async",
+            status=Proposal.PUBLISHED,
+            created_at=timezone.now(),
+            published_at=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=2),
+            instructions=self.proposal.instructions,
+            names=self.proposal.names,
+        )
+        self.client.force_login(self.bob)  # The secretary
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
+        )
+        adopt(self.proposal)
+        mail.outbox.clear()
+        item = self.meeting.agenda_items.get(proposal=published)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f"/agenda/{item.pk}/remove/")
+        published.refresh_from_db()
+        self.assertEqual(
+            (published.status, published.deadline, published.conflicting),
+            (Proposal.DRAFT, None, True),
+        )
+        self.assertEqual(
+            {m.subject for m in mail.outbox}, {"Conflict in Kitchen: Async"}
+        )
 
     def test_affected_roles_follow_the_amendments(self):
         """Proposals brought into or amended in a meeting show as pending on

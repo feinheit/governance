@@ -39,7 +39,7 @@ from governance.proposals.describe import summarize
 from governance.proposals.drafting import can_edit
 from governance.proposals.instructions import consequences, problems
 from governance.proposals.models import Proposal, Response
-from governance.proposals.process import current_responses
+from governance.proposals.process import current_responses, recheck_conflicts
 from governance.proposals.views import (
     annotate_changes,
     drafting_context,
@@ -746,6 +746,10 @@ def agenda_remove(request, pk):
             proposal.published_at = proposal.deadline = None
         proposal.meeting = None
         proposal.save(update_fields=["status", "meeting", "published_at", "deadline"])
+        if proposal.status == Proposal.PUBLISHED:
+            # A conflicting change adopted while on the agenda only marked
+            # it: published, it's its proposer's draft again
+            recheck_conflicts(only=[proposal])
     item.delete()
     return redirect(item.meeting)
 

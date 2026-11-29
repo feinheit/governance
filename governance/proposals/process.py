@@ -273,14 +273,15 @@ def retract(proposal):
     transaction.on_commit(partial(mails.proposal_retracted, proposal))
 
 
-def recheck_conflicts(adopted=None):
+def recheck_conflicts(adopted=None, only=None):
     """After adopting a proposal (and daily, also for changes outside
     proposals, e.g. a role's policies for its domains): the open proposals which can't be adopted
     like this anymore, but could when last saved (``had_problems``), are marked as conflicting (lists and pages show it,
     decided 2026-11-13), published ones go back to their proposer's draft
     right away (their consents were to a proposal which can't pass) and
     the circle learns why; saving them merged with the current structure
-    clears it (``Proposal.save()``)"""
+    clears it (``Proposal.save()``); ``only`` the given proposals, e.g.
+    one back in the async process after leaving a meeting's agenda"""
     open_proposals = (
         Proposal.objects
         .filter(status__in=[Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING])
@@ -289,6 +290,8 @@ def recheck_conflicts(adopted=None):
     )
     if adopted is not None:
         open_proposals = open_proposals.exclude(pk=adopted.pk)
+    if only is not None:
+        open_proposals = open_proposals.filter(pk__in=[p.pk for p in only])
     for proposal in open_proposals:
         found = problems(proposal)
         if found and proposal.status == Proposal.PUBLISHED:
