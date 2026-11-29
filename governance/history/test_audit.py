@@ -274,3 +274,144 @@ class ChangesRightAwayTest(AuditTestCase):
         # Assigned and unassigned the same day: neither shows
         self.assertNotIn((cook, "assigned"), kinds())
         self.assertNotIn((facilitator, "assigned"), kinds())
+
+
+class MovedOutAndBackTest(AuditTestCase):
+    def test_circle_turning_back_and_again(self):
+        """A circle's last role moved out turns it back into a role, moved
+        in again days later it's a circle again: the history of each day,
+        its core roles removed and new ones added, the role's meetings of
+        each circle while it was there"""
+        import time_machine
+
+        from governance.history.models import Change
+        from governance.history.update import update_changes
+        from governance.meetings.models import Meeting
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+
+        days = [dt.date(2026, 10, day) for day in [1, 2, 3]]
+        last = [0]
+
+        def on(day):
+            """Moves the audit rows written since to noon of ``day``"""
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE audit_logged_actions SET created_at = %s"
+                    " WHERE event_id > %s",
+                    [
+                        timezone.make_aware(dt.datetime.combine(day, dt.time(12))),
+                        last[0],
+                    ],
+                )
+                cursor.execute(
+                    "SELECT COALESCE(MAX(event_id), 0) FROM audit_logged_actions"
+                )
+                last[0] = cursor.fetchone()[0]
+
+        def noon(day):
+            return time_machine.travel(
+                timezone.make_aware(dt.datetime.combine(day, dt.time(12))), tick=False
+            )
+
+        ada = User.objects.create_user("ada@example.com")
+        with noon(days[0]):
+            kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+            kitchen.create_core_roles()
+            bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+            bakery.create_core_roles()
+            first_core = set(bakery.roles.values_list("pk", flat=True))
+            baker = Role.objects.create(name="Baker", circle=bakery)
+            Assignment.objects.create(role=baker, user=ada, starts_on=days[0])
+        on(days[0])
+
+        def move(instruction):
+            adopt(
+                Proposal.objects.create(
+                    circle=kitchen,
+                    proposer=ada,
+                    tension="Moving",
+                    created_at=timezone.now(),
+                    instructions=[instruction],
+                )
+            )
+
+        with noon(days[1]):
+            move({
+                "op": "move",
+                "path": f"/roles/{baker.pk}",
+                "from": f"/circles/{bakery.pk}/roles/{baker.pk}",
+            })
+        on(days[1])
+        with noon(days[2]):
+            move({
+                "op": "move",
+                "path": f"/roles/{bakery.pk}/supporting_circle/roles/{baker.pk}",
+                "from": f"/roles/{baker.pk}",
+            })
+        on(days[2])
+        bakery.refresh_from_db()
+        second_core = set(
+            bakery.roles.active().exclude(pk=baker.pk).values_list("pk", flat=True)
+        )
+        self.assertTrue(bakery.is_circle)
+        self.assertFalse(first_core & second_core)
+
+        with noon(days[2]):
+            update_changes()
+        for day, is_circle, circle, core in [
+            (days[0], True, bakery.pk, first_core),
+            (days[1], False, kitchen.pk, set()),
+            (days[2], True, bakery.pk, second_core),
+        ]:
+            with self.subTest(day=day):
+                roles = structure_on(day)["roles"]
+                self.assertEqual(roles[str(bakery.pk)]["is_circle"], is_circle)
+                self.assertEqual(roles[str(baker.pk)]["circle"], circle)
+                self.assertEqual(
+                    {
+                        int(pk)
+                        for pk, r in roles.items()
+                        if r["circle"] == bakery.pk and r["core_role"]
+                    },
+                    core,
+                )
+        changes = {
+            (c.date, c.role_id, c.action, c.old, c.new)
+            for c in Change.objects.filter(subject="")
+        }
+        for change in [
+            (days[1], bakery.pk, "role", "", ""),
+            (days[2], bakery.pk, "circle", "", ""),
+            (days[1], baker.pk, "moved", bakery.pk, kitchen.pk),
+            (days[2], baker.pk, "moved", kitchen.pk, bakery.pk),
+            *(
+                (days[1], pk, "removed", name, "")
+                for pk, name in Role.objects.filter(pk__in=first_core).values_list(
+                    "pk", "name"
+                )
+            ),
+            *(
+                (days[2], pk, "added", "", name)
+                for pk, name in Role.objects.filter(pk__in=second_core).values_list(
+                    "pk", "name"
+                )
+            ),
+        ]:
+            with self.subTest(change=change):
+                self.assertIn(change, changes)
+
+        meetings = [
+            Meeting.objects.create(
+                circle=circle,
+                kind=Meeting.TACTICAL,
+                started_at=timezone.make_aware(dt.datetime.combine(day, dt.time(9))),
+                ended_at=timezone.make_aware(dt.datetime.combine(day, dt.time(10))),
+            )
+            for circle, day in [
+                (kitchen, days[1]),
+                (bakery, days[0]),
+                (bakery, days[2]),
+            ]
+        ]
+        self.assertEqual(set(Meeting.objects.of_role(baker)), set(meetings))
