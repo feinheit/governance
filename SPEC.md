@@ -409,7 +409,10 @@ each), and who requested one takes it back with "no objection"
 consent`): once no request remains it's published again, adopted at
 once when everybody consented, else by the hourly task after the
 deadline, which moves by the time it waited (the period continues where
-the first request stopped it); everybody who got it learns it's async
+the first request stopped it, `Proposal.async_paused_at`, set only by a
+request, not by a failed adoption, cleared once the proposal is on any
+agenda: a meeting may have amended it, and never shown, it mustn't tell
+who requested it); everybody who got it learns it's async
 again, they may have relied on the request; taken back concerns aren't
 shown anymore; one a change adopted while it waited conflicts with goes
 back to its proposer's draft instead, like a published one. How many requested a meeting isn't shown (page, API,

@@ -216,8 +216,12 @@ def respond(proposal, user, kind, text=""):
     transaction.on_commit(partial(mails.response_given, response))
     if taking_back:
         back_to_async(proposal)
-    elif kind in {Response.MEETING, Response.OBJECTION}:
-        to_meeting(proposal)
+    elif kind in {Response.MEETING, Response.OBJECTION} and to_meeting(proposal):
+        # A request stopped the async period (not a failed adoption)
+        proposal.async_paused_at = proposal.waiting_since
+        Proposal.objects.filter(pk=proposal.pk).update(
+            async_paused_at=proposal.async_paused_at
+        )
     elif kind == Response.CONSENT and everybody_consented(proposal):
         try_adopting(proposal)
     return response
@@ -230,7 +234,7 @@ def response_kinds(proposal, user):
     agenda yet others request a meeting too and who requested one takes it
     back with a consent (decided 2026-11-29). With its status and meeting in
     the database (``respond()`` locked it)."""
-    status, meeting_id = Proposal.objects.values_list("status", "meeting").get(
+    status, paused = Proposal.objects.values_list("status", "async_paused_at").get(
         pk=proposal.pk
     )
     if status == Proposal.PUBLISHED:
@@ -240,7 +244,8 @@ def response_kinds(proposal, user):
     if status != Proposal.IN_MEETING:
         return []
     kinds = [Response.COMMENT]
-    if meeting_id or not proposal.published_at or user.pk == proposal.proposer_id:
+    if paused is None or user.pk == proposal.proposer_id:
+        # Not stopped by a request, or on an agenda since
         return kinds
     position = positions(proposal).get(user.pk)
     if position is not None and position.kind == Response.MEETING:
@@ -274,15 +279,25 @@ def back_to_async(proposal):
         return
     # The time it waited doesn't count: the period continues where the
     # first request stopped it (decided 2026-11-29)
+    paused = Proposal.objects.values_list("async_paused_at", flat=True).get(
+        pk=proposal.pk
+    )
+    if paused is None:
+        return
     deadline = proposal.deadline
-    if deadline and proposal.waiting_since and proposal.waiting_since < deadline:
-        deadline = timezone.now() + (deadline - proposal.waiting_since)
+    if deadline and paused < deadline:
+        deadline = timezone.now() + (deadline - paused)
     if not Proposal.objects.filter(
-        pk=proposal.pk, status=Proposal.IN_MEETING, meeting=None
-    ).update(status=Proposal.PUBLISHED, waiting_since=None, deadline=deadline):
+        pk=proposal.pk, status=Proposal.IN_MEETING, async_paused_at__isnull=False
+    ).update(
+        status=Proposal.PUBLISHED,
+        waiting_since=None,
+        async_paused_at=None,
+        deadline=deadline,
+    ):
         return
     proposal.status = Proposal.PUBLISHED
-    proposal.waiting_since = None
+    proposal.waiting_since = proposal.async_paused_at = None
     proposal.deadline = deadline
     # A change adopted while it waited conflicts with it: its proposer's
     # draft, like a published one at the adoption
@@ -551,6 +566,7 @@ def recheck_conflicts(adopted=None, only=None):
                 published_at=None,
                 deadline=None,
                 responses_since=timezone.now(),
+                async_paused_at=None,
                 conflicting=True,
             ):
                 transaction.on_commit(

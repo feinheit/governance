@@ -102,11 +102,11 @@ class ProcessTest(TestCase):
         requested one changes their mind while it isn't on an agenda: once no
         request remains, it's published again, the time it waited doesn't
         count against its deadline, everybody who got it learns it (decided
-        2026-11-29); not once on an agenda. How many requested a meeting
-        isn't shown: nobody relies on others' requests."""
+        2026-11-29); not once on an agenda (test_no_take_back_after_an_agenda).
+        How many requested a meeting isn't shown: nobody relies on others'
+        requests."""
         from django.core import mail
 
-        from governance.meetings.models import AgendaItem, Meeting
         from governance.proposals.process import response_summary
 
         zoe = User.objects.create_user("zoe@example.com", full_name="Zoe")
@@ -158,29 +158,50 @@ class ProcessTest(TestCase):
         with time_machine.travel(NOW + dt.timedelta(days=5, minutes=1), tick=False):
             self.assertEqual(adopt_due_proposals(), [proposal])
 
-        # Not once it's on an agenda: the meeting handles it
-        other = publish(
-            Proposal.objects.create(
-                circle=self.kitchen,
-                role=self.cook,
-                proposer=self.ada,
-                tension="Soup",
-                created_at=timezone.now(),
-                instructions=[
-                    {"op": "add", "path": "/roles/n1"},
-                    {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
-                ],
-            )
-        )
-        respond(other, self.bob, Response.MEETING)
+    def test_no_take_back_after_an_agenda(self):
+        """Requests and taking them back only until the proposal was on an
+        agenda (a meeting may have processed and amended it, consents were
+        to another version), and only when a request stopped the async
+        period, not a failed adoption; who requested it isn't shown"""
+        from governance.meetings.activity import end_meeting
+        from governance.meetings.models import Meeting
+        from governance.proposals.process import response_kinds
+
+        zoe = User.objects.create_user("zoe@example.com", full_name="Zoe")
+        for user in [self.eve, zoe]:
+            Assignment.objects.create(role=self.cook, user=user)
+        proposal = publish(self.proposal())
+        respond(proposal, self.bob, Response.MEETING)
+        self.client.force_login(zoe)
+        self.assertNotContains(self.client.get(proposal.get_absolute_url()), "Bob")
         meeting = Meeting.objects.create(
             circle=self.kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
         )
-        AgendaItem.objects.create(meeting=meeting, proposal=other, position=1)
-        Proposal.objects.filter(pk=other.pk).update(meeting=meeting)
-        other.refresh_from_db()
-        with self.assertRaises(ProposalError):
-            respond(other, self.bob, Response.CONSENT)
+        self.client.force_login(self.ada)
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/add/", {"proposal": proposal.pk}
+        )
+        end_meeting(meeting)
+        proposal.refresh_from_db()
+        self.assertEqual(response_kinds(proposal, self.bob), [Response.COMMENT])
+        # Also added to another one and removed
+        other = Meeting.objects.create(
+            circle=self.kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        self.client.post(f"/meetings/{other.pk}/agenda/add/", {"proposal": proposal.pk})
+        self.client.post(f"/agenda/{other.agenda_items.get().pk}/remove/")
+        proposal.refresh_from_db()
+        self.assertEqual(response_kinds(proposal, self.bob), [Response.COMMENT])
+        self.assertEqual(response_kinds(proposal, zoe), [Response.COMMENT])
+
+        # Waiting because it couldn't be adopted async: nothing to take back
+        failed = publish(self.proposal())
+        Assignment.objects.filter(user=self.ada).delete()
+        with time_machine.travel(NOW + dt.timedelta(days=2, minutes=1), tick=False):
+            adopt_due_proposals()
+        failed.refresh_from_db()
+        self.assertEqual(failed.status, Proposal.IN_MEETING)
+        self.assertEqual(response_kinds(failed, self.bob), [Response.COMMENT])
 
     def test_request_taken_back_after_a_conflict(self):
         """A change adopted while the proposal waited conflicts with it:

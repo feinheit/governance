@@ -137,6 +137,12 @@ class Proposal(models.Model):
     )
     created_at = models.DateTimeField(_("created at"))
     published_at = models.DateTimeField(_("published at"), null=True, blank=True)
+    # When a member's request for a meeting stopped the async period:
+    # others request one too and requesters take theirs back while it's set
+    # (until the proposal is on an agenda), the deadline moves by the time
+    # since (process.back_to_async(), decided 2026-11-29); never shown, it
+    # mustn't tell who requested it
+    async_paused_at = models.DateTimeField(_("async paused at"), null=True, blank=True)
     # The responses since count (process.current_responses()): published,
     # or taken back to its draft, the circle starts over
     responses_since = models.DateTimeField(_("responses since"), null=True, blank=True)
@@ -264,9 +270,9 @@ class Proposal(models.Model):
     def save(self, *args, **kwargs):
         # How long it waits for a meeting (expire_waiting()), from the
         # moment it starts; the end of a meeting it was on restarts it
-        waiting = self.waiting_since
+        waiting, paused = self.waiting_since, self.async_paused_at
         if self.status != self.IN_MEETING:
-            self.waiting_since = None
+            self.waiting_since = self.async_paused_at = None
         elif self.waiting_since is None:
             self.waiting_since = timezone.now()
         update_fields = kwargs.get("update_fields")
@@ -284,6 +290,8 @@ class Proposal(models.Model):
                 )
         if self.waiting_since != waiting and update_fields:
             kwargs["update_fields"] = {*kwargs["update_fields"], "waiting_since"}
+        if self.async_paused_at != paused and update_fields:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "async_paused_at"}
         changed = self._state.adding or self.instructions != getattr(
             self, "_saved_instructions", None
         )

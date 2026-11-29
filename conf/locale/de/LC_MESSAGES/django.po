@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 15:32+0100\n"
+"POT-Creation-Date: 2026-11-29 15:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1467,6 +1467,10 @@ msgstr "Status"
 #: governance/proposals/models.py
 msgid "published at"
 msgstr "veröffentlicht"
+
+#: governance/proposals/models.py
+msgid "async paused at"
+msgstr "asynchron pausiert seit"
 
 #: governance/proposals/models.py
 msgid "responses since"

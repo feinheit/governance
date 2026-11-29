@@ -715,8 +715,13 @@ def agenda_add(request, pk):
             # async proposal's acceptance period ends
             proposal.status = Proposal.IN_MEETING
         proposal.meeting = meeting
+        # On an agenda: no more requests or taking them back, the meeting
+        # may amend it (process.response_kinds())
+        proposal.async_paused_at = None
         proposal.save(
-            update_fields=None if proposal._state.adding else ["status", "meeting"]
+            update_fields=None
+            if proposal._state.adding
+            else ["status", "meeting", "async_paused_at"]
         )
         AgendaItem.objects.create(
             meeting=meeting,
