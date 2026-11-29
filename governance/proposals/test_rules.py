@@ -184,6 +184,37 @@ class ProblemsTest(TestCase):
         adopt(first)
         self.assertEqual(problems(second), ["Kitchen already has a role named Waiter."])
 
+    def test_added_texts_come_last(self):
+        """New accountabilities come after the existing ones, also after
+        earlier ones were removed"""
+        from governance.proposals.instructions import adopt
+        from governance.roles.models import Accountability
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        for position, text in enumerate(["Soup", "Stew", "Salad"]):
+            Accountability.objects.create(role=cook, text=text, position=position)
+        cook.accountabilities.filter(text__in=["Soup", "Stew"]).delete()
+        adopt(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=User.objects.create_user("ada@example.com"),
+                tension="Dessert",
+                created_at=timezone.now(),
+                instructions=[
+                    {
+                        "op": "add",
+                        "path": f"/roles/{cook.pk}/accountabilities/n1/description",
+                        "value": "Dessert",
+                    }
+                ],
+            )
+        )
+        self.assertEqual(
+            list(cook.accountabilities.values_list("text", flat=True)),
+            ["Salad", "Dessert"],
+        )
+
     def test_conflict_markers(self):
         """Texts with conflict markers aren't adopted, e.g. from the API"""
         from governance.proposals.instructions import problems

@@ -16,6 +16,7 @@ from contextlib import nullcontext
 from functools import partial
 
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -364,7 +365,7 @@ class Applier:
             obj = model.objects.create(
                 role=role,
                 text=value or "",
-                position=role_texts_count(model, role),
+                position=next_position(model, role),
             )
             self.created[f"{kind}/{key}"] = obj
             self.texts.append((obj, "text"))
@@ -688,8 +689,11 @@ def revert_after_meeting(meeting):
     recheck_conflicts(proposal)
 
 
-def role_texts_count(model, role):
-    return model.objects.filter(role=role).count()
+def next_position(model, role):
+    """After the role's existing texts, also when earlier ones were removed
+    (the count would put it between them)"""
+    last = model.objects.filter(role=role).aggregate(last=Max("position"))["last"]
+    return 0 if last is None else last + 1
 
 
 def replace_keys(proposal, created):
