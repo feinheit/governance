@@ -1251,8 +1251,9 @@ Deliberately not modelled:
   a proposer
   without a role in the circle couldn't comment on their own published or
   waiting proposal (now they answer, on the page and through the API);
-  open: the super-circle's Circle Lead edits a sub-circle's metrics on the
-  super-circle's page or through the API, not on the sub-circle's.
+  the super-circle's Circle Lead edits a sub-circle's metrics on the
+  sub-circle's page too (checked, a test), adds them on the
+  super-circle's like its roles' metrics.
   Round of 2026-11-29 on the decision-making process and the operational
   side over time (its bugs fixed: taking a proposal back, withdrawing it
   or adding it to the agenda while the last consent or the hourly task

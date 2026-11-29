@@ -118,6 +118,28 @@ class EditingTest(TestCase):
         self.client.post(f"/items/metrics/{metric.pk}/delete/")
         self.assertFalse(Metric.objects.exists())
 
+    def test_sub_circle_metrics_on_its_page(self):
+        """A sub-circle's metric reviewed in the super-circle: its Circle
+        Lead edits it on the sub-circle's page too, the sub-circle's Circle
+        Lead edits the whole sub-circle's"""
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        bakery.create_core_roles()
+        Assignment.objects.create(
+            role=bakery.roles.get(core_role="lead"), user=self.eve
+        )
+        reported = Metric.objects.create(role=bakery, description="Loaves sold")
+        own = Metric.objects.create(
+            role=bakery, description="Ovens hot", whole_circle=True
+        )
+        for user, editable, not_editable in [
+            (self.ada, reported, own),
+            (self.eve, own, reported),
+        ]:
+            self.client.force_login(user)
+            page = self.client.get(bakery.get_absolute_url()).content.decode()
+            self.assertIn(f"/items/metrics/{editable.pk}/", page)
+            self.assertNotIn(f"/items/metrics/{not_editable.pk}/", page)
+
     def test_checklist_items(self):
         """Anybody adds, edits and deletes them"""
         outsider = User.objects.create_user("zoe@example.com")
