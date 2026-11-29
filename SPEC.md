@@ -1378,6 +1378,19 @@ Deliberately not modelled:
   old circle's members don't count after a waiting proposal follows its
   roles into another circle (the current members' rule), its earlier
   consents of members of both circles do.
+  Round of 2026-11-29 on what pages, lists, the API, `gov`, mails and
+  the help show of the day's states (its bugs fixed: a copy adopted
+  async closed its original as adopted in a meeting; a copy left waiting
+  when its meeting ended: the original said it was on an agenda and was
+  copied again; concerns raised on the original didn't reach the
+  meeting processing its copy; decided and done: the status filters
+  follow the shown status, lists mark copies, the API's `my_response`
+  includes waiting proposals, `gov` says what taking a request back did,
+  the help's sentences on conflicts of waiting proposals and copies).
+  Open: the history and the roles' pages credit the copy's proposer
+  (whoever brought it), not the original's; "waiting for your response"
+  lists published proposals only, not waiting ones one may still request
+  a meeting on.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
