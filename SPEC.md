@@ -1392,6 +1392,19 @@ Deliberately not modelled:
   view there; "waiting for your response" lists published proposals
   only, waiting ones one may still request a meeting on are in the
   proposals' list (2026-11-29).
+  Round of 2026-11-29 on existing data and the scheduled jobs after
+  migrations 0017 to 0020 (its bugs fixed: proposals taken back and
+  brought into a meeting before showed the earlier round's responses,
+  migration 0021; "waiting for your response" compared with
+  `published_at`, which GlassFrog's published proposals may lack).
+  Left: waiting proposals requested before the deploy can't be taken
+  back (nothing recorded when the request stopped them); 0017 also reset
+  the round of drafts brought into a meeting and removed without ever
+  being published (their comments hidden, minor). The first runs after
+  the deploy may have adopted old published proposals without deadline
+  everybody consented to and marked old ones adding an existing text as
+  conflicting (published ones back to their drafts, mailed): decided
+  behaviour, checked in production.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
