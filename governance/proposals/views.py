@@ -36,14 +36,14 @@ class ResponseForm(Form):
         ),
     )
 
-    def __init__(self, *args, is_open, is_proposer=False, taking_back=False, **kwargs):
+    def __init__(self, *args, kinds, **kwargs):
         super().__init__(*args, **kwargs)
-        # In a meeting, and for the proposer: only questions and comments;
-        # who requested a meeting may take it back (process.can_take_back())
-        if taking_back:
-            self.fields["kind"].choices = Response.KIND_CHOICES[:2]
-        elif not is_open or is_proposer:
-            self.fields["kind"].choices = Response.KIND_CHOICES[:1]
+        # Those the user has (process.response_kinds()), e.g. only questions
+        # and comments for the proposer
+        self.fields["kind"].choices = [
+            choice for choice in Response.KIND_CHOICES if choice[0] in kinds
+        ]
+        if kinds == [Response.COMMENT]:
             self.fields["kind"].initial = Response.COMMENT
 
     def clean(self):
@@ -220,9 +220,7 @@ def proposal_detail(request, pk):
             or members.filter(pk=request.user.pk).exists()
         ):
             context["response_form"] = ResponseForm(
-                is_open=proposal.status == Proposal.PUBLISHED,
-                is_proposer=proposal.proposer_id == request.user.pk,
-                taking_back=process.can_take_back(proposal, request.user),
+                kinds=process.response_kinds(proposal, request.user)
             )
         context["can_withdraw"] = (
             proposal.proposer_id == request.user.pk and "amended_in" not in context
@@ -343,9 +341,7 @@ def proposal_respond(request, pk):
         return redirect(proposal)
     form = ResponseForm(
         request.POST,
-        is_open=proposal.status == Proposal.PUBLISHED,
-        is_proposer=proposal.proposer_id == request.user.pk,
-        taking_back=process.can_take_back(proposal, request.user),
+        kinds=process.response_kinds(proposal, request.user),
     )
     if not form.is_valid():
         for errors in form.errors.values():

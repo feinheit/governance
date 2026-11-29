@@ -255,10 +255,6 @@
               <dd>
                 {% blocktranslate with consents=consents others=others %}{{ consents }} of {{ others }}{% endblocktranslate %}
               </dd>
-              {% if meeting_requests %}
-                <dt>{% translate "meeting requested" %}</dt>
-                <dd>{{ meeting_requests }}</dd>
-              {% endif %}
             </dl>
             <p class="small text-body-secondary mt-2 mb-0">
               {% translate "Who responded and who didn't isn't shown. Questions and objections show their author." %}

@@ -73,9 +73,11 @@ Until the deadline the circle sets (if a policy sets one), they respond:
   goes by mail to the circle's members.
 - **discuss in a meeting**, if needed with the concern. The proposal then
   waits for the next governance meeting; you and the circle's Secretary
-  get a mail. Changed your mind? "no objection" takes the request back
-  while the proposal isn't on a meeting's agenda yet: it's async again
-  with its deadline (adopted within an hour if it has passed).
+  get a mail. Until it's on a meeting's agenda, others request a meeting
+  too (one each), don't rely on somebody else's request. Changed your
+  mind? "no objection" takes your request back; once nobody's remains,
+  it's async again, and the time it waited doesn't count against its
+  deadline. Everybody gets a mail then.
 
 When everybody else has no objection, the proposal is adopted right away,
 otherwise within an hour after the deadline ("to be adopted on"); without
@@ -85,8 +87,9 @@ hour once everybody remaining consented.
 Objections don't exist async, they're tested in the meeting: async is for
 uncontroversial changes.
 
-Consents and requests for a meeting are only counted ("3 of 7", of the
-current members), questions and concerns show their author.
+Consents are only counted ("3 of 7", of the current members), requests
+for a meeting not even that: nobody relies on others' requests.
+Questions and concerns show their author.
 
 Published proposals can't be changed: "Back to the draft" (the circle
 starts over afterwards) or "Withdraw". Both tell the circle's members by

@@ -151,13 +151,15 @@ def proposal_to_meeting(proposal, problems):
 
 
 def proposal_back_to_async(proposal):
-    """Those who requested a meeting took it back: the proposer and the
-    circle's Secretary (or who stands in), who got the requests, learn it
-    doesn't need one anymore"""
+    """Those who requested a meeting took it back: everybody who got the
+    proposal learns it's async again (they may have relied on the request),
+    with its deadline, and the circle's Secretary (or who stands in), who
+    got the requests"""
+    users = User.objects.filter(
+        Q(pk__in=everybody(proposal)) | Q(pk__in=acting_secretaries(proposal.circle))
+    )
     return send(
-        User.objects.filter(
-            Q(pk=proposal.proposer_id) | Q(pk__in=acting_secretaries(proposal.circle))
-        ),
+        users,
         lambda: (
             _(gettext_noop("No meeting needed anymore in %(circle)s: %(proposal)s"))
             % {"circle": proposal.circle, "proposal": proposal}

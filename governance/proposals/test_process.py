@@ -98,38 +98,63 @@ class ProcessTest(TestCase):
             self.cook.save()
 
     def test_meeting_request_taken_back(self):
-        """Who requested a meeting changes their mind while the proposal
-        isn't on an agenda: once no request remains, it's published again
-        with its deadline, adopted after it like before (decided
-        2026-11-29); not by others, not once on an agenda"""
+        """Others request a meeting too while the proposal waits; who
+        requested one changes their mind while it isn't on an agenda: once no
+        request remains, it's published again, the time it waited doesn't
+        count against its deadline, everybody who got it learns it (decided
+        2026-11-29); not once on an agenda. How many requested a meeting
+        isn't shown: nobody relies on others' requests."""
         from django.core import mail
 
         from governance.meetings.models import AgendaItem, Meeting
         from governance.proposals.process import response_summary
 
-        Assignment.objects.create(role=self.cook, user=self.eve)
-        proposal = publish(self.proposal())
-        deadline = proposal.deadline
-        respond(proposal, self.bob, Response.MEETING, "Too short")
+        zoe = User.objects.create_user("zoe@example.com", full_name="Zoe")
+        for user in [self.eve, zoe]:  # Zoe doesn't respond
+            Assignment.objects.create(role=self.cook, user=user)
+        proposal = publish(self.proposal())  # Deadline in two days
+        with time_machine.travel(NOW + dt.timedelta(days=1), tick=False):
+            respond(proposal, self.bob, Response.MEETING, "Too short")
         self.assertEqual(proposal.status, Proposal.IN_MEETING)
-        # Eve didn't request it
-        with self.assertRaises(ProposalError):
-            respond(proposal, self.eve, Response.CONSENT)
-        # The page offers it to Bob
+        # Eve requests one too, and can't consent while it waits
+        self.client.force_login(self.eve)
+        page = self.client.get(proposal.get_absolute_url())
+        self.assertContains(page, 'value="meeting"')
+        self.assertNotContains(page, 'value="consent"')
+        self.assertNotContains(page, "meeting requested")
+        with time_machine.travel(NOW + dt.timedelta(days=2), tick=False):
+            respond(proposal, self.eve, Response.MEETING)
+        with self.assertRaises(ProposalError):  # Once
+            respond(proposal, self.eve, Response.MEETING)
+        # Bob changes his mind, Eve's request remains
         self.client.force_login(self.bob)
         self.assertContains(
             self.client.get(proposal.get_absolute_url()), 'value="consent"'
         )
-        with self.captureOnCommitCallbacks(execute=True):
+        with time_machine.travel(NOW + dt.timedelta(days=3), tick=False):
             respond(proposal, self.bob, Response.CONSENT)
         proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.IN_MEETING)
         # Bob's concern isn't one anymore
         self.assertFalse(response_summary(proposal)["responses"].exists())
+        # Eve too: async again, the three days it waited added to the
+        # deadline
+        mail.outbox = []
+        with (
+            time_machine.travel(NOW + dt.timedelta(days=4), tick=False),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            respond(proposal, self.eve, Response.CONSENT)
+        proposal.refresh_from_db()
         self.assertEqual(
-            (proposal.status, proposal.deadline), (Proposal.PUBLISHED, deadline)
+            (proposal.status, proposal.deadline),
+            (Proposal.PUBLISHED, NOW + dt.timedelta(days=5)),
         )
-        self.assertIn(self.ada.email, [m.to[0] for m in mail.outbox])
-        with time_machine.travel(NOW + dt.timedelta(days=2, minutes=1), tick=False):
+        self.assertEqual(
+            sorted(m.to[0] for m in mail.outbox),
+            [self.ada.email, self.bob.email, self.eve.email, zoe.email],
+        )
+        with time_machine.travel(NOW + dt.timedelta(days=5, minutes=1), tick=False):
             self.assertEqual(adopt_due_proposals(), [proposal])
 
         # Not once it's on an agenda: the meeting handles it

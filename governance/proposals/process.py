@@ -157,7 +157,6 @@ def response_summary(proposal):
         )
         .select_related("user"),
         "consents": sum(1 for r in found if r.kind == Response.CONSENT),
-        "meeting_requests": sum(1 for r in found if r.kind == Response.MEETING),
         "others": len(others),
     }
 
@@ -201,13 +200,7 @@ def respond(proposal, user, kind, text=""):
     # Locked, with its status in the database (two last consents at once);
     # comments also while it waits for a meeting
     status = locked_status(proposal)
-    taking_back = kind == Response.CONSENT and can_take_back(proposal, user)
-    if (
-        status != Proposal.PUBLISHED
-        and not taking_back
-        and (kind != Response.COMMENT or status != Proposal.IN_MEETING)
-    ):
-        raise ProposalError([_("The proposal isn't open for responses anymore.")])
+    taking_back = status == Proposal.IN_MEETING and kind == Response.CONSENT
     if kind == Response.OBJECTION:
         # Objections are tested by the facilitator, so they're raised in the
         # meeting: async, members request a meeting with their concern
@@ -215,6 +208,8 @@ def respond(proposal, user, kind, text=""):
     if user.pk == proposal.proposer_id and kind != Response.COMMENT:
         # The proposer only answers questions
         raise ProposalError([_("You don't respond to your own proposal.")])
+    if kind not in response_kinds(proposal, user):
+        raise ProposalError([_("The proposal isn't open for responses anymore.")])
     response = Response.objects.create(
         proposal=proposal, user=user, kind=kind, text=text
     )
@@ -228,17 +223,31 @@ def respond(proposal, user, kind, text=""):
     return response
 
 
-def can_take_back(proposal, user):
-    """Who requested a meeting changes their mind, while the proposal waits
-    for one and isn't on an agenda yet (decided 2026-11-29); with its
-    status and meeting in the database (``respond()`` locked it)"""
+def response_kinds(proposal, user):
+    """How the user may respond (circle members, the views check it):
+    published, consent, request a meeting or comment, the proposer only
+    comments; waiting for a meeting, comments, and while it isn't on an
+    agenda yet others request a meeting too and who requested one takes it
+    back with a consent (decided 2026-11-29). With its status and meeting in
+    the database (``respond()`` locked it)."""
     status, meeting_id = Proposal.objects.values_list("status", "meeting").get(
         pk=proposal.pk
     )
-    if status != Proposal.IN_MEETING or meeting_id or not proposal.published_at:
-        return False
+    if status == Proposal.PUBLISHED:
+        if user.pk == proposal.proposer_id:
+            return [Response.COMMENT]
+        return [Response.COMMENT, Response.CONSENT, Response.MEETING]
+    if status != Proposal.IN_MEETING:
+        return []
+    kinds = [Response.COMMENT]
+    if meeting_id or not proposal.published_at or user.pk == proposal.proposer_id:
+        return kinds
     position = positions(proposal).get(user.pk)
-    return position is not None and position.kind == Response.MEETING
+    if position is not None and position.kind == Response.MEETING:
+        kinds.append(Response.CONSENT)
+    else:
+        kinds.append(Response.MEETING)
+    return kinds
 
 
 def requests(proposal):
@@ -258,17 +267,23 @@ def standing_requests(proposal):
 
 
 def back_to_async(proposal):
-    """No request for a meeting remains: published again with its deadline,
-    adopted like before (at once when everybody consented, else by the
-    hourly task after its deadline)"""
+    """No request for a meeting remains: published again, adopted like
+    before (at once when everybody consented, else by the hourly task after
+    its deadline)"""
     if standing_requests(proposal):
         return
+    # The time it waited doesn't count: the period continues where the
+    # first request stopped it (decided 2026-11-29)
+    deadline = proposal.deadline
+    if deadline and proposal.waiting_since and proposal.waiting_since < deadline:
+        deadline = timezone.now() + (deadline - proposal.waiting_since)
     if not Proposal.objects.filter(
         pk=proposal.pk, status=Proposal.IN_MEETING, meeting=None
-    ).update(status=Proposal.PUBLISHED, waiting_since=None):
+    ).update(status=Proposal.PUBLISHED, waiting_since=None, deadline=deadline):
         return
     proposal.status = Proposal.PUBLISHED
     proposal.waiting_since = None
+    proposal.deadline = deadline
     transaction.on_commit(partial(mails.proposal_back_to_async, proposal))
     if everybody_consented(proposal):
         try_adopting(proposal)

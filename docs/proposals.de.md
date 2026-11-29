@@ -78,10 +78,12 @@ Policy eine festlegt), antworten sie:
 - **Frage oder Kommentar**: du erhältst eine Mail und beantwortest sie;
   deine Antwort geht per Mail an die Mitglieder des Kreises.
 - **im Meeting besprechen**, wenn nötig mit dem Bedenken. Der Vorschlag
-  wartet dann auf das nächste Governance Meeting; du und wer im Kreis Secretary ist, erhaltet eine Mail. Meinung geändert? "kein Einwand" nimmt
-  den Wunsch zurück, solange der Vorschlag nicht auf der Agenda eines
-  Meetings ist: er ist wieder asynchron mit seiner Frist (innert einer
-  Stunde angenommen, wenn sie vorbei ist).
+  wartet dann auf das nächste Governance Meeting; du und wer im Kreis Secretary ist, erhaltet eine Mail. Bis er auf der Agenda eines Meetings
+  ist, wünschen auch andere ein Meeting (alle einmal), verlass dich nicht
+  auf den Wunsch von jemand anderem. Meinung geändert? "kein Einwand"
+  nimmt deinen Wunsch zurück; bleibt keiner, ist er wieder asynchron, und
+  die Wartezeit zählt nicht gegen seine Frist. Alle erhalten dann eine
+  Mail.
 
 Sind alle anderen ohne Einwand, ist der Vorschlag sofort angenommen,
 sonst innert einer Stunde nach der Frist ("wird angenommen am"); ohne Frist
@@ -92,8 +94,9 @@ zugestimmt haben. Einwände gibt es
 asynchron nicht, sie werden im Meeting geprüft: asynchron ist für
 unumstrittene Änderungen.
 
-Zustimmungen und Meeting-Wünsche werden nur gezählt ("3 von 7", der
-aktuellen Mitglieder), Fragen und Bedenken stehen mit Namen.
+Zustimmungen werden nur gezählt ("3 von 7", der aktuellen Mitglieder),
+Meeting-Wünsche nicht einmal das: niemand soll sich auf die Wünsche
+anderer verlassen. Fragen und Bedenken stehen mit Namen.
 
 Veröffentlichte Vorschläge lassen sich nicht ändern: "Zurück zum Entwurf"
 (der Kreis beginnt danach von vorne) oder "Zurückziehen". Beides erfahren

@@ -79,7 +79,6 @@ class ResponsesOut(Schema):
     questions and concerns with their author"""
 
     consents: int
-    meeting_requests: int
     others: int
     entries: list[ResponseOut]
 
@@ -186,7 +185,6 @@ def responses_out(proposal):
     summary = process.response_summary(proposal)
     return {
         "consents": summary["consents"],
-        "meeting_requests": summary["meeting_requests"],
         "others": summary["others"],
         "entries": [
             {
@@ -319,9 +317,7 @@ def proposal_respond(request, pk: int, data: ResponseIn):
         raise HttpError(403, "Only the circle's members respond.")
     form = ResponseForm(
         {"kind": data.kind, "text": data.text},
-        is_open=proposal.status == Proposal.PUBLISHED,
-        is_proposer=proposal.proposer_id == request.user.pk,
-        taking_back=process.can_take_back(proposal, request.user),
+        kinds=process.response_kinds(proposal, request.user),
     )
     if not form.is_valid():
         return Status(

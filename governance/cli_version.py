@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 
 
 # Raise this when the API changes in ways older CLIs cannot handle
-MINIMUM = (0, 13, 0)
+MINIMUM = (0, 34, 0)  # The responses without meeting_requests
 # Where gov is installed from and documented
 INSTALL = "git+https://github.com/feinheit/governance#subdirectory=cli"
 README_URL = "https://github.com/feinheit/governance/tree/main/cli#readme"

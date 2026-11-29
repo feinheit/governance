@@ -395,21 +395,26 @@ domain policies and elections around the process (`locking_structure`,
 POSTs take it before loading anything, the request's transaction holds
 it, `ATOMIC_REQUESTS`).
 Only circle members respond (also no admins outside the circle).
-Responses are anonymous: consents and requests are only counted ("3 of 7
-without objection"; current members only, not people who left since,
+Responses are anonymous: consents are only counted ("3 of 7
+without objection", requests not even that, see below; current members only, not people who left since,
 decided 2026-11-07); questions and concerns show their author because they
 are answered and discussed with them. A published proposal can't be
 edited: the proposer takes it back to its draft (responses since
 republishing count, `Proposal.responses_since`, also when the draft is
 brought into a meeting or went back to its draft otherwise) or withdraws it, not while its meeting runs (the
-secretary discards it there, decided 2026-11-07). Who requested a
-meeting takes it back with "no objection" while the proposal isn't on an
-agenda (`process.can_take_back()`, also through the API and `gov
-proposals consent`): without other requests it's published again with
-its deadline, adopted at once when everybody consented, else by the
-hourly task after the deadline; the concern isn't shown anymore
-(decided 2026-11-29: people change their minds; only the requester, a
-proposal waiting because it couldn't be adopted async stays). Somebody leaving the circle doesn't adopt a proposal early, even when
+secretary discards it there, decided 2026-11-07). While a proposal
+waits for a meeting and isn't on an agenda, others request one too (once
+each), and who requested one takes it back with "no objection"
+(`process.response_kinds()`, also through the API and `gov proposals
+consent`): once no request remains it's published again, adopted at
+once when everybody consented, else by the hourly task after the
+deadline, which moves by the time it waited (the period continues where
+the first request stopped it); everybody who got it learns it's async
+again, they may have relied on the request; taken back concerns aren't
+shown anymore. How many requested a meeting isn't shown (page, API,
+`gov` 0.34, `MINIMUM`): nobody relies on others' requests (decided
+2026-11-29: people change their minds; a proposal waiting because it
+couldn't be adopted async stays). Somebody leaving the circle doesn't adopt a proposal early, even when
 everybody remaining has consented: it waits for its deadline like
 announced (decided 2026-11-06); without deadline the hourly task adopts
 it once everybody remaining consented (decided 2026-11-29). Role and policy pages show pending
@@ -750,8 +755,10 @@ the proposer's answers to everybody who got the proposal (the members,
 "Everything"; an answer may matter to everybody deciding, decided
 2026-11-29), requests for
 a meeting to the proposer and the circle's Secretary (else who stands
-in), who prepares the meeting, so does taking the request back
-(`mails.proposal_back_to_async()`); consents stay silent until adopting.
+in), who prepares the meeting (also further requests while it waits);
+the last request taken back to everybody who got the proposal and the
+Secretary (`mails.proposal_back_to_async()`); consents stay silent until
+adopting.
 Not configurable, people filter their mails; the
 only setting is `User.notify_all` ("everything in all circles").
 `MAIL_COPIES`, copies of every mail to verify them, was removed once

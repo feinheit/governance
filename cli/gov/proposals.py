@@ -76,10 +76,8 @@ def echo_proposal(proposal):
                 console.print(f"    {label}: {text}")
     if responses := proposal.get("responses"):
         console.print("\nResponses", style="bold")
-        summary = f"no objection: {responses['consents']} of {responses['others']}"
-        if responses["meeting_requests"]:
-            summary += f", meeting requested: {responses['meeting_requests']}"
-        console.print(summary)
+        # How many requested a meeting isn't shown: nobody relies on others'
+        console.print(f"no objection: {responses['consents']} of {responses['others']}")
         for response in responses["entries"]:
             console.print(
                 f"\n{response['user']} ({response['label']},"
