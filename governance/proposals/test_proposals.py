@@ -400,6 +400,56 @@ class ProposalFiltersTest(TestCase):
         )
 
 
+class ResponsesSinceTest(TestCase):
+    def test_taken_back_and_into_a_meeting_before(self):
+        """Taken back to the draft and brought into a meeting before
+        responses_since existed: the earlier round's consents and requests
+        don't count, comments made since do"""
+        import datetime as dt
+        from importlib import import_module
+
+        from django.apps import apps
+
+        from governance.meetings.models import Meeting
+        from governance.proposals.models import Response
+        from governance.proposals.process import current_responses
+
+        migration = import_module(
+            "governance.proposals.migrations.0021_responses_since_waiting"
+        )
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        meeting = Meeting.objects.create(
+            circle=kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Soup",
+            created_at=timezone.now(),
+            status=Proposal.IN_MEETING,
+            meeting=meeting,
+        )
+        before = timezone.now() - dt.timedelta(days=2)
+        for kind, text, at in [
+            (Response.CONSENT, "", before),
+            (Response.MEETING, "Too hot", before + dt.timedelta(hours=1)),
+            (Response.COMMENT, "And now?", timezone.now()),
+        ]:
+            Response.objects.filter(
+                pk=Response.objects.create(
+                    proposal=proposal, user=bob, kind=kind, text=text
+                ).pk
+            ).update(created_at=at)
+        migration.forwards(apps, None)
+        proposal.refresh_from_db()
+        self.assertEqual(
+            list(current_responses(proposal).values_list("text", flat=True)),
+            ["And now?"],
+        )
+
+
 class DeleteEmptyTest(TestCase):
     def test_migration_deletes_empty_proposals(self):
         """Proposals without a tension and without changes are deleted, not
