@@ -102,6 +102,88 @@ class ProblemsTest(TestCase):
                     problems(proposal), ['Names of roles can\'t contain "]".']
                 )
 
+    def test_unique_role_names(self):
+        """Two roles of the same name in a circle are ambiguous (mentions of
+        them stay plain): adding, renaming or moving a role into a circle
+        with another one of its name is a problem, also adopted by two
+        proposals in turn; other changes of roles sharing a name aren't"""
+        from governance.proposals.instructions import adopt, problems
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        Role.objects.create(name="Baker", circle=bakery)
+        baker = Role.objects.create(name="Baker", circle=kitchen)
+
+        def adding(name):
+            return Proposal(
+                circle=kitchen,
+                instructions=[
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1/name", "value": name},
+                ],
+            )
+
+        for proposal in [
+            adding("cook"),
+            adding("Secretary"),
+            Proposal(
+                circle=kitchen,
+                instructions=[
+                    {
+                        "op": "replace",
+                        "path": f"/roles/{cook.pk}/name",
+                        "original_value": "Cook",
+                        "value": "Baker",
+                    }
+                ],
+            ),
+            Proposal(
+                circle=kitchen,
+                instructions=[
+                    {
+                        "op": "move",
+                        "path": f"/roles/{bakery.pk}/supporting_circle/roles/{baker.pk}",
+                        "from": f"/roles/{baker.pk}",
+                    }
+                ],
+            ),
+        ]:
+            with self.subTest(instructions=proposal.instructions):
+                self.assertEqual(len(problems(proposal)), 1, problems(proposal))
+        # Swapping names is fine
+        swap = Proposal(
+            circle=kitchen,
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/roles/{cook.pk}/name",
+                    "original_value": "Cook",
+                    "value": "Baker",
+                },
+                {
+                    "op": "replace",
+                    "path": f"/roles/{baker.pk}/name",
+                    "original_value": "Baker",
+                    "value": "Cook",
+                },
+            ],
+        )
+        self.assertEqual(problems(swap), [])
+        first = adding("Waiter")
+        second = adding("Waiter")
+        for proposal in [first, second]:
+            proposal.proposer = User.objects.create_user(
+                f"{len(User.objects.all())}@example.com"
+            )
+            proposal.tension = "Service"
+            proposal.created_at = timezone.now()
+            proposal.save()
+        adopt(first)
+        self.assertEqual(problems(second), ["Kitchen already has a role named Waiter."])
+
     def test_conflict_markers(self):
         """Texts with conflict markers aren't adopted, e.g. from the API"""
         from governance.proposals.instructions import problems

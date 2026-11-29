@@ -116,6 +116,9 @@ class Applier:
         # Texts set, (object, field): mentions of roles added or renamed
         # later in the proposal are linked at the end (link_mentions())
         self.texts = []
+        # Roles named or moved: their names are unique in their circle
+        # (check_names())
+        self.named = set()
 
     def problem(self, message, **kwargs):
         # Once, even if several instructions refer to the missing role
@@ -204,8 +207,29 @@ class Applier:
                 and not str(obj).strip()
             ):
                 self.problem(_("A new role or policy needs a name."))
+        self.check_names()
         if self.problems:
             raise ProposalError(self.problems)
+
+    def check_names(self):
+        """Two roles of the same name in a circle are ambiguous, mentions of
+        them stay plain (decided 2026-11-29); those which shared it before
+        (e.g. from GlassFrog) aren't a problem until renamed or moved"""
+        for role in self.named:
+            if role.circle_id is None or not role.name.strip() or role.archived_on:
+                continue
+            if (
+                Role.objects
+                .active()
+                .filter(circle=role.circle_id, name__iexact=role.name)
+                .exclude(pk=role.pk)
+                .exists()
+            ):
+                self.problem(
+                    _("%(circle)s already has a role named %(name)s."),
+                    circle=role.circle,
+                    name=role.name,
+                )
 
     def apply_one(self, instruction):
         """Applies one instruction, according to what its path refers to"""
@@ -299,6 +323,8 @@ class Applier:
         ):
             setattr(obj, field, value or "")
             obj.save(update_fields=[field])
+            if isinstance(obj, Role) and field == "name":
+                self.named.add(obj)
             if field not in {"name", "title"}:
                 self.texts.append((obj, field))
 
@@ -445,6 +471,7 @@ class Applier:
             self.shrunk.add(obj.circle)
             obj.circle = target
             obj.save(update_fields=["circle"])
+            self.named.add(obj)
         elif obj.domain_id:
             # Like the policies of roles for their domains, which get()
             # refuses: the policy stays with the role holding the domain

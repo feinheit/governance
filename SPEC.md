@@ -196,7 +196,10 @@ they may be another role's by now, and the history shows mentions with
 today's names, the role's page has its earlier ones (decided
 2026-11-28). Names of roles
 can't contain "]" (a problem of the proposal), their mentions wouldn't
-render.
+render. Nor can two active roles of a circle share a name (ignoring
+case, the core roles' too), checked for roles a proposal adds, renames
+or moves (`Applier.check_names()`): mentions of them would stay plain;
+duplicates from before stay until one is renamed (decided 2026-11-29).
 
 **Text** is light Markdown in plain textareas, no rich text editor.
 

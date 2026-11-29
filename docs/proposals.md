@@ -45,7 +45,9 @@ says so). A circle removed or turned back into a role takes its open
 proposals with it (they're withdrawn), a removed circle's running
 meeting ends; so does a removed role with the proposals for inside it.
 Removing a domain, a role or a circle archives their policies, the
-proposal lists them.
+proposal lists them. Names of roles are unique within their circle: a
+proposal adding, renaming or moving a role into a circle which already
+has a role of that name can't be adopted.
 
 The core roles (Circle Lead, Facilitator, Secretary, Circle Rep) stay as
 the constitution defines them: proposals don't add accountabilities or
