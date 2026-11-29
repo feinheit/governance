@@ -466,7 +466,10 @@ attendees, elections and the proposals processed in it set
 `active_at` (`meetings/activity.py`, signals), and meetings inactive for
 three hours end with their last activity (with the outputs mail as
 usual): hourly (`hourly_tasks`) and when
-somebody starts a meeting in the circle.
+somebody starts a meeting in the circle. Ending takes the structure's
+lock (`end_meeting()`): a meeting ends once also when two end it at the
+same moment, an adoption in it at that moment finishes first or, after
+the end, mails on its own.
 A line above every page shows the running meetings one attends (not in
 the meeting itself, not the inactive ones; `{% running_meetings %}`).
 

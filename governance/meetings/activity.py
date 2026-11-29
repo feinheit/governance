@@ -14,6 +14,7 @@ from django.db.models import Q
 from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.utils import timezone
 
+from governance.locking import lock_structure
 from governance.meetings.models import AgendaItem, Election, Meeting
 from governance.notifications import mails
 from governance.proposals.models import Proposal
@@ -51,13 +52,26 @@ def connect():
     post_save.connect(proposal_changed, sender=Proposal)
 
 
+@transaction.atomic
 def end_meeting(meeting, at=None):
     """Ends the meeting, its outputs go out by mail; a circle which lost its
-    last roles in it turns back into a role now"""
+    last roles in it turns back into a role now. Once: ending it twice at
+    the same moment (two people, somebody and the hourly task) waits for
+    the first, adopting in it too; returns whether it ended it"""
     from governance.meetings.elections import announce_elections
     from governance.meetings.tensions import return_to_inbox
     from governance.proposals.instructions import revert_after_meeting
 
+    lock_structure()
+    ended_at = (
+        Meeting.objects
+        .select_for_update()
+        .values_list("ended_at", flat=True)
+        .get(pk=meeting.pk)
+    )
+    if ended_at:
+        meeting.ended_at = ended_at
+        return False
     meeting.ended_at = at or timezone.now()
     meeting.current_item = None
     meeting.save(update_fields=["ended_at", "current_item"])
@@ -71,6 +85,7 @@ def end_meeting(meeting, at=None):
     revert_after_meeting(meeting)
     announce_elections(meeting)
     transaction.on_commit(partial(mails.meeting_ended, meeting))
+    return True
 
 
 def end_inactive_meetings(meetings=None):
@@ -83,6 +98,5 @@ def end_inactive_meetings(meetings=None):
     )
     count = 0
     for meeting in inactive:
-        end_meeting(meeting, meeting.active_at or meeting.started_at)
-        count += 1
+        count += end_meeting(meeting, meeting.active_at or meeting.started_at)
     return count

@@ -689,6 +689,9 @@ def adopt(proposal):
         .get(pk=proposal.pk)
     )
     lock_structure()
+    if proposal.meeting_id:
+        # Ended meanwhile (end_meeting() takes the lock too): mailed on its own
+        proposal.meeting.refresh_from_db(fields=["ended_at"])
     if proposal.status == Proposal.ADOPTED:
         raise ProposalError([_("The proposal has already been adopted.")])
     if proposal.status == Proposal.WITHDRAWN:

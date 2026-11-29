@@ -704,3 +704,75 @@ class TeaserTest(TestCase):
                 self.assertNotContains(response, "Pots")
                 self.assertContains(response, "A role for the dishes")
                 self.assertNotContains(response, "Names")
+
+
+class EndTwiceTest(TestCase):
+    def test_ended_once(self):
+        """Two people ending the meeting at once, or somebody and the hourly
+        task: its outputs go out once, its tensions go into the inbox once"""
+        from django.core import mail
+
+        from governance.meetings.activity import end_meeting
+        from governance.meetings.models import Tension
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=Role.objects.create(name="Cook", circle=kitchen), user=ada
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.TACTICAL,
+            started_at=timezone.now(),
+            minutes="Short",
+        )
+        meeting.attendees.add(ada)
+        AgendaItem.objects.create(meeting=meeting, label="Tea", owner=ada)
+        first, second = (
+            Meeting.objects.get(pk=meeting.pk),
+            Meeting.objects.get(pk=meeting.pk),
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            end_meeting(first)
+            end_meeting(second)
+        self.assertEqual(Tension.objects.filter(title="Tea").count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_adopted_while_ending(self):
+        """The hourly task ends the meeting while its secretary adopts a
+        proposal in it: the proposal's mail goes out on its own then"""
+        from django.core import mail
+
+        from governance.meetings.activity import end_meeting
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=Role.objects.create(name="Cook", circle=kitchen), user=ada
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Bread",
+            status=Proposal.IN_MEETING,
+            meeting=meeting,
+            created_at=timezone.now(),
+            instructions=[
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
+            ],
+        )
+        stale = Proposal.objects.select_related("meeting").get(pk=proposal.pk)
+        self.assertTrue(stale.meeting.is_running)
+        end_meeting(Meeting.objects.get(pk=meeting.pk))
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(stale)
+        self.assertTrue(any("Baker" in m.body for m in mail.outbox))
