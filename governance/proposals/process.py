@@ -284,6 +284,11 @@ def back_to_async(proposal):
     proposal.status = Proposal.PUBLISHED
     proposal.waiting_since = None
     proposal.deadline = deadline
+    # A change adopted while it waited conflicts with it: its proposer's
+    # draft, like a published one at the adoption
+    recheck_conflicts(only=[proposal])
+    if locked_status(proposal) != Proposal.PUBLISHED:
+        return
     transaction.on_commit(partial(mails.proposal_back_to_async, proposal))
     if everybody_consented(proposal):
         try_adopting(proposal)

@@ -182,6 +182,32 @@ class ProcessTest(TestCase):
         with self.assertRaises(ProposalError):
             respond(other, self.bob, Response.CONSENT)
 
+    def test_request_taken_back_after_a_conflict(self):
+        """A change adopted while the proposal waited conflicts with it:
+        taking the request back makes it its proposer's draft with the
+        conflict mail, like a published one at the adoption, not async"""
+        from django.core import mail
+
+        from governance.proposals.instructions import adopt
+
+        Assignment.objects.create(role=self.cook, user=self.eve)
+        proposal = publish(self.proposal())
+        respond(proposal, self.bob, Response.MEETING)
+        other = self.proposal()
+        other.instructions[1]["value"] = "Head cook"
+        other.save()
+        adopt(other)
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            respond(Proposal.objects.get(pk=proposal.pk), self.bob, Response.CONSENT)
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, proposal.conflicting), (Proposal.DRAFT, True)
+        )
+        self.assertEqual(
+            {m.subject for m in mail.outbox}, {"Conflict in Kitchen: Better name"}
+        )
+
     def test_comment_after_adoption(self):
         """A comment sent while the last consent adopts the proposal (the
         view checked before): refused, not on the adopted proposal"""

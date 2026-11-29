@@ -411,7 +411,8 @@ once when everybody consented, else by the hourly task after the
 deadline, which moves by the time it waited (the period continues where
 the first request stopped it); everybody who got it learns it's async
 again, they may have relied on the request; taken back concerns aren't
-shown anymore. How many requested a meeting isn't shown (page, API,
+shown anymore; one a change adopted while it waited conflicts with goes
+back to its proposer's draft instead, like a published one. How many requested a meeting isn't shown (page, API,
 `gov` 0.34, `MINIMUM`): nobody relies on others' requests (decided
 2026-11-29: people change their minds; a proposal waiting because it
 couldn't be adopted async stays). Somebody leaving the circle doesn't adopt a proposal early, even when
@@ -1300,6 +1301,16 @@ Deliberately not modelled:
 - **Django Tasks** for jobs which belong to a moment, not a schedule:
   ending a meeting when its inactivity runs out (instead of the hourly
   `end_inactive_meetings`), sending mails outside the request.
+- **Transitions of proposals in one place**, if their bugs keep coming:
+  the status changes in about a dozen functions (back to the draft,
+  withdrawing, to and back from a meeting, following, expiring,
+  conflicts, the agenda, adopting), each locking and checking on its own.
+  A `transition(proposal, to, *, from_)` with a conditional update and a
+  table of the allowed transitions, the invariants after each (published
+  without conflict, a meeting only while waiting for one, back to the
+  draft starts a new round), the diagram drawn from the table and a test
+  that the code only makes transitions the diagram shows. What we have
+  is fine for now (decided 2026-11-29).
 - **Tensions piling up** in the inboxes: only collapsed after three
   months for now; expiring them (e.g. into their owners' drafts, like
   proposals waiting for a meeting) or deleting them when it becomes a
