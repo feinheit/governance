@@ -330,7 +330,13 @@ for uncontroversial changes. The proposer only answers questions. Adopted
 when everybody else consented, or by the hourly task (`hourly_tasks`)
 after the deadline; pages and mails show the day, not a time
 (`adopted_on`: the deadline's day, unless it's after the day's last run;
-hourly since 2026-11-10, before nightly). Due proposals are
+hourly since 2026-11-10, before nightly). Requests for a meeting count
+until it's adopted, also after the deadline; one put on a meeting's
+agenda and removed unprocessed after its deadline is adopted by the next
+run: nobody requested a meeting through the app. Deadlines are the
+circle's days of 24 hours, an hour off across a change to or from
+daylight saving time, which doesn't change their day (decided
+2026-11-29). Due proposals are
 adopted in order of publication. Adopting a proposal (async or in a
 meeting) rechecks the open ones (`process.recheck_conflicts()`, also
 nightly for changes outside proposals such as domain policies, decided
@@ -1095,6 +1101,19 @@ Deliberately not modelled:
   tactical meetings don't resolve shared names (no circle);
   a running regular tactical meeting keeps the roles
   invited when it started.
+  Round of 2026-11-29 on time and the scheduled jobs (its bugs fixed: a
+  Circle Rep's election corrected after midnight left the circle's role
+  in the super-circle to the person corrected away for a day and a gap
+  for the previous Rep, the API's `adopted_on` of proposals in meetings
+  or decided, the tokens' times in UTC, a mail failing stopped the job,
+  a meeting ended twice at once, an adoption while its meeting ended
+  sent no mail, a role moved in by a meeting past midnight didn't list
+  it; decided: late requests for a meeting count, removed from the
+  agenda after the deadline is adopted, Mondays' reminders stay
+  Mondays', deadlines across DST stay). Its risk, open: the history's
+  changes of days before yesterday are only recomputed by corrections
+  of elections (`update_today(since=)`), not by other changes rewriting
+  earlier days.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
