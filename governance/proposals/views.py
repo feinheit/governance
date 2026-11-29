@@ -213,8 +213,12 @@ def proposal_detail(request, pk):
     if proposal.status in {Proposal.PUBLISHED, Proposal.IN_MEETING}:
         members = circle_members(proposal.circle)
         context |= {"show_responses": True} | process.response_summary(proposal)
-        # Circle members only, also no admins outside it (5.3)
-        if members.filter(pk=request.user.pk).exists():
+        # Circle members only, also no admins outside it (5.3); the
+        # proposer answers questions also after leaving its roles
+        if (
+            proposal.proposer_id == request.user.pk
+            or members.filter(pk=request.user.pk).exists()
+        ):
             context["response_form"] = ResponseForm(
                 is_open=proposal.status == Proposal.PUBLISHED,
                 is_proposer=proposal.proposer_id == request.user.pk,
@@ -327,7 +331,9 @@ def proposal_withdraw(request, pk):
 @require_POST
 def proposal_respond(request, pk):
     proposal = get_object_or_404(Proposal.objects.exclude(status=Proposal.DRAFT), pk=pk)
-    if not is_member(request.user, proposal.circle):
+    if proposal.proposer_id != request.user.pk and not is_member(
+        request.user, proposal.circle
+    ):
         raise PermissionDenied
     if proposal.status not in {Proposal.PUBLISHED, Proposal.IN_MEETING}:
         # Adopted or withdrawn while the page was open

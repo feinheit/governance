@@ -312,7 +312,10 @@ def proposal_respond(request, pk: int, data: ResponseIn):
         Proposal.objects.filter(status__in=[Proposal.PUBLISHED, Proposal.IN_MEETING]),
         pk=pk,
     )
-    if not is_member(request.user, proposal.circle):
+    # The proposer answers questions also after leaving its roles
+    if proposal.proposer_id != request.user.pk and not is_member(
+        request.user, proposal.circle
+    ):
         raise HttpError(403, "Only the circle's members respond.")
     form = ResponseForm(
         {"kind": data.kind, "text": data.text},

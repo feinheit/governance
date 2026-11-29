@@ -1248,10 +1248,10 @@ Deliberately not modelled:
   copied the circle and role also after the roles moved or the role
   ended (now it follows the roles like open drafts, `follow()`, and
   leaves the role to choose when the proposer doesn't hold it anymore);
-  open: a proposer
-  without a role in the circle can't comment on their own published or
-  waiting proposal (`is_member`, the same on the page and in the API);
-  the super-circle's Circle Lead edits a sub-circle's metrics on the
+  a proposer
+  without a role in the circle couldn't comment on their own published or
+  waiting proposal (now they answer, on the page and through the API);
+  open: the super-circle's Circle Lead edits a sub-circle's metrics on the
   super-circle's page or through the API, not on the sub-circle's.
   Round of 2026-11-29 on the decision-making process and the operational
   side over time (its bugs fixed: taking a proposal back, withdrawing it

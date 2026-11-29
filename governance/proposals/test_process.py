@@ -305,6 +305,35 @@ class ProcessTest(TestCase):
         other.refresh_from_db()
         self.assertEqual(other.status, Proposal.WITHDRAWN)
 
+    def test_proposer_without_role_answers(self):
+        """The proposer answers questions on their own proposal also after
+        leaving the circle's roles, on the page and through the API"""
+        proposal = publish(self.proposal())
+        respond(proposal, self.bob, Response.COMMENT, "Why Chef?")
+        Assignment.objects.filter(user=self.ada).update(
+            ends_on=timezone.localdate() - dt.timedelta(days=1)
+        )
+        self.client.force_login(self.ada)
+        self.assertContains(
+            self.client.get(proposal.get_absolute_url()), 'value="comment"'
+        )
+        self.client.post(
+            f"/proposals/{proposal.pk}/respond/",
+            {"kind": "comment", "text": "Shorter."},
+        )
+        response = self.client.post(
+            f"/api/proposals/{proposal.pk}/responses/",
+            {"kind": "comment", "text": "And clearer."},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(
+                proposal.responses.filter(user=self.ada).values_list("text", flat=True)
+            ),
+            ["Shorter.", "And clearer."],
+        )
+
     def test_only_members_respond(self):
         """Only circle members request a meeting or consent (5.3), admins
         who aren't members neither"""
