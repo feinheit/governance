@@ -168,7 +168,9 @@ def meetings(request, *, circle_id: int | None = None, kind: str = ""):
     meetings (``circle_id``), ``kind`` governance, tactical (regular ones) or ad_hoc"""
     queryset = Meeting.objects.exclude(started_at=None)
     if circle_id:
-        queryset = queryset.of_role(get_object_or_404(Role, pk=circle_id))
+        queryset = queryset.of_role(
+            get_object_or_404(Role.objects.with_inside(), pk=circle_id)
+        )
     if kind == "ad_hoc":
         queryset = queryset.filter(kind=Meeting.TACTICAL, circle=None)
     elif kind == Meeting.TACTICAL:  # Regular ones, like the page

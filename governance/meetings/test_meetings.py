@@ -84,6 +84,13 @@ class MeetingsTest(TestCase):
                 [m["id"] for m in self.client.get(f"{api}&kind={kind}").json()],
                 meetings,
             )
+        # Core roles have no meetings of their own, like the page
+        secretary = self.kitchen.roles.get(core_role="secretary")
+        for url in [
+            f"/roles/{secretary.pk}/meetings/",
+            f"/api/meetings/?circle_id={secretary.pk}",
+        ]:
+            self.assertEqual(self.client.get(url).status_code, 404)
         # A badge of their own, the meeting's page says it too
         self.assertContains(
             response,
