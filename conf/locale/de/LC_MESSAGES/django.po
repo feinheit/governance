@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 16:10+0100\n"
+"POT-Creation-Date: 2026-11-29 17:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3304,6 +3304,11 @@ msgstr "Unverändert angenommen in <a href=\"%(meeting_url)s\">%(meeting)s</a>, 
 #, python-format
 msgid "A copy is on the agenda of <a href=\"%(meeting_url)s\">%(meeting)s</a> (<a href=\"%(url)s\">the copy</a>)."
 msgstr "Eine Kopie ist auf der Agenda von <a href=\"%(meeting_url)s\">%(meeting)s</a> (<a href=\"%(url)s\">die Kopie</a>)."
+
+#: governance/templates/proposals/proposal_detail.html
+#, python-format
+msgid "A copy waits for a meeting (<a href=\"%(url)s\">the copy</a>)."
+msgstr "Eine Kopie wartet auf ein Meeting (<a href=\"%(url)s\">die Kopie</a>)."
 
 #: governance/templates/proposals/proposal_detail.html
 msgid "copy of the proposal by"

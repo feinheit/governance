@@ -808,7 +808,13 @@ def adopt(proposal):
     # the same changes: the original is adopted as it (whatever the author
     # and tension), not a conflict (decided 2026-11-29)
     original = proposal.copied_from
-    unchanged = original is not None and original.instructions == proposal.instructions
+    unchanged = (
+        original is not None
+        # In a meeting (item_adopt() sets it), not published and adopted
+        # async after leaving the agenda: then it's a change like others
+        and proposal.meeting_id is not None
+        and original.instructions == proposal.instructions
+    )
     # Who is affected, before roles are removed or moved away
     before = list(members(proposal.circle).values_list("pk", flat=True))
     # The names of what it changes as of now, not of when it was drafted:

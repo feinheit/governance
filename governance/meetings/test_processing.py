@@ -314,6 +314,94 @@ class ProcessingTest(TestCase):
             item.proposal.pk,
         )
 
+    def original(self):
+        """Eve's published proposal, the agenda empty"""
+        self.item.delete()
+        self.proposal.delete()
+        return Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Better name",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            responses_since=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=4),
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/roles/{self.cook.pk}/name",
+                    "original_value": "Cook",
+                    "value": "Chef",
+                }
+            ],
+            names={f"roles/{self.cook.pk}": "Cook"},
+        )
+
+    def test_copy_adopted_async(self):
+        """A copy removed from the agenda, published and adopted async: its
+        original conflicts like with any change, only a meeting adopting
+        the copy adopts the original"""
+        from governance.proposals.models import Response
+        from governance.proposals.process import publish, respond
+
+        original = self.original()
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
+        )
+        copy = original.copies.get()
+        self.client.post(f"/agenda/{self.meeting.agenda_items.get().pk}/remove/")
+        copy.refresh_from_db()
+        publish(copy)
+        for user in [self.ada, self.eve]:
+            respond(copy, user, Response.CONSENT)
+        copy.refresh_from_db()
+        original.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.ADOPTED)
+        self.assertEqual(
+            (original.status, original.closed_by_copy, original.conflicting),
+            (Proposal.DRAFT, False, True),
+        )
+
+    def test_copy_left_waiting(self):
+        """The meeting ended with the copy on its agenda: the copy waits,
+        the original's page says so, the next meeting doesn't copy the
+        original again; concerns raised on the original show when the
+        meeting processes the copy"""
+        from governance.meetings.activity import end_meeting
+        from governance.proposals.models import Response
+        from governance.proposals.process import respond
+
+        original = self.original()
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
+        )
+        copy = original.copies.get()
+        # Ada's concern about the original, the meeting processing the copy
+        # shows it
+        respond(original, self.ada, Response.MEETING, "Too fancy")
+        item = self.meeting.agenda_items.get()
+        self.client.post(f"/agenda/{item.pk}/process/")
+        self.assertContains(
+            self.client.get(self.meeting.get_absolute_url()), "Too fancy"
+        )
+        end_meeting(self.meeting)
+        response = self.client.get(original.get_absolute_url())
+        self.assertNotContains(response, "A copy is on the agenda")
+        self.assertContains(response, "A copy waits for a meeting")
+        self.assertContains(response, copy.get_absolute_url())
+        later = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=self.bob,
+        )
+        self.client.post(f"/meetings/{later.pk}/agenda/add/", {"proposal": original.pk})
+        self.assertEqual(original.copies.count(), 1)
+
     def test_amended_copy(self):
         """A copy the meeting amended: its original conflicts, its proposer
         gets it back to merge"""

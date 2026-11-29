@@ -682,10 +682,13 @@ the copy makes it conflict (back to its proposer's draft, with the
 conflict mail; also what both add: an accountability or domain with the
 text of another one of the role, a policy with another one's title is a
 problem, `Applier.check_duplicates()`) unless the meeting changed it
-entirely; the original's page links copies on agendas, no mail (decided
-2026-11-29); a copy adopted with the original's changes (the instructions
-compared, not the author or tension, which the meeting may change)
-closes the original as adopted through it: withdrawn with
+entirely; the original's page links copies on agendas and those
+waiting for the next meeting, no mail, an original with a waiting copy
+isn't offered for agendas again (the copy is), the meeting shows the
+concerns raised on the original with the copy's (decided 2026-11-29); a copy adopted in a meeting with the original's changes (the
+instructions compared, not the author or tension, which the meeting may
+change; one adopted async after leaving the agenda is a change like
+others) closes the original as adopted through it: withdrawn with
 `closed_by_copy`, so that only the copy counts in the history and the
 roles' proposals, shown as adopted with a link to the copy (badges,
 `adopted_as` in the API and `gov`), mailed to everybody who got it, not

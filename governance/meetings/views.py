@@ -40,9 +40,8 @@ from governance.modals import is_modal
 from governance.proposals.describe import summarize
 from governance.proposals.drafting import can_edit
 from governance.proposals.instructions import consequences, problems
-from governance.proposals.models import Proposal
+from governance.proposals.models import Proposal, Response
 from governance.proposals.process import (
-    current_responses,
     follow,
     locked_status,
     requests,
@@ -247,11 +246,21 @@ def current_context(request, meeting):
             "change_groups": group_changes(changes),
             # What it proposes now, while the secretary amends it
             "summary": summarize(changes),
-            # Concerns of the members who requested the meeting
-            "concerns": current_responses(proposal)
-            .filter(pk__in=[r.pk for r in requests(proposal)])
+            # Concerns of the members who requested the meeting, for a copy
+            # also those raised on the original, which the meeting may adopt
+            # with it (process.close_original())
+            "concerns": Response.objects
+            .filter(
+                pk__in=[
+                    r.pk
+                    for p in [proposal, proposal.copied_from]
+                    if p is not None
+                    for r in requests(p)
+                ]
+            )
             .exclude(text="")
-            .select_related("user"),
+            .select_related("user")
+            .order_by("created_at"),
         }
         if can_edit(request.user, proposal):
             # The secretary amends the proposal in the meeting
@@ -645,12 +654,11 @@ def agenda_context(request, meeting):
     }
     if can_add and meeting.kind == Meeting.GOVERNANCE:
         on_agenda = [item.proposal_id for item in items if item.proposal_id]
-        # Not those whose copy is on the agenda (agenda_add())
-        on_agenda += [
-            item.proposal.copied_from_id
-            for item in items
-            if item.proposal and item.proposal.copied_from_id
-        ]
+        # Not those whose copy is on the agenda or waits for a meeting
+        # (agenda_add()): that one is brought instead
+        on_agenda += Proposal.objects.filter(
+            copies__status=Proposal.IN_MEETING
+        ).values_list("pk", flat=True)
         # One's own proposals, also async ones (re-proposed at the meeting,
         # 5.3): others ask their proposers by requesting a meeting. Those
         # running the meeting also bring others' proposals waiting for one
