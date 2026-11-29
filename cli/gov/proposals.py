@@ -87,7 +87,9 @@ def echo_proposal(proposal):
                 style="bold",
             )
             if response["text"]:
-                console.print(Markdown(response["text"]))
+                console.print(
+                    Markdown(plain(response["text"], proposal.get("mentions", {})))
+                )
     if proposal["problems"]:
         console.print("\nProblems", style="bold yellow")
         for problem in proposal["problems"]:

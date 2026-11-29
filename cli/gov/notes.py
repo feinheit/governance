@@ -6,7 +6,7 @@ from rich.markdown import Markdown
 from rich.style import Style
 from rich.text import Text
 
-from gov.core import cli, complete_roles, console, echo_json, request
+from gov.core import cli, complete_roles, console, echo_json, plain, request
 
 
 def _title(note):
@@ -14,14 +14,14 @@ def _title(note):
     return Text(note["title"], style=Style(bold=True, link=note["url"]))
 
 
-def _print(notes):
+def _print(notes, mentions=None):
     if not notes:
         console.print("No notes.")
         return
     for note in notes:
         console.print(Text.assemble(_title(note), f" ({note['id']})"))
         if note["body"]:
-            console.print(Markdown(note["body"]))
+            console.print(Markdown(plain(note["body"], mentions or {})))
         console.print()
 
 
@@ -43,11 +43,13 @@ def notes():
 @click.option("--json", "as_json", is_flag=True)
 def list_(role, as_json):
     """The notes of the role or circle ROLE (its ID)"""
-    data = request("GET", f"roles/{role}/")["notes"]
+    data = request("GET", f"roles/{role}/")
+    mentions = data.get("mentions", {})
+    data = data["notes"]
     if as_json:
         echo_json(data)
     else:
-        _print(data)
+        _print(data, mentions)
 
 
 @notes.command("add")

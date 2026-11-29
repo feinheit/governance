@@ -150,7 +150,9 @@ def out(request, proposal):
             for change in describe(proposal.instructions, proposal.names)
         ],
         "mentions": mentioned_names(
-            proposal.tension, json.dumps(proposal.instructions)
+            proposal.tension,
+            json.dumps(proposal.instructions),
+            *proposal.responses.values_list("text", flat=True),
         ),
         "created_at": _iso(proposal.created_at),
         "published_at": _iso(proposal.published_at),

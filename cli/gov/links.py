@@ -3,10 +3,19 @@ are managed"""
 
 import click
 
-from gov.core import cli, complete_roles, console, echo_json, link, make_table, request
+from gov.core import (
+    cli,
+    complete_roles,
+    console,
+    echo_json,
+    link,
+    make_table,
+    plain,
+    request,
+)
 
 
-def _print(links):
+def _print(links, mentions=None):
     if not links:
         console.print("No links.")
         return
@@ -16,7 +25,7 @@ def _print(links):
             str(item["id"]),
             link(item["title"], item["url"]),
             item["url"],
-            item["description"],
+            plain(item["description"], mentions or {}),
         )
     console.print(table)
 
@@ -31,11 +40,13 @@ def links():
 @click.option("--json", "as_json", is_flag=True)
 def list_(role, as_json):
     """The links of the role or circle ROLE (its ID)"""
-    data = request("GET", f"roles/{role}/")["links"]
+    data = request("GET", f"roles/{role}/")
+    mentions = data.get("mentions", {})
+    data = data["links"]
     if as_json:
         echo_json(data)
     else:
-        _print(data)
+        _print(data, mentions)
 
 
 @links.command("add")

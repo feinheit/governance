@@ -7,7 +7,7 @@ from rich.markdown import Markdown
 from rich.style import Style
 from rich.text import Text
 
-from gov.core import cli, complete_circles, console, echo_json, request
+from gov.core import cli, complete_circles, console, echo_json, plain, request
 
 
 def _title(tension):
@@ -50,7 +50,9 @@ def list_(circle, as_json):
             )
         )
         if tension["description"]:
-            console.print(Markdown(tension["description"]))
+            # .get(): older servers don't send the mentions
+            mentions = tension.get("mentions", {})
+            console.print(Markdown(plain(tension["description"], mentions)))
         console.print()
 
 

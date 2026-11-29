@@ -4,13 +4,21 @@ the whole circle in its own"""
 
 import click
 
-from gov.core import cli, complete_roles, console, echo_json, make_table, request
+from gov.core import (
+    cli,
+    complete_roles,
+    console,
+    echo_json,
+    make_table,
+    plain,
+    request,
+)
 
 
 FREQUENCIES = ["weekly", "monthly", "quarterly", "yearly", ""]
 
 
-def _print(items, empty):
+def _print(items, empty, mentions=None):
     if not items:
         console.print(empty)
         return
@@ -18,7 +26,7 @@ def _print(items, empty):
     for item in items:
         table.add_row(
             str(item["id"]),
-            item["description"],
+            plain(item["description"], mentions or {}),
             item["frequency"],
             f"{item['role']} (whole circle)" if item["whole_circle"] else item["role"],
             item["link"],
@@ -35,8 +43,10 @@ def _group(name, kind, field, singular, plural, *, who):
     @click.argument("role", type=int, shell_complete=complete_roles)
     @click.option("--json", "as_json", is_flag=True)
     def list_(role, as_json):
-        data = request("GET", f"roles/{role}/")[field]
-        echo_json(data) if as_json else _print(data, f"No {plural}.")
+        data = request("GET", f"roles/{role}/")
+        mentions = data.get("mentions", {})
+        data = data[field]
+        echo_json(data) if as_json else _print(data, f"No {plural}.", mentions)
 
     list_.help = f"The {plural} of the role or circle ROLE (its ID)"
 

@@ -80,7 +80,9 @@ def _print_references(role):
         table = make_table("ID>", "Link", "Description", title="Links")
         for item in role["links"]:
             table.add_row(
-                str(item["id"]), link(item["title"], item["url"]), item["description"]
+                str(item["id"]),
+                link(item["title"], item["url"]),
+                plain(item["description"], role.get("mentions", {})),
             )
         console.print(table)
     # .get(): older servers don't send them
@@ -111,8 +113,8 @@ def _policy_line(policy, indent=""):
     )
 
 
-def _domain_lines(domain, indent=""):
-    yield f"{indent}- Domain: {domain['text']}"
+def _domain_lines(domain, indent="", mentions=None):
+    yield f"{indent}- Domain: {plain(domain['text'], mentions or {})}"
     for policy in domain["policies"]:
         yield _policy_line(policy, indent + "  ")
 
@@ -136,8 +138,9 @@ def context(id, as_json):
             style="bold",
         )
         lines = []
+        mentions = circle.get("mentions", {})  # Older servers don't send them
         for domain in circle["domains"]:
-            lines.extend(_domain_lines(domain))
+            lines.extend(_domain_lines(domain, mentions=mentions))
         lines.extend(_policy_line(policy) for policy in circle["policies"])
         for other in circle["roles"]:
             lines.append(
@@ -145,6 +148,6 @@ def context(id, as_json):
             )
             lines.extend(f"  - Domain: {text}" for text in other["core_domains"])
             for domain in other["domains"]:
-                lines.extend(_domain_lines(domain, "  "))
+                lines.extend(_domain_lines(domain, "  ", mentions))
         for line in lines or ["No domains and policies."]:
             console.print(line, highlight=False)

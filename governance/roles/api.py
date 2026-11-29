@@ -226,6 +226,8 @@ class SearchOut(Schema):
     notes: list[FoundNoteOut]
     checklist_items: list[ItemOut]
     metrics: list[ItemOut]
+    # The current names of the roles the texts mention, by ID
+    mentions: dict[str, str]
 
 
 @router.get("circles/", response=list[CircleOut])
@@ -334,6 +336,10 @@ def role(request, pk: int):
             purpose,
             role.strategy,
             *(item["text"] for item in accountabilities + domains),
+            *(link.description for link in role.links.all()),
+            *(note.body for note in role.notes.all()),
+            *(item.description for item in role.metrics.all()),
+            *(item.description for item in role.checklistitems.all()),
         ),
         "url": absolute(role),
     }
@@ -552,6 +558,14 @@ def search(request, q: str, *, archived: bool = False):
 
     return {
         **results,
+        "mentions": mentioned_names(
+            *(item.text for item in results["accountabilities"]),
+            *(item.text for item in results["domains"]),
+            *(link.description for link in results["links"]),
+            *(note.body for note in results["notes"]),
+            *(item.description for item in results["checklist_items"]),
+            *(item.description for item in results["metrics"]),
+        ),
         "accountabilities": [found(a) for a in results["accountabilities"]],
         "domains": [found(d) for d in results["domains"]],
         "links": [
@@ -592,6 +606,8 @@ class PolicyDetailOut(Schema):
     domain_id: int | None
     domain: str
     url: str
+    # The current names of the roles the body and the domain mention, by ID
+    mentions: dict[str, str]
 
 
 def policy_out(policy):
@@ -607,6 +623,7 @@ def policy_out(policy):
         "domain_id": policy.domain_id,
         "domain": policy.domain_name,
         "url": absolute(policy),
+        "mentions": mentioned_names(policy.body, policy.domain_name),
     }
 
 
@@ -666,6 +683,8 @@ class DomainOut(Schema):
     url: str
     # The role's policies for the domain
     policies: list[DomainPolicyOut]
+    # The current names of the roles the text mentions, by ID
+    mentions: dict[str, str]
 
 
 @router.get("domains/", response=list[DomainOut])
@@ -704,6 +723,7 @@ def domains(request, circle_id: int | None = None):
             "circle": circle.name if circle else "",
             "url": absolute(domain.role),
             "policies": domain.active,
+            "mentions": mentioned_names(domain.text),
         })
     return result
 
@@ -736,6 +756,8 @@ class ContextCircleOut(Schema):
     # Those not for one of its domains
     policies: list[PolicyOut]
     roles: list[ContextRoleOut]
+    # The current names of the roles the domains mention, by ID
+    mentions: dict[str, str]
 
 
 @router.get("roles/{int:pk}/context/", response=list[ContextCircleOut])
@@ -761,6 +783,14 @@ def role_context(request, pk: int):
                 }
                 for other in entry["roles"]
             ],
+            "mentions": mentioned_names(
+                *(domain.text for domain in entry["domains"]),
+                *(
+                    domain.text
+                    for other in entry["roles"]
+                    for domain in other["domains"]
+                ),
+            ),
         }
         for entry in affecting(role)
     ]

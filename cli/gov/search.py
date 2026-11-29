@@ -2,7 +2,7 @@
 
 import click
 
-from gov.core import cli, console, echo_json, link, make_table, request
+from gov.core import cli, console, echo_json, link, make_table, plain, request
 
 
 def _archived(name, item):
@@ -102,9 +102,19 @@ def search(terms, archived, as_json):
     if as_json:
         echo_json(data)
         return
+    mentions = data.pop("mentions", {})  # Older servers don't send them
     if not any(data.values()):
         console.print("Nothing found.")
         return
+    for key, field in [
+        ("accountabilities", "text"),
+        ("domains", "text"),
+        ("links", "description"),
+        ("checklist_items", "description"),
+        ("metrics", "description"),
+    ]:
+        for item in data.get(key, []):
+            item[field] = plain(item[field], mentions)
     for key, title, columns, row in TABLES:
         # .get(): older servers miss some
         if data.get(key):

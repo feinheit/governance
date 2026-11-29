@@ -15,13 +15,14 @@ from django.utils.translation import deactivate_all
 
 from governance import cli_version
 from governance.accounts.models import APIToken, User
-from governance.meetings.models import AgendaItem, Meeting
+from governance.meetings.models import AgendaItem, Meeting, Tension
 from governance.proposals.models import Proposal
 from governance.roles.models import (
     Accountability,
     Assignment,
     Domain,
     Link,
+    Metric,
     Note,
     Policy,
     Role,
@@ -1049,10 +1050,43 @@ class CLITest(TestCase):
             ended_at=timezone.now() - dt.timedelta(hours=1),
             minutes=f"Ask {mention}",
         )
+        oven = Domain.objects.create(role=baker, text=f"Oven of {mention}")
+        flour = Policy.objects.create(
+            role=baker, domain=oven, title="Flour", body=f"Ask {mention} first"
+        )
+        tea = Policy.objects.create(
+            role=self.kitchen, title="Tea", body=f"Brewed by {mention}"
+        )
+        Tension.objects.create(
+            circle=self.kitchen,
+            owner=self.ada,
+            title="Knives",
+            description=f"Blunt, says {mention}",
+        )
+        Link.objects.create(
+            role=baker,
+            title="Board",
+            url="https://example.com",
+            description=f"By {mention}",
+        )
+        Note.objects.create(role=baker, title="Recipes", body=f"From {mention}")
+        Metric.objects.create(role=baker, description=f"Loaves for {mention}")
+
         for args, texts in [
             (("roles", "show", baker.pk), ["Bread for @Cook", "Flour for @Cook"]),
             (("proposals", "show", proposal.pk), ["@Cook wants", "Rolls for @Cook"]),
             (("meetings", "show", meeting.pk), ["Ask @Cook"]),
+            (("domains",), ["Oven of @Cook"]),
+            (("roles", "context", self.cook.pk), ["Oven of @Cook"]),
+            (("search", "Oven"), ["Oven of @Cook"]),
+            (("search", "Flour"), ["Flour for @Cook"]),
+            (("policies", "show", flour.pk), ["Ask @Cook first", "Oven of @Cook"]),
+            (("policies", "show", tea.pk), ["Brewed by @Cook"]),
+            (("tensions", "list", self.kitchen.pk), ["Blunt, says @Cook"]),
+            (("roles", "show", baker.pk), ["By @Cook"]),
+            (("links", "list", baker.pk), ["By @Cook"]),
+            (("notes", "list", baker.pk), ["From @Cook"]),
+            (("metrics", "list", baker.pk), ["Loaves for @Cook"]),
         ]:
             with self.subTest(args=args):
                 output = self.gov(*args).output

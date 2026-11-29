@@ -12,6 +12,7 @@ from gov.core import (
     echo_json,
     link,
     make_table,
+    plain,
     request,
 )
 
@@ -60,6 +61,7 @@ def show(id, as_json):
     if as_json:
         echo_json(policy)
         return
+    mentions = policy.get("mentions", {})  # Older servers don't send them
     echo_fields(
         policy["title"],
         [
@@ -69,11 +71,11 @@ def show(id, as_json):
                 "Role",
                 policy["role"] if policy["role_id"] != policy["circle_id"] else "",
             ),
-            ("Domain", policy["domain"]),
+            ("Domain", plain(policy["domain"], mentions)),
             ("URL", policy["url"]),
         ],
         url=policy["url"],
     )
     if policy["body"]:
         console.print()
-        console.print(Markdown(policy["body"]))
+        console.print(Markdown(plain(policy["body"], mentions)))

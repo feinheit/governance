@@ -970,9 +970,11 @@ from `gov search --json` and `gov roles show --json`. Roles filled
 without being assigned (1.4.2, 5.3.6) are in `/api/me/` and in the
 `role_leads` of roles and meetings with `filled_as` ("lead",
 "facilitator", "secretary"), like the pages' "As Circle Lead". Texts
-keep their mentions (`@[Name](role:ID)`, what changes compare); roles,
-proposals and meetings come with `mentions`, the current names of the
-roles their texts mention by ID, which `gov` shows as "@Name".
+keep their mentions (`@[Name](role:ID)`, what changes compare); roles
+(also their links, notes, metrics and checklist items), proposals (also
+their responses), meetings, policies, domains, a role's context,
+tensions and the search come with `mentions`, the current names of the
+roles their texts mention by ID, which `gov` shows as "@Name" everywhere.
 
 The **`gov` CLI** (`cli/`, like Workbench's `wb`) is a thin client of the
 API: `gov login` authorizes it in the browser (`/cli-login/`, read or

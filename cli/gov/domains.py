@@ -9,6 +9,7 @@ from gov.core import (
     echo_json,
     link,
     make_table,
+    plain,
     request,
 )
 
@@ -42,7 +43,8 @@ def domains(circle, as_json):
             )
             table.add_row(link(heading, domain["url"]), "", style="bold")
         table.add_row(
-            f"  {domain['text']}",
+            # .get(): older servers don't send the mentions
+            f"  {plain(domain['text'], domain.get('mentions', {}))}",
             ", ".join(
                 f"{policy['title']} ({policy['id']})" for policy in domain["policies"]
             ),

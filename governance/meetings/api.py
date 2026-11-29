@@ -307,10 +307,16 @@ class TensionOut(Schema):
     created_at: str
     # Opens it in the circle's inbox
     url: str
+    # The current names of the roles the description mentions, by ID
+    mentions: dict[str, str]
 
     @staticmethod
     def resolve_owner(obj):
         return person(obj.owner)
+
+    @staticmethod
+    def resolve_mentions(obj):
+        return mentioned_names(obj.description)
 
     @staticmethod
     def resolve_created_at(obj):
