@@ -1129,6 +1129,21 @@ Deliberately not modelled:
   days (e.g. backdating) recomputes from that day (`update_today(since=)`,
   like corrected elections). Nothing else does today: assignments end
   and are deleted on the current day only, the admin doesn't change them.
+  Round of 2026-11-29 on proposals open at the same time (its bugs
+  fixed: a form opened before an adoption undid it when saved, the API
+  took changes without `original_value`, a published proposal removed
+  from the agenda after a conflicting adoption stayed published, a
+  circle turning back into a role at its meeting's end didn't recheck the
+  open proposals; decided and done: role names unique in their circle,
+  names updated when adopting, async adoption checks the proposer's role,
+  removals list the roles archived inside). Its risks, open: saving and
+  publishing proposals doesn't take the structure's lock, at the same
+  moment as an adoption a conflict may stay unmarked until the night
+  (adopting later still fails cleanly); a proposal's role moved into a
+  sub-circle by another proposal can't be edited in it anymore (404),
+  only discarded; a proposal withdrawn with its circle turning back into
+  a role can be drafted again in that role (private, publishing checks
+  it).
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
