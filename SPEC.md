@@ -1260,19 +1260,20 @@ Deliberately not modelled:
   continues with its deadline); decided and done 2026-11-29: those
   bringing others' async proposals work on a copy, the published one
   goes on (`Proposal.copied_from`), so only proposers bringing their own
-  get them back as drafts. Its risks, open:
-  `item_adopt` doesn't check that the proposal is in the meeting (only
-  the race above put others there); comments land on proposals adopted
-  at the same moment (`respond()` takes comments in any status, the
-  views check before the lock; only a mail); an async proposal brought
-  into a meeting which ends without processing it waits for the next one
-  without its deadline, only the dialog at the end says so; the proposer's
-  answers go to those who commented, not to those who requested a meeting
-  with a concern (like `mails.md` says); submitting "Start the meeting"
-  twice for an ad hoc meeting starts two (no circle, no constraint); the
-  secretary's text being autosaved is lost when an adoption in the
-  super-circle closes the circle while its meeting runs; the API's
-  meetings take a core role's ID as `circle_id`, the page doesn't.
+  get them back as drafts. Its risks: `item_adopt` doesn't check that
+  the proposal is in the meeting (no path puts others on a running
+  agenda anymore: `expire_waiting()` and `follow()` skip them; left);
+  comments landed on proposals adopted at the same moment (now refused);
+  submitting "Start the meeting" twice for an ad hoc meeting started two
+  (now the running one with the same roles); the API's meetings took a
+  core role's ID as `circle_id` (now 404 like the page); an async
+  proposal brought into a meeting which ends without processing it waits
+  for the next one without its deadline (only its proposer's own now,
+  who was there; left); open: the proposer's answers go to those who
+  commented, not to those who requested a meeting with a concern (like
+  `mails.md` says); the secretary's text being autosaved is lost when an
+  adoption in the super-circle closes the circle while its meeting runs
+  (rare, left).
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
