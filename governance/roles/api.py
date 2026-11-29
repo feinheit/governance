@@ -142,6 +142,8 @@ class ItemOut(Schema):
 class RoleOut(Schema):
     id: int
     name: str
+    # The day it was removed, archived roles keep their page
+    archived_on: str | None
     circle_id: int | None
     is_circle: bool
     core_role: str
@@ -314,6 +316,7 @@ def role(request, pk: int):
     return {
         "id": role.pk,
         "name": role.name,
+        "archived_on": role.archived_on and role.archived_on.isoformat(),
         "circle_id": role.circle_id,
         "is_circle": role.is_circle,
         "core_role": role.core_role,
@@ -606,6 +609,7 @@ class PolicyDetailOut(Schema):
     domain_id: int | None
     domain: str
     url: str
+    archived_on: str | None
     # The current names of the roles the body and the domain mention, by ID
     mentions: dict[str, str]
 
@@ -623,6 +627,7 @@ def policy_out(policy):
         "domain_id": policy.domain_id,
         "domain": policy.domain_name,
         "url": absolute(policy),
+        "archived_on": policy.archived_on and policy.archived_on.isoformat(),
         "mentions": mentioned_names(policy.body, policy.domain_name),
     }
 

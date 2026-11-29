@@ -103,7 +103,11 @@ def show(id, as_json):
             if item["outcome_plain"]:
                 console.print(f"  {item['outcome_plain']}", highlight=False)
             for role in item["roles"]:
-                leads = ", ".join(_person(p) for p in role["role_leads"]) or "unfilled"
+                leads = (
+                    "archived"
+                    if role.get("archived")
+                    else ", ".join(_person(p) for p in role["role_leads"]) or "unfilled"
+                )
                 console.print(f"  @{role['name']}: {leads}", highlight=False)
             if item["link"]:
                 console.print(f"  {item['link']}", highlight=False)

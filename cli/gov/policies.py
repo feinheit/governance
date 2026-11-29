@@ -72,6 +72,7 @@ def show(id, as_json):
                 policy["role"] if policy["role_id"] != policy["circle_id"] else "",
             ),
             ("Domain", plain(policy["domain"], mentions)),
+            ("Archived on", policy.get("archived_on") or ""),
             ("URL", policy["url"]),
         ],
         url=policy["url"],

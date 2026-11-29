@@ -30,6 +30,8 @@ def show_role(id, *, as_json):
             ("Kind", "circle" if role["is_circle"] else role["core_role"] or "role"),
             ("Circle", role["circle_id"]),
             ("Earlier names", ", ".join(role["other_names"])),
+            # .get(): older servers don't send it
+            ("Archived on", role.get("archived_on") or ""),
             ("URL", role["url"]),
         ],
         url=role["url"],

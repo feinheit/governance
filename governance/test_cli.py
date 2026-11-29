@@ -1022,6 +1022,31 @@ class CLITest(TestCase):
                 ["governance-tactical", "mine"],
             )
 
+    def test_archived(self):
+        """Archived roles and policies say so, also mentioned in a meeting"""
+        day = dt.date(2026, 11, 2)
+        baker = Role.objects.create(name="Baker", circle=self.kitchen, archived_on=day)
+        tea = Policy.objects.create(role=self.kitchen, title="Tea", archived_on=day)
+        self.assertIn(
+            "Archived on  2026-11-02", self.gov("roles", "show", baker.pk).output
+        )
+        self.assertIn(
+            "Archived on  2026-11-02", self.gov("policies", "show", tea.pk).output
+        )
+        self.assertNotIn("Archived", self.gov("roles", "show", self.cook.pk).output)
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.TACTICAL,
+            started_at=timezone.now() - dt.timedelta(hours=2),
+            ended_at=timezone.now() - dt.timedelta(hours=1),
+        )
+        AgendaItem.objects.create(
+            meeting=meeting, label="Bread", outcome=f"@[Baker](role:{baker.pk}): ovens"
+        )
+        self.assertIn(
+            "@Baker: archived", self.gov("meetings", "show", meeting.pk).output
+        )
+
     def test_mentions_current_names(self):
         """Texts mentioning roles show "@" and their current names, also
         after a rename"""
