@@ -1166,8 +1166,9 @@ Deliberately not modelled:
   done: open proposals changing only what moved follow it into the new
   circle when their proposer may propose there, `process.follow()`, the
   others keep it open to discard; decided 2026-11-29); a proposal withdrawn with its circle turning back into
-  a role can be drafted again in that role (private, publishing checks
-  it).
+  a role could be drafted again in that role (now refused,
+  `Proposal.closed_with_circle`, not set on those withdrawn before;
+  decided 2026-11-29).
   Round of 2026-11-29 on the history, the API and `gov` after
   restructuring (its bugs fixed: policies moving out of a circle were
   missing in its history, roles becoming circles or circles turning back

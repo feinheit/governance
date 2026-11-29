@@ -220,9 +220,7 @@ def proposal_detail(request, pk):
             proposal.proposer_id == request.user.pk and "amended_in" not in context
         )
     context["can_draft_again"] = (
-        proposal.status == Proposal.WITHDRAWN
-        and proposal.proposer_id == request.user.pk
-        and not proposal.circle.archived_on
+        process.can_draft_again(proposal) and proposal.proposer_id == request.user.pk
     )
     return render(request, "proposals/proposal_detail.html", context)
 

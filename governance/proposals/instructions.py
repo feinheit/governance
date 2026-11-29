@@ -810,7 +810,7 @@ def close_circles(circles, adopted):
         proposals = proposals.exclude(pk=adopted.pk)
     withdrawn = list(proposals.select_related("circle", "proposer"))
     for proposal in withdrawn:
-        withdraw(proposal)
+        withdraw(proposal, with_circle=True)
         # Their proposers learn why
         transaction.on_commit(partial(mails.proposal_withdrawn, proposal, adopted))
     # Tensions drafted into them go up with the open ones

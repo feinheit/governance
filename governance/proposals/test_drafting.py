@@ -973,6 +973,42 @@ class DraftingTest(TestCase):
         other.refresh_from_db()
         self.assertTrue(other.is_circle)
 
+    def test_not_drafted_again_after_the_circle(self):
+        """A proposal withdrawn because its circle turned back into a role
+        isn't drafted again there (its changes were about the circle's
+        inside, decided 2026-11-29)"""
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        bakery.create_core_roles()
+        baker = Role.objects.create(name="Baker", circle=bakery)
+        Assignment.objects.create(role=baker, user=self.ada)
+        inside = Proposal.objects.create(
+            circle=bakery,
+            proposer=self.ada,
+            role=baker,
+            tension="Ovens",
+            created_at=dt.datetime(2026, 11, 1, tzinfo=dt.UTC),
+            instructions=[
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Oven"},
+            ],
+        )
+        proposal = self.draft()
+        proposal.instructions = [
+            {
+                "op": "move",
+                "path": f"/roles/{baker.pk}",
+                "from": f"/circles/{bakery.pk}/roles/{baker.pk}",
+            }
+        ]
+        proposal.save()
+        adopt(proposal)
+        inside.refresh_from_db()
+        self.assertEqual(inside.status, Proposal.WITHDRAWN)
+        response = self.client.get(inside.get_absolute_url())
+        self.assertNotContains(response, "Draft again")
+        self.client.post(f"/proposals/{inside.pk}/draft-again/")
+        self.assertFalse(Proposal.objects.filter(tension="Ovens", status="draft"))
+
     def test_turned_back_circles_items(self):
         """A circle turning back into a role reports the whole circle's items
         itself, in its circle"""

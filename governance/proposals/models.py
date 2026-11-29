@@ -118,6 +118,14 @@ class Proposal(models.Model):
             " adopted like this."
         ),
     )
+    closed_with_circle = models.BooleanField(
+        _("closed with its circle"),
+        default=False,
+        help_text=_(
+            "Withdrawn because its circle was removed or turned back into a"
+            " role: it isn't drafted again."
+        ),
+    )
     had_problems = models.BooleanField(
         _("had problems"),
         default=False,

@@ -261,10 +261,20 @@ def back_to_draft(proposal):
     transaction.on_commit(partial(mails.proposal_back_to_draft, proposal))
 
 
+def can_draft_again(proposal):
+    """Withdrawn, not with its circle (its changes were about the circle's
+    inside, decided 2026-11-29)"""
+    return (
+        proposal.status == Proposal.WITHDRAWN
+        and not proposal.closed_with_circle
+        and not proposal.circle.archived_on
+    )
+
+
 def draft_again(proposal):
     """A new draft of a withdrawn proposal for its proposer, e.g. one the
     meeting discarded"""
-    if proposal.status != Proposal.WITHDRAWN or proposal.circle.archived_on:
+    if not can_draft_again(proposal):
         raise ProposalError([_("Only withdrawn proposals are drafted again.")])
     return Proposal.objects.create(
         circle=proposal.circle,
@@ -277,10 +287,11 @@ def draft_again(proposal):
     )
 
 
-def withdraw(proposal):
+def withdraw(proposal, *, with_circle=False):
     proposal.status = Proposal.WITHDRAWN
     proposal.decided_at = timezone.now()
-    proposal.save(update_fields=["status", "decided_at"])
+    proposal.closed_with_circle = with_circle
+    proposal.save(update_fields=["status", "decided_at", "closed_with_circle"])
 
 
 def retract(proposal):

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 04:15+0100\n"
+"POT-Creation-Date: 2026-11-29 04:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1449,6 +1449,14 @@ msgstr "im Konflikt"
 #: governance/proposals/models.py
 msgid "A change adopted meanwhile conflicts with it: it can't be adopted like this."
 msgstr "Eine inzwischen angenommene Änderung steht im Konflikt damit: so kann er nicht angenommen werden."
+
+#: governance/proposals/models.py
+msgid "closed with its circle"
+msgstr "mit seinem Kreis geschlossen"
+
+#: governance/proposals/models.py
+msgid "Withdrawn because its circle was removed or turned back into a role: it isn't drafted again."
+msgstr "Zurückgezogen, weil sein Kreis entfernt oder wieder zur Rolle wurde: er wird nicht wieder zum Entwurf."
 
 #: governance/proposals/models.py
 msgid "had problems"
