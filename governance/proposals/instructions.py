@@ -731,6 +731,10 @@ def adopt(proposal):
         raise ProposalError([_("A proposal without changes isn't adopted.")])
     # Who is affected, before roles are removed or moved away
     before = list(members(proposal.circle).values_list("pk", flat=True))
+    # The names of what it changes as of now, not of when it was drafted:
+    # renamed meanwhile, the proposal and its mail would name what nobody
+    # knows anymore (decided 2026-11-29)
+    proposal.names = {**proposal.names, **names_for(proposal.instructions)}
     applier = Applier(proposal)
     applier.apply(proposal.instructions)
     applier.finish()

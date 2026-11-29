@@ -54,8 +54,9 @@ class Proposal(models.Model):
     ``instructions`` use GlassFrog's JSON-patch-like format (``add``,
     ``replace``, ``remove``, ``move``, ``test`` with ``path``, ``value``,
     ``original_value`` and ``from``), see ``SPEC.md``. ``names`` maps the
-    paths' objects (``roles/123``) to their names at the time of the
-    proposal, so that proposals can be rendered after the objects are gone.
+    paths' objects (``roles/123``) to their names when drafting, updated
+    when adopting (``adopt()``), so that proposals can be rendered after the
+    objects are gone.
     Tensions are ``meetings.Tension``, also private ones. A role's policies for its
     domains (constitution 1.3.2) are recorded as adopted proposals too,
     without the process (``governance/roles/domain_policies.py``).

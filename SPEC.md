@@ -207,7 +207,8 @@ duplicates from before stay until one is renamed (decided 2026-11-29).
 
 **`Proposal`**: `circle`, `proposer`, `role` (the proposer's role with
 the tension; GlassFrog's have none), `tension`, `instructions`
-(GlassFrog's format), `names` (for rendering), `status`, `published_at`,
+(GlassFrog's format), `names` (for rendering: as of drafting, updated
+when adopting, decided 2026-11-29), `status`, `published_at`,
 `deadline`, `decided_at`, `meeting`, `glassfrog_id`,
 `adopted_in_glassfrog` (its instructions keep GlassFrog's IDs, set when
 imported). No kind: the

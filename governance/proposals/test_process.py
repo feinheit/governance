@@ -428,6 +428,39 @@ class ProcessTest(TestCase):
         self.assertEqual(self.cook.name, "Cook")
         self.assertIn("doesn't hold Cook in Kitchen anymore", mail.outbox[-1].body)
 
+    def test_names_at_adoption(self):
+        """The adopted proposal and its mail name what it changed as it was
+        named then, not when drafting: renamed meanwhile, it would be a
+        name nobody knows anymore"""
+        from django.core import mail
+
+        from governance.roles.models import Accountability
+
+        soup = Accountability.objects.create(role=self.cook, text="Soup")
+        proposal = self.proposal()
+        proposal.instructions = [
+            {"op": "test", "path": f"/roles/{self.cook.pk}"},
+            {
+                "op": "replace",
+                "path": f"/roles/{self.cook.pk}/accountabilities/{soup.pk}/description",
+                "original_value": "Soup",
+                "value": "Soup and stew",
+            },
+        ]
+        proposal.save()
+        publish(proposal)
+        Role.objects.filter(pk=self.cook.pk).update(name="Chef")
+        with (
+            time_machine.travel(NOW + dt.timedelta(days=2, minutes=1), tick=False),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            self.assertEqual(adopt_due_proposals(), [proposal])
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.names[f"roles/{self.cook.pk}"], "Chef")
+        body = mail.outbox[-1].body
+        self.assertIn("Chef", body)
+        self.assertNotIn("Cook", body)
+
     def test_proposer_without_a_role(self):
         """A draft without a role (e.g. a guest's item of a meeting drafted
         again, a draft imported from GlassFrog) needs one to be published"""
