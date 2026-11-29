@@ -1236,6 +1236,34 @@ Deliberately not modelled:
   waiting proposal (`is_member`, the same on the page and in the API);
   the super-circle's Circle Lead edits a sub-circle's metrics on the
   super-circle's page or through the API, not on the sub-circle's.
+  Round of 2026-11-29 on the decision-making process and the operational
+  side over time (its bugs fixed: taking a proposal back, withdrawing it
+  or adding it to the agenda while the last consent or the hourly task
+  adopted it undid the adoption's status, now locked
+  (`process.locked_status()`); a proposal taken back to its draft and
+  brought into a meeting showed the abandoned round's responses
+  (`Proposal.responses_since`); two people starting a circle's meeting at
+  once got an error; the API's and `gov`'s tactical meetings included the
+  ad hoc ones; decided and done: without deadline the hourly task adopts
+  proposals everybody remaining consented to, attendees and those filling
+  the invited roles take over ad hoc meetings; decided: `gov proposals
+  open` lists one's own published proposals and those answered, open
+  isn't waiting for an answer). Open: an async proposal whose processing
+  started in a meeting and which is removed from the agenda becomes its
+  proposer's draft without a mail (only put on the agenda and removed, it
+  continues with its deadline); asked 2026-11-29. Its risks, open:
+  `item_adopt` doesn't check that the proposal is in the meeting (only
+  the race above put others there); comments land on proposals adopted
+  at the same moment (`respond()` takes comments in any status, the
+  views check before the lock; only a mail); an async proposal brought
+  into a meeting which ends without processing it waits for the next one
+  without its deadline, only the dialog at the end says so; the proposer's
+  answers go to those who commented, not to those who requested a meeting
+  with a concern (like `mails.md` says); submitting "Start the meeting"
+  twice for an ad hoc meeting starts two (no circle, no constraint); the
+  secretary's text being autosaved is lost when an adoption in the
+  super-circle closes the circle while its meeting runs; the API's
+  meetings take a core role's ID as `circle_id`, the page doesn't.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
