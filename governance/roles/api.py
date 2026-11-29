@@ -635,7 +635,8 @@ def policy_out(policy):
 @router.get("policies/", response=list[PolicyDetailOut])
 def policies(request, circle_id: int | None = None):
     """The active policies in the organization's order: a circle's own,
-    then those of its roles for their domains"""
+    then those of its roles for their domains (not its sub-circles' for
+    theirs: their governance's, ``domains/`` shows them with the domain)"""
     order = {c.pk: index for index, c in enumerate(Role.objects.depth_first())}
     queryset = Policy.objects.active().select_related("role__circle", "domain")
     if circle_id:
@@ -695,7 +696,9 @@ class DomainOut(Schema):
 @router.get("domains/", response=list[DomainOut])
 def domains(request, circle_id: int | None = None):
     """The domains of the active roles in the organization's order: a
-    circle's own, then those of its roles"""
+    circle's own, then those of its roles (also its sub-circles', with
+    their policies for them, which ``policies/`` lists under the
+    sub-circle)"""
     order = {c.pk: index for index, c in enumerate(Role.objects.depth_first())}
     queryset = (
         Domain.objects
