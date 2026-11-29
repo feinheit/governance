@@ -68,3 +68,61 @@ class LockingTest(TestCase):
             )
         self.assertRedirects(response, meeting.get_absolute_url())
         self.assertFalse(Election.objects.exists())
+
+
+class ProposalLockingTest(TestCase):
+    """Publishing and saving proposals wait for adoptions running at the
+    same moment too: their checks see the result (a conflict isn't missed
+    between the two)"""
+
+    setUp = LockingTest.setUp
+    adopted_meanwhile = LockingTest.adopted_meanwhile
+
+    def test_publish(self):
+        from governance.proposals.instructions import ProposalError
+        from governance.proposals.models import Proposal
+        from governance.proposals.process import publish
+
+        Assignment.objects.create(role=self.cook, user=self.ada)
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            role=self.cook,
+            tension="Name",
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/roles/{self.cook.pk}/name",
+                    "original_value": "Cook",
+                    "value": "Chef",
+                }
+            ],
+        )
+        waiter = Role.objects.create(name="Waiter", circle=self.kitchen)
+        Assignment.objects.create(role=waiter, user=self.ada)
+        proposal.role = waiter
+        proposal.save()
+        with self.adopted_meanwhile(self.cook), self.assertRaises(ProposalError):
+            publish(proposal)
+
+    def test_save(self):
+        from governance.proposals.models import Proposal
+
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension="Name",
+            created_at=timezone.now(),
+        )
+        proposal.instructions = [
+            {
+                "op": "replace",
+                "path": f"/roles/{self.cook.pk}/name",
+                "original_value": "Cook",
+                "value": "Chef",
+            }
+        ]
+        with self.adopted_meanwhile(self.cook):
+            proposal.save()
+        self.assertTrue(proposal.had_problems)

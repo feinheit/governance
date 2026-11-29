@@ -2,7 +2,7 @@ import copy
 import datetime as dt
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import Truncator
@@ -254,9 +254,12 @@ class Proposal(models.Model):
             and (update_fields is None or "instructions" in update_fields)
         ):
             # Changed, e.g. merged with the current structure: still? Its
-            # own problems aren't conflicts (recheck_conflicts())
+            # own problems aren't conflicts (recheck_conflicts()); after
+            # adoptions running at the same moment, so that their recheck
+            # doesn't miss these changes nor this check their result
             from governance.proposals.instructions import problems
 
+            self.lock()
             found = bool(self.instructions) and bool(problems(self))
             self.had_problems = found
             self.conflicting = self.conflicting and found
@@ -281,6 +284,20 @@ class Proposal(models.Model):
 
     def get_absolute_url(self):
         return reverse("proposal", kwargs={"pk": self.pk})
+
+    def lock(self):
+        """Its row, then the structure, like ``adopt()`` (the other order
+        would deadlock with an adoption of it at the same moment); only in a
+        transaction, outside one the locks would end right away"""
+        from governance import locking
+
+        if not transaction.get_connection().in_atomic_block:
+            return
+        if not self._state.adding:
+            Proposal.objects.select_for_update().filter(pk=self.pk).exists()
+        locking.lock_structure()
+
+    lock.alters_data = True
 
     @classmethod
     def from_db(cls, *args, **kwargs):

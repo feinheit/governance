@@ -384,7 +384,9 @@ anyway). One still failing at its
 deadline or last consent (e.g. its role left) goes to the meeting.
 Adoptions run one after the other (`locking.lock_structure()`, an
 advisory lock until the transaction ends), so that two at once check
-against each other's changes; so do the views changing assignments,
+against each other's changes; so do saving and publishing proposals
+(`Proposal.lock()`: its row first, then the structure, like adopting,
+decided 2026-11-29); so do the views changing assignments,
 domain policies and elections around the process (`locking_structure`,
 POSTs take it before loading anything, the request's transaction holds
 it, `ATOMIC_REQUESTS`).
@@ -1158,10 +1160,9 @@ Deliberately not modelled:
   circle turning back into a role at its meeting's end didn't recheck the
   open proposals; decided and done: role names unique in their circle,
   names updated when adopting, async adoption checks the proposer's role,
-  removals list the roles archived inside). Its risks, open: saving and
-  publishing proposals doesn't take the structure's lock, at the same
-  moment as an adoption a conflict may stay unmarked until the night
-  (adopting later still fails cleanly); a proposal's role moved into a
+  removals list the roles archived inside). Its risks: saving and
+  publishing proposals didn't take the structure's lock (now done,
+  `Proposal.lock()`); a proposal's role moved into a
   sub-circle by another proposal couldn't be edited in it anymore (now
   done: open proposals changing only what moved follow it into the new
   circle when their proposer may propose there, `process.follow()`, the
