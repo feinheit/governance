@@ -527,3 +527,17 @@ class APITest(TestCase):
                 )
                 data = self.api("get", f"/api/proposals/{proposal.pk}/").json()
                 self.assertEqual(data["adopted_on"], adopted_on)
+
+    def test_token_times_local(self):
+        """Like the other times: local, their first ten characters are the
+        day (Zurich, UTC+1 in December)"""
+        import time_machine
+
+        with time_machine.travel(dt.datetime(2026, 12, 1, 23, 30, tzinfo=dt.UTC)):
+            _token, secret = APIToken.create_for(
+                user=self.ada, title="Late", access="read"
+            )
+            data = self.api("get", "/api/tokens/", secret=secret).json()
+        [late] = [token for token in data if token["title"] == "Late"]
+        self.assertEqual(late["created_at"][:10], "2026-12-02")
+        self.assertEqual(late["last_used_at"][:10], "2026-12-02")

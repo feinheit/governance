@@ -104,9 +104,10 @@ def api_token_out(token, request):
         "title": token.title,
         "access": token.access,
         "access_label": token.get_access_display(),
-        "created_at": token.created_at,
-        "last_used_at": token.last_used_at,
-        "expires_at": token.expires_at,
+        # Local like the other times: the first ten characters are the day
+        "created_at": timezone.localtime(token.created_at),
+        "last_used_at": token.last_used_at and timezone.localtime(token.last_used_at),
+        "expires_at": timezone.localtime(token.expires_at),
         "current": bool(current and current.pk == token.pk),
     }
 
