@@ -101,8 +101,9 @@ mail. While its meeting runs, the secretary discards it there instead.
 ## Conflicts
 
 When a proposal adopted meanwhile (async or in a meeting) changes what an
-open proposal changes too, e.g. the same accountability, the open one
-can't be adopted like this anymore. Lists and its page mark it as
+open proposal changes too, e.g. the same accountability, or adds what
+it adds too (an accountability or domain with the same text, a policy
+with the same title), the open one can't be adopted like this anymore. Lists and its page mark it as
 **conflict**, its page says why. A published one goes back to your draft
 right away, and the circle's members get a mail: open the role or policy
 in the proposal, the form shows both versions to merge, and publish it

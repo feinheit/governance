@@ -627,7 +627,10 @@ proposer asked them and isn't there). Others' async proposals come as a
 copy of the one bringing it (`Proposal.copied_from`, like their own
 draft brought in): the published one goes on with its deadline, adopting
 the copy makes it conflict (back to its proposer's draft, with the
-conflict mail) unless the meeting changed it entirely; removed, the copy
+conflict mail; also what both add: an accountability or domain with the
+text of another one of the role, a policy with another one's title is a
+problem, `Applier.check_duplicates()`) unless the meeting changed it
+entirely; removed, the copy
 is their draft (decided 2026-11-29). The select starts empty. Removing
 the item puts them back (`AgendaItem.proposal_status`, waiting ones and
 tensions turned into proposals wait for the next meeting, none of them

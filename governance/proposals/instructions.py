@@ -35,6 +35,7 @@ from governance.roles.mentions import (
     MENTION,
     link_mentions,
     link_mentions_in_instructions,
+    plain_mentions,
 )
 from governance.roles.models import (
     Accountability,
@@ -217,6 +218,7 @@ class Applier:
             ):
                 self.problem(_("A new role or policy needs a name."))
         self.check_names()
+        self.check_duplicates()
         if self.problems:
             raise ProposalError(self.problems)
 
@@ -238,6 +240,26 @@ class Applier:
                     _("%(circle)s already has a role named %(name)s."),
                     circle=role.circle,
                     name=role.name,
+                )
+
+    def check_duplicates(self):
+        """What the proposal adds doesn't exist already: e.g. a copy of the
+        proposal adopted in a meeting while the original was published
+        (decided 2026-11-29)"""
+        for obj in self.created.values():
+            if isinstance(obj, Accountability | Domain):
+                same = type(obj).objects.filter(role=obj.role_id, text=obj.text)
+            elif isinstance(obj, Policy) and obj.title.strip():
+                same = Policy.objects.active().filter(
+                    role=obj.role_id, title__iexact=obj.title.strip()
+                )
+            else:
+                continue
+            if same.exclude(pk=obj.pk).exists():
+                self.problem(
+                    _("%(role)s already has %(text)s."),
+                    role=obj.role,
+                    text=plain_mentions(str(obj)),
                 )
 
     def apply_one(self, instruction):

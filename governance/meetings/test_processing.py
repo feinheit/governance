@@ -291,6 +291,54 @@ class ProcessingTest(TestCase):
         )
         self.assertIn(self.eve.email, [m.to[0] for m in mail.outbox])
 
+    def test_copy_and_original_add_the_same(self):
+        """A copy adopted in the meeting and its original adding the same
+        accountability, domain and policy: the original conflicts instead
+        of adding them twice (decided 2026-11-29)"""
+        self.item.delete()
+        self.proposal.delete()
+        published = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Soups",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            responses_since=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=4),
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "add",
+                    "path": f"/roles/{self.cook.pk}/accountabilities/n1",
+                    "value": "Cooking soups",
+                },
+                {
+                    "op": "add",
+                    "path": f"/roles/{self.cook.pk}/domains/n2",
+                    "value": "Soup pots",
+                },
+                {"op": "add", "path": "/policies/n3"},
+                {"op": "add", "path": "/policies/n3/title", "value": "Soup"},
+                {"op": "add", "path": "/policies/n3/body", "value": "Hot"},
+            ],
+        )
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
+        )
+        item = self.meeting.agenda_items.get()
+        self.client.post(f"/agenda/{item.pk}/adopt/")
+        item.proposal.refresh_from_db()
+        self.assertEqual(item.proposal.status, Proposal.ADOPTED)
+        published.refresh_from_db()
+        self.assertEqual(
+            (published.status, published.conflicting), (Proposal.DRAFT, True)
+        )
+        self.assertEqual(self.cook.accountabilities.count(), 1)
+        self.assertEqual(self.cook.domains.count(), 1)
+        self.assertEqual(Policy.objects.filter(title="Soup").count(), 1)
+
     def test_imported_proposal(self):
         """Open proposals imported from GlassFrog are adopted at their
         deadline like the app's own: nobody resubmits them"""

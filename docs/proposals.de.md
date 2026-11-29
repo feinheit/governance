@@ -110,7 +110,9 @@ die Mitglieder des Kreises per Mail. Während sein Meeting läuft, verwirft ihn 
 
 Ändert ein inzwischen angenommener Vorschlag (asynchron oder im Meeting),
 was auch ein offener Vorschlag ändert, z.B. dieselbe Accountability,
-lässt sich der offene so nicht mehr annehmen. Listen und seine Seite
+oder fügt hinzu, was auch er hinzufügt (eine Accountability oder Domain
+mit demselben Text, eine Policy mit demselben Titel), lässt sich der
+offene so nicht mehr annehmen. Listen und seine Seite
 zeigen ihn als **Konflikt**, seine Seite sagt warum. Ein veröffentlichter
 wird sofort wieder dein Entwurf, und die Mitglieder des Kreises erhalten
 eine Mail: öffne die Rolle oder Policy im Vorschlag, das Formular zeigt

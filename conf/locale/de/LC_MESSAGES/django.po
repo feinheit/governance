@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 15:07+0100\n"
+"POT-Creation-Date: 2026-11-29 15:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1295,6 +1295,11 @@ msgstr "Eine neue Rolle oder Policy braucht einen Namen."
 #, python-format
 msgid "%(circle)s already has a role named %(name)s."
 msgstr "%(circle)s hat schon eine Rolle namens %(name)s."
+
+#: governance/proposals/instructions.py
+#, python-format
+msgid "%(role)s already has %(text)s."
+msgstr "%(role)s hat schon %(text)s."
 
 #: governance/proposals/instructions.py
 #, python-format
