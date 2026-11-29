@@ -1113,10 +1113,10 @@ Deliberately not modelled:
   Mondays', deadlines across DST stay). A note for later features: the
   history's changes are recomputed from today (`update_today()`) and
   nightly from yesterday; a day's Role Leads come from the assignments'
-  dates, so whatever changes the dates of assignments covering earlier
-  days (backdating, corrections in the admin) recomputes from that day
-  (`update_today(since=)`, like corrected elections). Nothing else does
-  today: assignments end and are deleted on the current day only.
+  dates, so a feature changing the dates of assignments covering earlier
+  days (e.g. backdating) recomputes from that day (`update_today(since=)`,
+  like corrected elections). Nothing else does today: assignments end
+  and are deleted on the current day only, the admin doesn't change them.
 - **Next deploy**: not while a governance meeting which recorded
   elections runs: elections before migration `meetings.0006` lack the
   data to undo them, a correction or the meeting's end would end the
