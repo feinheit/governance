@@ -306,8 +306,8 @@ def governing_circle(subject):
 
 def follow_target(proposal):
     """The circle now governing everything the proposal changes, if another
-    one and the proposer may propose there, with the role to propose from
-    (the proposal's own if it's there too)"""
+    one and the proposer may propose there, with a role to propose from
+    (the proposal's own if it's there too, else their first)"""
     if proposal.proposer_id is None or any(
         instruction["op"] == "move" or "/supporting_circle" in instruction["path"]
         for instruction in proposal.instructions
@@ -346,11 +346,18 @@ def follow(proposal, adopted=None):
     if (found := follow_target(proposal)) is None:
         return False
     old, was = proposal.circle, proposal.status
-    proposal.circle, proposal.role = found
+    target, role = found
+    proposal.circle = target
     proposal.conflicting = False
     if was == Proposal.PUBLISHED:
         proposal.status = Proposal.DRAFT
         proposal.published_at = proposal.deadline = None
+    if role.pk != proposal.role_id and proposal.status == Proposal.DRAFT:
+        # Its role stayed behind: the proposer chooses one of theirs when
+        # publishing it (decided 2026-11-29); one waiting for a meeting
+        # comes from one of them, the secretary may change it there
+        role = None
+    proposal.role = role
     proposal.save(
         update_fields=[
             "circle",

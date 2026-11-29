@@ -106,20 +106,28 @@ class FollowTest(TestCase):
         for proposal in [draft, published, waiting, mixed, eves]:
             proposal.refresh_from_db()
 
-        # Into Bakery, from Ada's role there, nothing to conflict with
-        for proposal, status in [
-            (draft, Proposal.DRAFT),
-            (published, Proposal.DRAFT),  # Bakery's members start over
-            (waiting, Proposal.IN_MEETING),  # Bakery's next meeting
+        # Into Bakery, nothing to conflict with; Waiter stayed in Kitchen:
+        # Ada chooses her role in Bakery when publishing, one waiting for
+        # the meeting comes from her role there
+        for proposal, status, role in [
+            (draft, Proposal.DRAFT, None),
+            (published, Proposal.DRAFT, None),  # Bakery's members start over
+            (waiting, Proposal.IN_MEETING, self.baker),  # Bakery's next meeting
         ]:
             with self.subTest(proposal=proposal):
                 self.assertEqual(
                     (proposal.circle, proposal.role, proposal.status),
-                    (self.bakery, self.baker, status),
+                    (self.bakery, role, status),
                 )
                 self.assertFalse(proposal.conflicting)
                 self.assertEqual(problems(proposal), [])
         self.assertIsNone(published.deadline)
+        # Its own role moved along: it stays
+        bobs = self.proposal(self.bob, tension="Bob's")
+        Role.objects.filter(pk=self.cook.pk).update(circle=self.kitchen)
+        self.move_cook()
+        bobs.refresh_from_db()
+        self.assertEqual((bobs.circle, bobs.role), (self.bakery, self.cook))
         # Kitchen's members learn where the ones they knew went, not drafts
         subjects = {m.subject for m in mail.outbox}
         self.assertIn("Moved to Bakery: Published", subjects)

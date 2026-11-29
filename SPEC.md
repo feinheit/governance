@@ -368,8 +368,10 @@ proposer's draft at once with a mail to the circle (the consents were to
 a proposal which can't pass; no new state). Before that, open
 proposals of the circles a move left which change only what moved (no
 moves or conversions of their own) follow it into its circle when their
-proposer may propose there, from the same role if it's there
-(`process.follow()`, decided 2026-11-29): drafts as they are, published
+proposer may propose there, from the same role if it's there, else
+drafts without a role, chosen when publishing, those waiting for a
+meeting from one of the proposer's roles (`process.follow()`, decided
+2026-11-29): drafts as they are, published
 ones as their proposer's draft (the new circle starts over), those
 waiting for a meeting wait for the new circle's, with a mail to the
 circle they left; not those on a running meeting's agenda, until
