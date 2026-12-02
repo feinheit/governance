@@ -302,6 +302,40 @@ class ProcessingTest(TestCase):
         withdraw(self.proposal)
         self.assertEqual(draft_again(self.proposal).copied_from, original)
 
+    def test_copy_and_original_not_on_one_agenda(self):
+        """A copy taken off the agenda (its copier's draft) doesn't come back
+        while its original is on the agenda itself"""
+        self.item.delete()
+        self.proposal.delete()
+        original = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Better name",
+            status=Proposal.IN_MEETING,
+            created_at=timezone.now(),
+            instructions=[{"op": "add", "path": "/roles/n1/name", "value": "Baker"}],
+        )
+        copy = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.bob,
+            role=self.cook,
+            tension="Better name",
+            created_at=timezone.now(),
+            instructions=original.instructions,
+            copied_from=original,
+        )
+        add = f"/meetings/{self.meeting.pk}/agenda/add/"
+        self.client.force_login(self.bob)
+        self.client.post(add, {"proposal": original.pk})
+        self.assertNotContains(
+            self.client.get(self.meeting.get_absolute_url()),
+            f'<option value="{copy.pk}"',
+        )
+        self.client.post(add, {"proposal": copy.pk})
+        copy.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.DRAFT)
+
     def test_others_async_proposal_copied(self):
         """The secretary bringing somebody else's async proposal into the
         meeting works on a copy of their own: the published proposal goes

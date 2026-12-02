@@ -667,6 +667,11 @@ def agenda_context(request, meeting):
     }
     if can_add and meeting.kind == Meeting.GOVERNANCE:
         on_agenda = [item.proposal_id for item in items if item.proposal_id]
+        # Nor copies of those on it (a copy taken off it is its copier's
+        # draft): one of them is processed
+        on_agenda += Proposal.objects.filter(copied_from__in=on_agenda).values_list(
+            "pk", flat=True
+        )
         # Not others' proposals whose copy is on the agenda or waits for a
         # meeting (agenda_add()): that one is brought instead; the proposer
         # brings their own, e.g. edited since (decided 2026-12-02)
