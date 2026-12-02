@@ -14,6 +14,7 @@ from django.utils import timezone
 from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 
+from governance.meetings.models import Tension
 from governance.proposals import process
 from governance.proposals.describe import describe
 from governance.proposals.drafting import normalize
@@ -39,6 +40,9 @@ class ProposalIn(Schema):
     role_id: int
     tension: str
     instructions: list = []
+    # One's own tension in the circle's inbox the draft comes from: it
+    # leaves the inbox, like "Draft a proposal" on the page
+    tension_id: int | None = None
 
 
 class ResponseIn(Schema):
@@ -262,6 +266,16 @@ def proposal_create(request, data: ProposalIn):
     role = proposer_roles(request.user, circle).filter(pk=data.role_id).first()
     if role is None:
         raise HttpError(403, "Propose from one of your roles in the circle.")
+    source = None
+    if data.tension_id is not None:
+        source = (
+            Tension.objects
+            .open()
+            .filter(circle=circle, owner=request.user, pk=data.tension_id)
+            .first()
+        )
+        if source is None:
+            raise HttpError(404, "Not one of your tensions in the circle's inbox.")
     proposal = Proposal(
         circle=circle,
         role=role,
@@ -271,6 +285,9 @@ def proposal_create(request, data: ProposalIn):
     )
     set_instructions(proposal, data.instructions)
     proposal.save()
+    if source:
+        source.proposal = proposal
+        source.save(update_fields=["proposal"])
     return out(request, proposal)
 
 

@@ -175,8 +175,14 @@ def _instructions(path):
     type=click.Path(allow_dash=True),
     help="YAML or JSON file with the instructions; - for stdin.",
 )
+@click.option(
+    "--from-tension",
+    type=int,
+    help="ID of your tension in the circle's inbox the draft comes from"
+    " (it leaves the inbox), see `gov tensions list`.",
+)
 @click.option("--json", "as_json", is_flag=True)
-def create(circle, role, tension, instructions, as_json):
+def create(circle, role, tension, instructions, from_tension, as_json):
     """Create a draft (its changes may follow with update)"""
     proposal = request(
         "POST",
@@ -186,6 +192,7 @@ def create(circle, role, tension, instructions, as_json):
             "role_id": role,
             "tension": text_or_stdin(tension),
             "instructions": _instructions(instructions) if instructions else [],
+            "tension_id": from_tension,
         },
     )
     echo_json(proposal) if as_json else echo_proposal(proposal)

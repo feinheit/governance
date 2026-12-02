@@ -157,6 +157,10 @@ Then create the draft, the scratch files in a temporary directory:
     gov proposals create --circle <circle_id> --role <role_id> \
       --tension - --instructions <scratchpad>/instructions.yaml < <scratchpad>/tension.md
 
+When the tension is the user's own in the circle's inbox (`gov tensions
+list <circle_id>`), add `--from-tension <tension_id>`: it leaves the inbox
+for the draft.
+
 To break down one of the user's roles into roles (1.3.1), the role is the
 circle too (`--circle <role_id> --role <role_id>`): adopting the first
 role makes it a circle with its Role Leads as Circle Leads.
@@ -179,8 +183,9 @@ Show the user the draft's URL, the tension and the changes, the overlaps you
 found and your open questions. Then ask what to do:
 
 - **Publish it asynchronously** (`gov proposals publish <id>`): the circle's
-  members get a mail and respond until the deadline; without requests for a
-  meeting it's adopted. Only do this after the user explicitly said so.
+  members get a mail and respond until the deadline; it's adopted then
+  unless somebody requests a meeting (in circles without deadline once
+  everybody consented). Only do this after the user explicitly said so.
 - **Bring it into the next governance meeting**: the user adds it to the
   agenda in the app.
 - **Leave it as a draft** to look at it in the app first.

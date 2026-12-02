@@ -63,7 +63,8 @@ darf auch wer Secretary ist sie löschen (nicht private). Dann entweder:
 - **Vorschlag entwerfen**: "Vorschlag entwerfen" neben deiner Spannung
   öffnet "Neuer Vorschlag" mit ihrem Text. Der Entwurf ist privat, bis du
   ihn veröffentlichst; die Spannung verlässt die Inbox (löschst du den
-  Entwurf, kommt sie zurück).
+  Entwurf, kommt sie zurück). Mit `gov`: `gov proposals create …
+  --from-tension <ID>`.
 
 Entfernen des Punkts von der Agenda legt die Spannung zurück. Endet das
 Meeting, kommen die unbearbeiteten Punkte in die Inbox, auch die im

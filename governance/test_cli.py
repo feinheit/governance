@@ -548,6 +548,51 @@ class CLITest(TestCase):
         self.assertIn("Removed Pots", self.gov("notes", "remove", note["id"]).output)
         self.assertIn("No notes.", self.gov("notes", "list", self.kitchen.pk).output)
 
+    def test_proposal_from_a_tension(self):
+        """A draft from one's own tension in the inbox takes it out of the
+        inbox, like the page's "Draft a proposal" (decided 2026-12-02)"""
+        tension = Tension.objects.create(
+            circle=self.kitchen, owner=self.ada, title="Knives"
+        )
+        result = self.gov(
+            "proposals",
+            "create",
+            "--circle",
+            self.kitchen.pk,
+            "--role",
+            self.cook.pk,
+            "--tension",
+            "Dull knives",
+            "--from-tension",
+            tension.pk,
+        )
+        self.assertEqual(result.exit_code, 0, result.output)
+        tension.refresh_from_db()
+        self.assertEqual(tension.proposal, Proposal.objects.get())
+        self.assertIn(
+            "The inbox is empty.", self.gov("tensions", "list", self.kitchen.pk).output
+        )
+        # Not somebody else's
+        other = Tension.objects.create(
+            circle=self.kitchen,
+            owner=User.objects.create_user("zoe@example.com"),
+            title="Forks",
+        )
+        result = self.gov(
+            "proposals",
+            "create",
+            "--circle",
+            self.kitchen.pk,
+            "--role",
+            self.cook.pk,
+            "--tension",
+            "Forks",
+            "--from-tension",
+            other.pk,
+        )
+        self.assertEqual(result.exit_code, 1)
+        self.assertEqual(Proposal.objects.count(), 1)
+
     def test_tensions(self):
         """Adding (the description from stdin), changing, listing and removing
         tensions of a circle's inbox; only its members use it"""

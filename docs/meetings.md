@@ -65,6 +65,7 @@ Secretary may delete them too (not private ones). Then either:
 - **Draft a proposal**: "Draft a proposal" next to your tension opens
   "New proposal" with its text. The draft is private until you publish
   it; the tension leaves the inbox (deleting the draft puts it back).
+  With `gov`: `gov proposals create … --from-tension <id>`.
 
 Removing the item from the agenda puts the tension back. When the
 meeting ends, the items left unprocessed go into the inbox, also those
