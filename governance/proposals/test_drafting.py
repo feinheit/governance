@@ -100,6 +100,19 @@ class DraftingTest(TestCase):
         self.assertRedirects(response, f"/roles/{self.kitchen.pk}/")
         self.assertFalse(Proposal.objects.exists())
 
+    def test_move_in_the_meeting(self):
+        """Opened in the meeting's panel, moving roles leads back into the
+        meeting, not to the proposal's page"""
+        proposal = self.draft()
+        url = f"/proposals/{proposal.pk}/move/"
+        response = self.client.get(url)
+        self.assertContains(response, f'href="{proposal.get_absolute_url()}"')
+        response = self.client.get(f"{url}?next=/meetings/1/")
+        self.assertNotContains(response, f'href="{proposal.get_absolute_url()}"')
+        self.assertRegex(
+            response.content.decode(), r'href="/meetings/1/"\s+data-in-meeting'
+        )
+
     def test_proposer_roles(self):
         from governance.roles.permissions import proposer_roles
 

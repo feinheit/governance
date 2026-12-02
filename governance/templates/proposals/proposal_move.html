@@ -7,7 +7,8 @@
     <div class="wb-page-header">
       <div class="min-w-0">
         <h1 class="mb-0">
-          <a href="{{ proposal.get_absolute_url }}">{{ proposal }}</a>: {% translate "Move roles and policies" %}
+          {% if next %}{{ proposal }}{% else %}<a href="{{ proposal.get_absolute_url }}">{{ proposal }}</a>{% endif %}:
+          {% translate "Move roles and policies" %}
         </h1>
         <div class="wb-meta">
           <span
@@ -56,6 +57,14 @@
     {% else %}
       <p class="text-body-secondary">{% blocktranslate %}{{ circle }} has no sub-circles.{% endblocktranslate %}</p>
     {% endif %}
-    <a class="btn btn-quiet" href="{{ proposal.get_absolute_url }}">{% translate "Back to the proposal" %}</a>
+    {% if next %}
+      <a
+        class="btn btn-quiet"
+        href="{{ cancel_url }}"
+        data-in-meeting
+      >{% translate "Cancel" %}</a>
+    {% else %}
+      <a class="btn btn-quiet" href="{{ proposal.get_absolute_url }}">{% translate "Back to the proposal" %}</a>
+    {% endif %}
   </div>
 {% endblock content %}

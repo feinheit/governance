@@ -1063,5 +1063,12 @@ def proposal_move(request, pk):
     return render(
         request,
         "proposals/proposal_move.html",
-        context | {"proposal": proposal, "circle": circle},
+        context
+        | {
+            "proposal": proposal,
+            "circle": circle,
+            # In the meeting's panel back into the meeting
+            "next": next_url(request),
+            "cancel_url": cancel_url(request, proposal),
+        },
     )
