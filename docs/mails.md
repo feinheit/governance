@@ -24,7 +24,8 @@ everything in all circles" in their settings.
 | It waited three months for a meeting and is the proposer's draft again | The proposer |
 | It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The members of the circle it left, "everything", the proposer; waiting for a meeting also the new circle's Secretary (else the Facilitator, else the Circle Leads) |
 
-Who wrote a response doesn't get it. Consents send nothing, the mail
+Who wrote a response doesn't get it, except taking back a request (the
+new deadline). Consents send nothing, the mail
 comes when the proposal is adopted. When nobody else has to
 consent (e.g. a role's only Role Lead adding roles inside), publishing
 adopts it right away: only the mail about adopting.

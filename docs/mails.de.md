@@ -24,7 +24,8 @@ die Mails "Zu allem in allen Kreisen" gewählt haben.
 | Er hat drei Monate auf ein Meeting gewartet und ist wieder ein Entwurf | Wer ihn vorschlägt |
 | Er ist den Rollen oder Policies, die er ändert, in einen anderen Kreis gefolgt (veröffentlicht oder wartend auf ein Meeting) | Die Mitglieder des Kreises, den er verlassen hat, "Alles", wer ihn vorschlägt; wartet er auf ein Meeting, auch wer im neuen Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 
-Wer eine Antwort schreibt, erhält sie nicht. Zustimmungen verschicken
+Wer eine Antwort schreibt, erhält sie nicht, ausser beim Zurücknehmen
+eines Wunschs (die neue Frist). Zustimmungen verschicken
 nichts, die Mail kommt mit dem Annehmen. Muss sonst niemand zustimmen
 (z.B. die einzige Person in einer Rolle, die darin Rollen anlegt), nimmt
 das Veröffentlichen ihn gleich an: nur die Mail zum Annehmen.
