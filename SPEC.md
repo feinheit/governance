@@ -1430,13 +1430,12 @@ Deliberately not modelled:
   their API tokens; the API and `gov` draft from an inbox tension
   (`--from-tension`), say which proposals are copies, and `gov` says when
   consenting took a request back; requesting a meeting is "wünschen" in
-  German everywhere. Its risks, left: unsaved text in the panel is
-  dropped by other actions in the meeting's region (a step, "Done"); an
-  ended meeting's open tabs keep polling every 5 s; the shortcuts Alt+H
-  and Alt+O leave a changed modal or panel without asking; a copy left
-  waiting after its original was decided otherwise waits until it
-  expires; a copy removed from the agenda can be brought back next to its
-  original on the same agenda.
+  German everywhere. Its risks, done (decided 2026-12-02): changed forms
+  in a modal or the panel ask before leaving the page (links, shortcuts)
+  or before another action in the meeting drops them; an ended meeting's
+  open pages stop polling; a copy waiting for a meeting is withdrawn when
+  its original is adopted or withdrawn (its copier gets a mail); a copy
+  isn't brought onto an agenda its original is on.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
