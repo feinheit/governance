@@ -117,7 +117,10 @@ Short forms (strategy, metrics, checklist items, links, notes, policies of a
 domain, settings, assigning, a Role Lead's focus and removing them, the
 tension of a draft, tensions in the inbox, API tokens, a meeting's
 attendees and "From the inbox") and confirmations (starting, taking over
-and ending a meeting, those on a proposal's page) open above the page. Escape closes them; once something has
+and ending a meeting, those on a proposal's page) open above the page.
+Once you've changed something in one, leaving the page (also with a
+shortcut) asks first, like other actions in a meeting while you change
+its proposal. Escape closes them; once something has
 been entered, only when pressed twice.
 
 ## Mails

@@ -23,6 +23,8 @@ import "./meeting.js"
 import "htmx.org"
 // Forms in a <dialog>, outside of the meeting's region its updates replace
 import "./modal.js"
+// Changed forms in a modal or the meeting's panel ask before being lost
+import "./changes.js"
 
 // The script is deferred, the page is parsed already
 

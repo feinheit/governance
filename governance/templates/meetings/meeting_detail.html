@@ -14,6 +14,7 @@
     {% if meeting.is_running %}data-running{% endif %}
     {% if meeting.is_running and can_run %}data-runs{% endif %}
     data-changed="{% translate 'The meeting has changed meanwhile, here it is as it is now.' %}"
+    data-discard="{% translate 'Discard the changes in the form?' %}"
     hx-boost:inherited="true"
     hx-target:inherited="#meeting"
     hx-select:inherited="#meeting"

@@ -1178,3 +1178,39 @@ class MeetingE2ETest(LiveServerTestCase):
         page.on("request", lambda request: requests.append(request.url))
         page.wait_for_timeout(6000)
         self.assertEqual(requests, [])
+
+    def test_changes_ask_before_being_lost(self):
+        """A changed form in a modal or in the meeting's panel: leaving the
+        page (a shortcut) and other actions in the meeting ask first
+        (decided 2026-12-02); saving doesn't"""
+        dialogs = []
+
+        def dismiss(dialog):
+            dialogs.append(dialog.type)
+            dialog.dismiss()
+
+        page = self.page
+        page.on("dialog", dismiss)
+        page.goto(f"{self.live_server_url}{self.cook.get_absolute_url()}")
+        page.locator("a[data-modal][href$='/checklist/new/']").click()
+        page.wait_for_selector("#modal[open] textarea[name=description]:focus")
+        page.keyboard.type("Sharpen the knives")
+        page.keyboard.press("Alt+H")
+        page.wait_for_timeout(500)
+        self.assertEqual(dialogs, ["beforeunload"])
+        self.assertEqual(page.locator("#modal[open]").count(), 1)
+        page.locator("#modal button[type=submit]").click()
+        page.wait_for_selector("main >> text=Sharpen the knives")
+        self.assertEqual(dialogs, ["beforeunload"])
+
+        # The panel in the meeting
+        self.processing()
+        page.locator(".wb-amend-area a[href*='/roles/new/']").click()
+        page.fill("#amend input[name=name]", "Baker")
+        page.locator("form[action$='/step/'] button").last.click()
+        page.wait_for_timeout(500)
+        self.assertEqual(dialogs, ["beforeunload", "confirm"])
+        self.assertEqual(page.input_value("#amend input[name=name]"), "Baker")
+        page.locator("#amend button[type=submit]").click()
+        page.wait_for_selector("#meeting >> text=Baker")
+        self.assertEqual(dialogs, ["beforeunload", "confirm"])

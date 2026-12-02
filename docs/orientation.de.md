@@ -119,7 +119,9 @@ einer Domain, Einstellungen, Zuweisen, Fokus und Entfernen, die Spannung
 eines Entwurfs, Spannungen in der Inbox, API-Tokens, die Teilnehmenden
 eines Meetings und "Aus der Inbox") und Bestätigungen (ein Meeting
 starten, übernehmen und beenden, die auf der Seite eines Vorschlags)
-öffnen sich über der Seite.
+öffnen sich über der Seite. Hast du darin etwas geändert, fragt das
+Verlassen der Seite (auch mit einem Tastenkürzel) zuerst nach, wie andere
+Aktionen in einem Meeting, während du seinen Vorschlag änderst.
 Escape schliesst sie; sobald etwas eingegeben ist, erst beim zweiten Mal.
 
 ## Mails

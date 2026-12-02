@@ -46,7 +46,11 @@ proposal's page points to the meeting); don't add links leading those
 running it out of the meeting.
 
 Short forms open in a modal: `data-modal` on the link (`modal.js`, a
-`<dialog>` outside of `#meeting`, loaded by htmx with `HX-Modal`). Views
+`<dialog>` outside of `#meeting`, loaded by htmx with `HX-Modal`).
+Changed forms in a modal or the meeting's panel (`#amend`) ask before
+being lost (`changes.js`: leaving the page, other actions in the
+meeting); a failing action in the meeting reloads it with a message
+(`meeting.js`). Views
 rendering `generic/object_form.html` and redirecting need nothing else
 (`governance/modals.py`: the template renders only the form, redirects
 become `HX-Redirect`); `governance/test_modals.py`, the browser in
