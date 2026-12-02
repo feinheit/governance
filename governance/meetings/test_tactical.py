@@ -610,6 +610,21 @@ class TacticalTest(TestCase):
             meeting.refresh_from_db()
             self.assertEqual(meeting.secretary, user)
 
+    def test_ad_hoc_unprocessed_items(self):
+        """Ad hoc meetings have no inbox: unprocessed items end with them,
+        ending one says so (decided 2026-12-02)"""
+        meeting = Meeting.objects.create(
+            kind=Meeting.TACTICAL,
+            called_by=self.bob,
+            secretary=self.bob,
+            started_at=timezone.now(),
+        )
+        AgendaItem.objects.create(meeting=meeting, label="Knives")
+        self.client.force_login(self.bob)
+        response = self.client.get(f"/meetings/{meeting.pk}/end/")
+        self.assertContains(response, "it ends with the meeting")
+        self.assertNotContains(response, "inbox")
+
     def test_ad_hoc_named(self):
         """Ad hoc tactical meetings are named so, e.g. in the outputs mail
         and the running meetings"""

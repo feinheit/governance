@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:08+0100\n"
+"POT-Creation-Date: 2026-12-02 09:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -833,6 +833,13 @@ msgid "%(count)s agenda item hasn't been processed yet: a proposal waits for the
 msgid_plural "%(count)s agenda items haven't been processed yet: proposals wait for the next meeting, tensions go into the circle's inbox."
 msgstr[0] "%(count)s Agendapunkt ist noch nicht bearbeitet: ein Vorschlag wartet auf das nächste Meeting, eine Spannung kommt in die Inbox des Kreises."
 msgstr[1] "%(count)s Agendapunkte sind noch nicht bearbeitet: Vorschläge warten auf das nächste Meeting, Spannungen kommen in die Inbox des Kreises."
+
+#: governance/meetings/views.py
+#, python-format
+msgid "%(count)s agenda item hasn't been processed yet: it ends with the meeting."
+msgid_plural "%(count)s agenda items haven't been processed yet: they end with the meeting."
+msgstr[0] "%(count)s Agendapunkt ist noch nicht bearbeitet: er endet mit dem Meeting."
+msgstr[1] "%(count)s Agendapunkte sind noch nicht bearbeitet: sie enden mit dem Meeting."
 
 #: governance/meetings/views.py governance/templates/meetings/_end_button.html
 msgid "End the meeting"

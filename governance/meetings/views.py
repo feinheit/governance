@@ -587,14 +587,25 @@ def meeting_end(request, pk):
             "generic/confirm.html",
             {
                 "question": gettext("End the meeting?"),
-                "help": ngettext(
-                    "%(count)s agenda item hasn't been processed yet: a"
-                    " proposal waits for the next meeting, a tension goes into"
-                    " the circle's inbox.",
-                    "%(count)s agenda items haven't been processed yet:"
-                    " proposals wait for the next meeting, tensions go into"
-                    " the circle's inbox.",
-                    count,
+                "help": (
+                    ngettext(
+                        "%(count)s agenda item hasn't been processed yet: a"
+                        " proposal waits for the next meeting, a tension goes"
+                        " into the circle's inbox.",
+                        "%(count)s agenda items haven't been processed yet:"
+                        " proposals wait for the next meeting, tensions go"
+                        " into the circle's inbox.",
+                        count,
+                    )
+                    if meeting.circle_id
+                    # Ad hoc: no inbox (decided 2026-12-02)
+                    else ngettext(
+                        "%(count)s agenda item hasn't been processed yet: it"
+                        " ends with the meeting.",
+                        "%(count)s agenda items haven't been processed yet:"
+                        " they end with the meeting.",
+                        count,
+                    )
                 )
                 % {"count": count},
                 "submit_label": gettext("End the meeting"),

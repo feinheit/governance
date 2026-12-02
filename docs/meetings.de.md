@@ -68,7 +68,8 @@ darf auch wer Secretary ist sie löschen (nicht private). Dann entweder:
 Entfernen des Punkts von der Agenda legt die Spannung zurück. Endet das
 Meeting, kommen die unbearbeiteten Punkte in die Inbox, auch die im
 Meeting hinzugefügten; nicht Vorschläge (sie warten auf das nächste
-Meeting) und Wahlen. Wird ein Kreis entfernt oder wieder zur Rolle,
+Meeting) und Wahlen. Ad-hoc Tactical Meetings haben keine Inbox: ihre
+unbearbeiteten Punkte enden mit ihnen. Wird ein Kreis entfernt oder wieder zur Rolle,
 kommen seine Spannungen in die Inbox des übergeordneten Kreises, auch
 die der dabei zurückgezogenen Vorschläge.
 
