@@ -260,9 +260,11 @@ class ProcessingTest(TestCase):
         item = self.meeting.agenda_items.get()
         self.assertEqual(item.proposal, copy)
         # Not twice
-        self.assertEqual(
-            self.client.post(add, {"proposal": published.pk}).status_code, 404
+        self.assertContains(
+            self.client.post(add, {"proposal": published.pk}, follow=True),
+            "The proposal has changed meanwhile.",
         )
+        self.assertEqual(Proposal.objects.filter(copied_from=published).count(), 1)
         self.assertContains(
             self.client.get(copy.get_absolute_url()), published.get_absolute_url()
         )

@@ -697,9 +697,24 @@ def agenda_add(request, pk):
     if proposal_id := request.POST.get("proposal"):
         if "addable_proposals" not in context:
             raise PermissionDenied  # Tactical meetings don't process proposals
+        changed = gettext("The proposal has changed meanwhile.")
+        if (
+            not context["addable_proposals"].filter(pk=proposal_id).exists()
+            and Proposal.objects
+            .visible_to(request.user)
+            .filter(pk=proposal_id, circle=meeting.circle)
+            .filter(
+                ~Q(status__in=[Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING])
+                | Q(copies__status=Proposal.IN_MEETING)
+            )
+            .exists()
+        ):
+            # Adopted, withdrawn or its copy brought in since the page
+            # offered it: a 404 would be dropped silently (htmx)
+            messages.error(request, changed)
+            return redirect(meeting)
         proposal = get_object_or_404(context["addable_proposals"], pk=proposal_id)
         status = proposal.status
-        changed = gettext("The proposal has changed meanwhile.")
         if locked_status(proposal) != status:
             # Adopted or withdrawn by another request meanwhile
             messages.error(request, changed)

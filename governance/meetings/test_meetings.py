@@ -743,6 +743,33 @@ class MeetingsTest(TestCase):
         )
         self.assertFalse(meeting.agenda_items.exists())
 
+    def test_add_adopted_before(self):
+        """A proposal the page offered, adopted before adding it: the
+        meeting says so, not a 404 (which htmx drops silently)"""
+        from governance.proposals.models import Proposal
+
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=self.bob,
+        )
+        adopted = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension="Async",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+        )
+        self.client.force_login(self.bob)
+        response = self.client.post(
+            f"/meetings/{meeting.pk}/agenda/add/",
+            {"proposal": adopted.pk},
+            follow=True,
+        )
+        self.assertContains(response, "The proposal has changed meanwhile.")
+        self.assertFalse(meeting.agenda_items.exists())
+
     def test_attendees(self):
         self.client.force_login(self.bob)
         self.client.post(f"/roles/{self.kitchen.pk}/meetings/new/")
