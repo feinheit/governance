@@ -1405,6 +1405,35 @@ Deliberately not modelled:
   everybody consented to and marked old ones adding an existing text as
   conflicting (published ones back to their drafts, mailed): decided
   behaviour, and no proposals were in flight at the deploy.
+  Round of 2026-12-02 (copies and the state machine, the meeting page in
+  the browser, docs and translations, the same actions through pages, API
+  and `gov`; its bugs fixed: a proposal left unprocessed on the agenda
+  didn't follow its roles moved while the meeting ran, autosaving the
+  notes reverted a step or the meeting's end changed meanwhile, saving a
+  proposal's forms undid a status changed at the same moment (now
+  locked), the API took proposals without tension, adding a proposal
+  adopted or copied meanwhile was a 404 which htmx dropped). Decided
+  2026-12-02, open: the proposer brings their own proposal into a meeting
+  also while somebody's copy of it waits; the "No meeting needed anymore"
+  mail goes to who took the request back too (`mails.md` says so);
+  adopting a copy always closes its original (amended: back to its
+  proposer's draft with a mail), drafting a copy again keeps
+  `copied_from`; ad hoc tactical meetings' unprocessed items end with
+  them (the confirmation and the help say so); errors in the meeting's
+  region reload it with a message, modals return to the meeting; links
+  leading out of the meeting (mentions, elections, invited roles,
+  breadcrumbs) open a new tab for those running it; deactivating somebody
+  deletes their API tokens; the API and `gov` draft proposals from an
+  inbox tension (`tension_id`); requesting a meeting is "wünschen" in
+  German everywhere. Bugs, open: the admin shows private tensions and
+  others' drafts; the "Move roles and policies" panel leads out of the
+  meeting without a way back; signed out (or the session ended), the
+  meeting's poll removes `#meeting` and autosave doesn't mark failing
+  (it follows the login redirect); the API and `gov` don't say a proposal
+  is a copy, `gov proposals consent` not that taking a request back made
+  it async again; the help: the amber buttons' hover text, the API's and
+  `gov`'s abilities, private tensions, the modals' list, ad hoc meetings'
+  outputs and who's invited, the skill's adoption without deadline.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
