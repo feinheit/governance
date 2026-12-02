@@ -517,10 +517,15 @@ def can_edit(user, proposal):
 
 
 def editable_proposal(request, pk):
-    proposal = get_object_or_404(
-        Proposal.objects.visible_to(request.user).select_related("circle", "meeting"),
-        pk=pk,
+    proposals = Proposal.objects.visible_to(request.user).select_related(
+        "circle", "meeting"
     )
+    if request.method == "POST":
+        # Read after a request changing it at the same moment (e.g. adopting
+        # it) and changed after it: saving doesn't undo its status (the
+        # proposal's row first, like Proposal.lock())
+        proposals = proposals.select_for_update(of=("self",))
+    proposal = get_object_or_404(proposals, pk=pk)
     if not can_edit(request.user, proposal):
         raise PermissionDenied
     return proposal

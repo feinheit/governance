@@ -1,7 +1,7 @@
 import datetime as dt
 
 import time_machine
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
 from governance.accounts.models import User
@@ -1593,3 +1593,50 @@ class DraftingTest(TestCase):
         self.assertContains(self.client.get(labels.get_absolute_url()), "The fridge")
         response = self.client.get(f"/api/policies/{labels.pk}/")
         self.assertEqual(response.json()["domain"], "The fridge")
+
+
+class ConcurrentEditTest(TransactionTestCase):
+    def test_status_changed_meanwhile(self):
+        """Saving a form of a proposal while another request changes its
+        status (e.g. adopts it) waits for it and doesn't undo the change"""
+        import threading
+
+        from django.db import connection, transaction
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Assignment.objects.create(role=cook, user=ada)
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            role=cook,
+            tension="No bread",
+            created_at=timezone.now(),
+        )
+        locked, done = threading.Event(), threading.Event()
+
+        def other():
+            with transaction.atomic():
+                Proposal.objects.select_for_update().filter(pk=proposal.pk).update(
+                    status=Proposal.WITHDRAWN
+                )
+                locked.set()
+                done.wait(1)  # The form is saved meanwhile, or waits
+            connection.close()
+
+        thread = threading.Thread(target=other)
+        thread.start()
+        locked.wait(5)
+        self.client.force_login(ada)
+        self.client.post(
+            f"/proposals/{proposal.pk}/tension/",
+            {"role": cook.pk, "tension": "No tea"},
+        )
+        done.set()
+        thread.join()
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, proposal.tension), (Proposal.WITHDRAWN, "No bread")
+        )
