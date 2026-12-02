@@ -230,6 +230,17 @@ class APITest(TestCase):
         )
         self.assertEqual(response.json()["instructions"], [])
 
+    def test_tension_required(self):
+        """Like the page, the API takes no proposal without its tension"""
+        data = {"circle_id": self.kitchen.pk, "role_id": self.cook.pk}
+        response = self.api("post", "/api/proposals/", data | {"tension": " "})
+        self.assertEqual(response.status_code, 400)
+        response = self.api("post", "/api/proposals/", data | {"tension": "Soups"})
+        pk = response.json()["id"]
+        response = self.api("patch", f"/api/proposals/{pk}/", {"tension": ""})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Proposal.objects.get(pk=pk).tension, "Soups")
+
     def test_proposals(self):
         # Read only tokens don't change anything
         response = self.api(

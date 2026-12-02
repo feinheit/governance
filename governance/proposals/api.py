@@ -248,6 +248,13 @@ def proposal_detail(request, pk: int):
     return out(request, proposal)
 
 
+def required_tension(text):
+    """Like the page's form: no proposal without its tension (5.3.1)"""
+    if not (text := text.strip()):
+        raise HttpError(400, "Describe the tension.")
+    return text
+
+
 @router.post("proposals/", response=ProposalOut)
 def proposal_create(request, data: ProposalIn):
     """A draft; ``problems`` lists what would prevent adopting it"""
@@ -259,7 +266,7 @@ def proposal_create(request, data: ProposalIn):
         circle=circle,
         role=role,
         proposer=request.user,
-        tension=data.tension.strip(),
+        tension=required_tension(data.tension),
         created_at=timezone.now(),
     )
     set_instructions(proposal, data.instructions)
@@ -282,7 +289,7 @@ def proposal_update(request, pk: int, data: ProposalPatch):
             raise HttpError(403, "Propose from one of your roles in the circle.")
         proposal.role = role
     if data.tension is not None:
-        proposal.tension = data.tension.strip()
+        proposal.tension = required_tension(data.tension)
     if data.instructions is not None:
         set_instructions(proposal, data.instructions)
     proposal.save()
