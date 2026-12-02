@@ -10,6 +10,8 @@
   {# JavaScript the page works the same, reloading. #}
   <div
     id="meeting"
+    data-url="{{ meeting.get_absolute_url }}"
+    data-changed="{% translate 'The meeting has changed meanwhile, here it is as it is now.' %}"
     hx-boost:inherited="true"
     hx-target:inherited="#meeting"
     hx-select:inherited="#meeting"

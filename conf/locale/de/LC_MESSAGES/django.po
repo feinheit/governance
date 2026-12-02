@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:09+0100\n"
+"POT-Creation-Date: 2026-12-02 09:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -2855,6 +2855,10 @@ msgstr "Um die Rolle selbst zu ändern, ihren Purpose, ihre Accountabilities ode
 #: governance/templates/meetings/meeting_confirm.html
 msgid "Start the governance meeting"
 msgstr "Governance Meeting starten"
+
+#: governance/templates/meetings/meeting_detail.html
+msgid "The meeting has changed meanwhile, here it is as it is now."
+msgstr "Das Meeting hat sich inzwischen geändert, hier ist sein aktueller Stand."
 
 #: governance/templates/meetings/meeting_detail.html
 #, python-format

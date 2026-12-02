@@ -23,6 +23,9 @@ eine Person im Meeting hat).
   anderen Schritt auf dem eigenen Bildschirm an (Checklisten, Metriken und
   Updates zeigen ihre Übersicht, die anderen Schritte nichts Eigenes), "Zurück zum Meeting" kehrt zurück. Solange du tippst oder etwas offen hast, aktualisiert sich die
   Seite nicht; ein Hinweis oben sagt es (nicht beim Ändern des Vorschlags im Meeting).
+  Nimmt das Meeting etwas nicht mehr an (es ist beendet, oder der Vorschlag
+  wurde inzwischen angenommen), lädt es mit einem Hinweis neu; was du
+  getippt hast, geht verloren.
 - **Notizen** unten: was zu keinem Agendapunkt gehört, z.B. die Absicht
   eines speziellen Meetings. Wer Secretary ist, schreibt sie, sie speichern
   sich selbst; die Mail mit den Ergebnissen enthält sie.

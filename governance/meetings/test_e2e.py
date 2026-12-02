@@ -1081,3 +1081,70 @@ class MeetingE2ETest(LiveServerTestCase):
         self.meeting.refresh_from_db()
         self.assertEqual(self.meeting.secretary, self.ada)
         self.assertEqual(self.errors, [])
+
+    def processing(self):
+        """A proposal on the agenda, processed: the panel's amend area"""
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            role=self.cook,
+            tension="Roles",
+            status=Proposal.IN_MEETING,
+            meeting=self.meeting,
+            created_at=timezone.now(),
+        )
+        AgendaItem.objects.create(
+            meeting=self.meeting, proposal=proposal, label="Roles"
+        )
+        page = self.page
+        page.goto(f"{self.live_server_url}{self.meeting.get_absolute_url()}")
+        page.locator("#agenda li.wb-row-link").first.click()
+        page.wait_for_selector(".wb-amend-area")
+
+    def test_error_reloads_the_meeting(self):
+        """Saving in the panel after the meeting ended meanwhile (another
+        attendee, the hourly task) reloads it with a message instead of
+        silently keeping the form (decided 2026-12-02)"""
+        self.processing()
+        page = self.page
+        page.locator(".wb-amend-area a[href*='/roles/new/']").click()
+        page.fill("#amend input[name=name]", "Baker")
+        Meeting.objects.filter(pk=self.meeting.pk).update(ended_at=timezone.now())
+        page.locator("#amend button[type=submit]").click()
+        page.wait_for_selector(
+            ".alert >> text=The meeting has changed meanwhile",
+            timeout=5000,
+        )
+        self.assertEqual(page.locator("#amend > *").count(), 0)
+        self.assertIn(self.meeting.get_absolute_url(), page.url)
+
+    def test_error_in_a_modal_stays_in_the_meeting(self):
+        """Confirming a modal after the meeting ended meanwhile returns to
+        the meeting with a message, not to a bare error page"""
+        self.processing()
+        page = self.page
+        page.locator(".wb-amend-area a[href*='/roles/new/']").click()
+        page.fill("#amend input[name=name]", "Baker")
+        page.locator("#amend button[type=submit]").click()
+        page.wait_for_selector("#meeting >> text=Baker")
+        page.locator("a[data-modal][href*='/undo/']").click()  # Discarding
+        page.wait_for_selector("#modal[open] button[type=submit]")
+        Meeting.objects.filter(pk=self.meeting.pk).update(ended_at=timezone.now())
+        page.locator("#modal[open] button[type=submit]").click()
+        page.wait_for_selector(
+            ".alert >> text=The meeting has changed meanwhile",
+            timeout=5000,
+        )
+        self.assertTrue(page.url.endswith(self.meeting.get_absolute_url()))
+
+    def test_signed_out(self):
+        """Signed out meanwhile (another tab, the session ended): the notes
+        aren't marked as saved, the updates lead to the login page instead
+        of emptying the page"""
+        page = self.page
+        page.goto(f"{self.live_server_url}{self.meeting.get_absolute_url()}")
+        self.context.clear_cookies()
+        page.fill("textarea[name=minutes]", "Everybody was there")
+        page.locator("textarea[name=minutes]").blur()
+        page.wait_for_selector("form.wb-autosave-failed", timeout=3000)
+        page.wait_for_url("**/accounts/login/**", timeout=10000)

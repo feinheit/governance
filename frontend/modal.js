@@ -93,13 +93,22 @@ document.addEventListener("htmx:after:request", (event) => {
   if (isModal(event) && event.detail.ctx.hx?.location) dialog.close()
 })
 
-// Errors (no permission, a server error) show the form's page
+// Errors (no permission, a server error) show the form's page; in a
+// meeting the meeting with a message (meeting.js: it ended or changed
+// meanwhile)
+function failed(event) {
+  if (document.getElementById("meeting")) {
+    dialog.close()
+    document.dispatchEvent(new CustomEvent("meeting:changed"))
+  } else {
+    window.location.href = event.detail.ctx.request.action
+  }
+}
 document.addEventListener("htmx:after:request", (event) => {
   if (!isModal(event) || event.detail.ctx.response.status < 400) return
   event.preventDefault()
-  window.location.href = event.detail.ctx.request.action
+  failed(event)
 })
 document.addEventListener("htmx:error", (event) => {
-  if (!isModal(event)) return
-  window.location.href = event.detail.ctx.request.action
+  if (isModal(event)) failed(event)
 })

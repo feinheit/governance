@@ -44,13 +44,64 @@ const autosaveTimers = new WeakMap()
 async function autosave(form) {
   clearTimeout(autosaveTimers.get(form))
   autosaveTimers.delete(form)
-  const response = await fetch(form.action, {
-    method: "POST",
-    body: new FormData(form),
-    headers: { "X-Autosave": "true" },
-  })
-  form.classList.toggle("wb-autosave-failed", !response.ok)
+  let saved = false
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { "X-Autosave": "true" },
+    })
+    // Saved is 204: not the login page a redirect led to (signed out)
+    saved = response.status === 204
+  } catch {
+    // Offline
+  }
+  form.classList.toggle("wb-autosave-failed", !saved)
 }
+
+// An action in the meeting failing (the meeting ended or the proposal
+// changed meanwhile: 403, 404) reloads the meeting with a message above
+// its region, which its updates keep (decided 2026-12-02); signed out
+// meanwhile, the login page instead of an empty region
+const CHANGED = "meeting-changed"
+
+function reloadMeeting() {
+  const meeting = document.getElementById("meeting")
+  sessionStorage.setItem(CHANGED, "1")
+  window.location.assign(meeting.dataset.url)
+}
+
+function showChanged() {
+  const meeting = document.getElementById("meeting")
+  if (!meeting || !sessionStorage.getItem(CHANGED)) return
+  sessionStorage.removeItem(CHANGED)
+  const alert = document.createElement("div")
+  alert.className = "alert alert-warning"
+  alert.setAttribute("role", "alert")
+  alert.textContent = meeting.dataset.changed
+  meeting.before(alert)
+}
+
+document.addEventListener("htmx:after:request", (event) => {
+  const { ctx } = event.detail
+  const meeting = document.getElementById("meeting")
+  if (
+    !meeting ||
+    !(ctx.target === meeting || meeting.contains(ctx.sourceElement))
+  ) {
+    return
+  }
+  if (ctx.response.raw.url.includes("/accounts/login/")) {
+    event.preventDefault()
+    window.location.reload()
+  } else if (ctx.response.status >= 400) {
+    event.preventDefault()
+    reloadMeeting()
+  }
+})
+// The modal's forms (modal.js)
+document.addEventListener("meeting:changed", reloadMeeting)
+showChanged()
 
 document.addEventListener("input", (event) => {
   const form = event.target.closest?.("form[data-autosave]")

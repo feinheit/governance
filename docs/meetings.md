@@ -27,6 +27,9 @@ meeting has it).
   other steps nothing of their own), "Back to the meeting" returns.
   While you type or have something open, the page doesn't update; a
   notice at the top says so (not while the secretary amends the proposal).
+  Saving something the meeting doesn't take anymore (it ended, or the
+  proposal was adopted meanwhile) reloads the meeting with a message;
+  what you typed is lost.
 - **Notes** at the bottom: what doesn't belong to an agenda item, e.g. a
   special meeting's intent. The secretary writes them, they save
   themselves; the outputs mail includes them.
