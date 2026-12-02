@@ -52,3 +52,7 @@ class TensionAdmin(admin.ModelAdmin):
     list_display = ["title", "circle", "owner", "created_at", "agenda_item"]
     search_fields = ["title", "description", "circle__name"]
     raw_id_fields = ["circle", "owner", "agenda_item"]
+
+    def get_queryset(self, request):
+        # Not others' private ones, like the pages (decided 2026-11-28)
+        return super().get_queryset(request).visible_to(request.user)

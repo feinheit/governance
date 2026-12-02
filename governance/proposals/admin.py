@@ -24,6 +24,10 @@ class ProposalAdmin(admin.ModelAdmin):
     raw_id_fields = ["circle", "proposer", "role", "meeting", "roles", "policies"]
     inlines = [ResponseInline]
 
+    def get_queryset(self, request):
+        # Not others' drafts, like the pages
+        return super().get_queryset(request).visible_to(request.user)
+
 
 @admin.register(Response)
 class ResponseAdmin(admin.ModelAdmin):
@@ -31,3 +35,11 @@ class ResponseAdmin(admin.ModelAdmin):
     list_filter = ["kind"]
     search_fields = ["text", "user__full_name"]
     raw_id_fields = ["proposal", "user"]
+
+    def get_queryset(self, request):
+        # Not those of others' drafts, like the pages
+        return (
+            super()
+            .get_queryset(request)
+            .filter(proposal__in=Proposal.objects.visible_to(request.user))
+        )

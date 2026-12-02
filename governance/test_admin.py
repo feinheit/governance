@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from governance.accounts.models import APIToken, User
-from governance.meetings.models import AgendaItem, Election, Meeting
+from governance.meetings.models import AgendaItem, Election, Meeting, Tension
 from governance.proposals.models import Proposal, Response
 from governance.roles.models import (
     Accountability,
@@ -67,6 +67,39 @@ class AdminTest(TestCase):
 
         ours = {m for m in apps.get_models() if m.__module__.startswith("governance.")}
         self.assertEqual(ours - set(admin.site._registry), set())
+
+    def test_private(self):
+        """Admins don't read others' private tensions and drafts in the
+        admin either, like on the pages (decided 2026-11-28)"""
+        ada = User.objects.create_superuser("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        tension = Tension.objects.create(
+            circle=kitchen, owner=bob, title="Secret title", is_private=True
+        )
+        draft = Proposal.objects.create(
+            circle=kitchen,
+            proposer=bob,
+            tension="Secret draft",
+            created_at=timezone.now(),
+        )
+        response = Response.objects.create(
+            proposal=draft, user=bob, kind="comment", text="Secret comment"
+        )
+        self.client.force_login(ada)
+        for obj, text in [
+            (tension, "Secret title"),
+            (draft, "Secret draft"),
+            (response, "Secret comment"),
+        ]:
+            opts = obj._meta
+            with self.subTest(model=opts.label):
+                url = reverse(f"admin:{opts.app_label}_{opts.model_name}_changelist")
+                self.assertNotContains(self.client.get(url), text)
+                change = reverse(
+                    f"admin:{opts.app_label}_{opts.model_name}_change", args=[obj.pk]
+                )
+                self.assertEqual(self.client.get(change).status_code, 302)
 
     def test_read_only_unless_opted_in(self):
         """Only people are added and changed in the admin, API tokens deleted;
