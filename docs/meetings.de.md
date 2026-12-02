@@ -86,7 +86,9 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   ("Kopie des Vorschlags von", die Seite des Originals verlinkt sie): der veröffentlichte läuft weiter und wird
   an seiner Frist angenommen. Wird die Kopie unverändert angenommen, ist
   er es auch (seine Seite sagt es und verlinkt die Kopie); angepasst
-  widerspricht ihm die Kopie, dann geht er zurück an die Person, die ihn vorgeschlagen hat. "Entfernen"
+  geht er als Entwurf zurück an die Person, die ihn vorgeschlagen hat,
+  auch wenn sich die Änderungen nicht überschneiden. Eine wieder
+  entworfene Kopie bleibt eine Kopie. "Entfernen"
   legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner
   behält seine Frist; wurde er im Meeting behandelt, ist er wieder dein
   Entwurf, zum Veröffentlichen für eine neue Runde.

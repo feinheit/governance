@@ -14,7 +14,7 @@ from functools import partial
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy
 
 from governance.notifications import mails
 from governance.proposals.instructions import (
@@ -360,6 +360,25 @@ def close_original(original, copy):
         transaction.on_commit(partial(mails.proposal_adopted_as, original, copy))
 
 
+def return_original(original, copy):
+    """The copy was adopted amended in a meeting: the original, still
+    published or waiting, goes back to its proposer's draft, also when
+    their changes don't overlap (decided 2026-12-02); not while it's on a
+    running meeting's agenda itself (the meeting sees both)"""
+    if original.meeting_id and original.meeting.is_running:
+        return
+    if transition(
+        original,
+        Proposal.DRAFT,
+        from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
+        skip_locked=True,  # Like close_original()
+    ):
+        problems = [gettext_lazy("A copy of it was adopted amended in a meeting.")]
+        transaction.on_commit(
+            partial(mails.proposal_conflicting, original, problems, copy)
+        )
+
+
 def can_draft_again(proposal):
     """Withdrawn, not with its circle (its changes were about the circle's
     inside, decided 2026-11-29), not adopted as its copy"""
@@ -384,6 +403,9 @@ def draft_again(proposal):
         instructions=proposal.instructions,
         names=proposal.names,
         created_at=timezone.now(),
+        # Still a copy of somebody else's proposal: adopted, it closes it
+        # (decided 2026-12-02)
+        copied_from=proposal.copied_from,
     )
     # Into the circle its roles moved to, like open drafts; its role only
     # while the proposer may still propose from it there, else they choose

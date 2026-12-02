@@ -227,11 +227,11 @@ not in `TRANSITIONS` raises, it's a bug. The table:
 |---|---|---|
 | draft | published | published (async) |
 | draft | waiting | brought into a meeting |
-| published | draft | taken back, a conflict, followed its roles into another circle |
+| published | draft | taken back, a conflict, followed its roles into another circle, its copy adopted amended in a meeting |
 | published | waiting | a meeting requested, a failed async adoption, brought into a meeting by its proposer |
 | published | adopted | everybody consented, the deadline |
 | published | withdrawn | withdrawn, with its circle or role |
-| waiting | draft | three months without a meeting, removed from the agenda (a draft, or published and processed) |
+| waiting | draft | three months without a meeting, removed from the agenda (a draft, or published and processed), its copy adopted amended in a meeting |
 | waiting | published | the requests taken back, removed from the agenda unprocessed |
 | waiting | adopted | adopted in the meeting |
 | waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role |
@@ -1413,20 +1413,21 @@ Deliberately not modelled:
   proposal's forms undid a status changed at the same moment (now
   locked), the API took proposals without tension, adding a proposal
   adopted or copied meanwhile was a 404 which htmx dropped). Decided
-  2026-12-02, open: the proposer brings their own proposal into a meeting
-  also while somebody's copy of it waits; the "No meeting needed anymore"
+  2026-12-02 and done: the proposer brings their own proposal into a
+  meeting also while somebody's copy of it waits, adopting a copy always
+  closes its original (amended: back to its proposer's draft with the
+  conflict mail, not while it's on a running agenda itself), drafting a
+  copy again keeps `copied_from`, deactivating somebody deletes their API
+  tokens, the admin hides others' private tensions and drafts. Open: the
+  "No meeting needed anymore"
   mail goes to who took the request back too (`mails.md` says so);
-  adopting a copy always closes its original (amended: back to its
-  proposer's draft with a mail), drafting a copy again keeps
-  `copied_from`; ad hoc tactical meetings' unprocessed items end with
+  ad hoc tactical meetings' unprocessed items end with
   them (the confirmation and the help say so); errors in the meeting's
   region reload it with a message, modals return to the meeting; links
   leading out of the meeting (mentions, elections, invited roles,
-  breadcrumbs) open a new tab for those running it; deactivating somebody
-  deletes their API tokens; the API and `gov` draft proposals from an
+  breadcrumbs) open a new tab for those running it; the API and `gov` draft proposals from an
   inbox tension (`tension_id`); requesting a meeting is "wünschen" in
-  German everywhere. Bugs, open: the admin shows private tensions and
-  others' drafts; the "Move roles and policies" panel leads out of the
+  German everywhere. Bugs, open: the "Move roles and policies" panel leads out of the
   meeting without a way back; signed out (or the session ended), the
   meeting's poll removes `#meeting` and autosave doesn't mark failing
   (it follows the login redirect); the API and `gov` don't say a proposal

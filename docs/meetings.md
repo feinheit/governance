@@ -88,8 +88,9 @@ circle.
   copy of yours ("copy of the proposal by", the original's page links
   it): the published one goes on
   and is still adopted at its deadline. Adopting the copy unchanged
-  adopts it too (its page says so and links the copy); amended, the copy
-  conflicts with it, then it goes back to its proposer. "Remove" puts a
+  adopts it too (its page says so and links the copy); amended, it goes
+  back to its proposer's draft, also when the changes don't overlap. A
+  copy drafted again stays a copy. "Remove" puts a
   proposal back: a draft (also a copy) stays yours, an async proposal
   keeps its deadline; once processed in the meeting, it's your draft
   again, to publish for a new round.

@@ -806,7 +806,8 @@ def adopt(proposal):
         raise ProposalError([_("A proposal without changes isn't adopted.")])
     # A copy of somebody else's async proposal (agenda_add()) adopted with
     # the same changes: the original is adopted as it (whatever the author
-    # and tension), not a conflict (decided 2026-11-29)
+    # and tension), not a conflict (decided 2026-11-29); amended, the
+    # original goes back to its proposer (decided 2026-12-02)
     original = proposal.copied_from
     unchanged = (
         original is not None
@@ -869,6 +870,11 @@ def adopt(proposal):
         from governance.proposals.process import close_original
 
         close_original(original, proposal)
+    elif original is not None and proposal.meeting_id is not None:
+        # Amended: the original goes back to its proposer
+        from governance.proposals.process import return_original
+
+        return_original(original, proposal)
     recheck_conflicts(proposal)
     if not (proposal.meeting and proposal.meeting.is_running):
         # The meeting mails its outputs together when it ends

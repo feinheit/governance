@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:23+0100\n"
+"POT-Creation-Date: 2026-12-02 09:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1629,6 +1629,10 @@ msgstr "Der Vorschlag ist nicht mehr offen für Antworten."
 #: governance/proposals/process.py
 msgid "Only published proposals go back to their draft."
 msgstr "Nur veröffentlichte Vorschläge können zurück zum Entwurf."
+
+#: governance/proposals/process.py
+msgid "A copy of it was adopted amended in a meeting."
+msgstr "Eine Kopie davon wurde in einem Meeting angepasst angenommen."
 
 #: governance/proposals/process.py
 msgid "Only withdrawn proposals are drafted again."

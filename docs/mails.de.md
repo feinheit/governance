@@ -14,7 +14,7 @@ die Mails "Zu allem in allen Kreisen" gewählt haben.
 | Er wird zurückgezogen | Dieselben |
 | Er kann an der Frist nicht asynchron angenommen werden und wartet auf ein Meeting | Dieselben |
 | Die Kopie einer anderen Person wird unverändert im Meeting angenommen: er ist es auch | Dieselben |
-| Eine inzwischen angenommene Änderung steht im Konflikt damit: wieder ein Entwurf | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
+| Eine inzwischen angenommene Änderung steht im Konflikt damit, oder eine Kopie davon wurde in einem Meeting angepasst angenommen: wieder ein Entwurf | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
 | Er wird asynchron angenommen (mit der letzten Zustimmung oder an der Frist) | Dieselben, dazu wer Rollen hat, die er entfernt oder wegschiebt, und wer in den Sub-Kreisen Secretary ist (sonst Facilitator) und ihre Circle Leads, in die oder aus denen er Rollen oder Policies verschiebt |
 | Eine Frage oder ein Kommentar | Wer ihn vorschlägt |
 | Die Antwort darauf | Die Mitglieder des Kreises, "Alles" |

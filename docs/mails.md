@@ -14,7 +14,7 @@ everything in all circles" in their settings.
 | The proposer withdraws it | The same |
 | It can't be adopted async at the deadline and waits for a meeting | The same |
 | Somebody else's copy of it is adopted unchanged in a meeting: it's adopted too | The same |
-| A change adopted meanwhile conflicts with it: back to the proposer's draft | The same (the link to the draft only the proposer) |
+| A change adopted meanwhile conflicts with it, or a copy of it was adopted amended in a meeting: back to the proposer's draft | The same (the link to the draft only the proposer) |
 | It's adopted async (by the last consent or at the deadline) | The same, and the Role Leads of roles it removes or moves away, and the Secretaries (else the Facilitators) and Circle Leads of sub-circles it moves roles or policies into or out of |
 | A question or comment | The proposer |
 | The proposer answers | The circle's members, "everything" |

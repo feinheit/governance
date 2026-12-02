@@ -240,6 +240,68 @@ class ProcessingTest(TestCase):
             (original.status, original.meeting), (Proposal.IN_MEETING, self.meeting)
         )
 
+    def test_amended_copy_adopted(self):
+        """A copy amended in the meeting and adopted sends the original back
+        to its proposer's draft, also when their changes don't overlap
+        (decided 2026-12-02)"""
+        self.item.delete()
+        self.proposal.delete()
+        accountability = {
+            "op": "add",
+            "path": f"/roles/{self.cook.pk}/accountabilities/n1",
+            "value": "Cooking soups",
+        }
+        published = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Soups",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            responses_since=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=4),
+            created_at=timezone.now(),
+            instructions=[accountability],
+            names={f"roles/{self.cook.pk}": "Cook"},
+        )
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
+        )
+        item = self.meeting.agenda_items.get()
+        copy = item.proposal
+        copy.instructions = [accountability | {"value": "Cooking soups and stews"}]
+        copy.save()
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f"/agenda/{item.pk}/adopt/")
+        published.refresh_from_db()
+        self.assertEqual(published.status, Proposal.DRAFT)
+        self.assertIn(
+            "Conflict in Kitchen: Soups",
+            {m.subject for m in mail.outbox if self.eve.email in m.to},
+        )
+
+    def test_copy_drafted_again(self):
+        """A copy discarded and drafted again stays a copy of its original
+        (decided 2026-12-02): adopted unchanged later, it closes it"""
+        from governance.proposals.process import draft_again, withdraw
+
+        original = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Better name",
+            status=Proposal.PUBLISHED,
+            created_at=timezone.now(),
+            instructions=self.proposal.instructions,
+        )
+        self.proposal.proposer = self.bob
+        self.proposal.copied_from = original
+        self.proposal.save()
+        withdraw(self.proposal)
+        self.assertEqual(draft_again(self.proposal).copied_from, original)
+
     def test_others_async_proposal_copied(self):
         """The secretary bringing somebody else's async proposal into the
         meeting works on a copy of their own: the published proposal goes

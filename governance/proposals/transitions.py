@@ -22,7 +22,9 @@ OPEN = {DRAFT, PUBLISHED, WAITING}
 TRANSITIONS = {
     (DRAFT, PUBLISHED): "published (async)",
     (DRAFT, WAITING): "brought into a meeting",
-    (PUBLISHED, DRAFT): "taken back, a conflict, followed its roles",
+    (PUBLISHED, DRAFT): (
+        "taken back, a conflict, followed its roles, its copy adopted amended"
+    ),
     (PUBLISHED, WAITING): (
         "a meeting requested, a failed async adoption, brought into a"
         " meeting by its proposer"
@@ -31,7 +33,7 @@ TRANSITIONS = {
     (PUBLISHED, WITHDRAWN): "withdrawn, with its circle or role",
     (WAITING, DRAFT): (
         "three months without a meeting, removed from the agenda (a draft,"
-        " or published and processed)"
+        " or published and processed), its copy adopted amended"
     ),
     (WAITING, PUBLISHED): (
         "the requests taken back, removed from the agenda unprocessed"
