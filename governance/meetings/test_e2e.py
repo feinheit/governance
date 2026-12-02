@@ -1164,3 +1164,17 @@ class MeetingE2ETest(LiveServerTestCase):
             page.locator(f"#meeting a[href='/roles/{self.cook.pk}/']").first.click()
         opened.value.close()
         self.assertSamePage()
+
+    def test_updates_end_with_the_meeting(self):
+        """Ended by somebody else, the page shows it and stops asking for
+        updates"""
+        page = self.page
+        page.goto(f"{self.live_server_url}{self.meeting.get_absolute_url()}")
+        Meeting.objects.filter(pk=self.meeting.pk).update(ended_at=timezone.now())
+        page.wait_for_selector("#meeting .wb-page-header", timeout=8000)
+        self.assertEqual(page.locator("[hx-trigger^='every']").count(), 0)
+        self.assertEqual(page.locator("#meeting-paused").count(), 0)
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
+        page.wait_for_timeout(6000)
+        self.assertEqual(requests, [])

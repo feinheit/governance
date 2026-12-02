@@ -234,3 +234,11 @@ function celebrate() {
 
 celebrate()
 document.addEventListener("htmx:after:settle", celebrate)
+
+// Ended (by somebody else, the hourly task): no more updates
+document.addEventListener("htmx:after:settle", () => {
+  if (document.querySelector("#meeting:not([data-running])")) {
+    document.getElementById("meeting-updates")?.remove()
+    document.getElementById("meeting-paused")?.remove()
+  }
+})
