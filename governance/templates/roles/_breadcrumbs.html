@@ -1,5 +1,6 @@
+{% load i18n %}
 {% if ancestors %}
-  <nav aria-label="breadcrumb">
+  <nav aria-label="{% translate 'Circles above' %}">
     <ol class="breadcrumb mb-1 small">
       {% for circle in ancestors %}
         <li class="breadcrumb-item"><a href="{{ circle.get_absolute_url }}">{{ circle }}</a></li>

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:17+0100\n"
+"POT-Creation-Date: 2026-12-02 09:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -2380,6 +2380,7 @@ msgstr "Du kannst das als Secretary tun, stellvertretend für die Circle Leads: 
 #: governance/templates/meetings/_confirm_cancel.html
 #: governance/templates/meetings/agenda_tensions.html
 #: governance/templates/meetings/tactical_call.html
+#: governance/templates/proposals/proposal_move.html
 #: governance/templates/roles/assignment_end.html
 #: governance/templates/roles/assignments.html
 msgid "Cancel"
@@ -3463,6 +3464,10 @@ msgstr "Mailadressen: %(group)s"
 #, python-format
 msgid "elected until %(date)s"
 msgstr "gewählt bis %(date)s"
+
+#: governance/templates/roles/_breadcrumbs.html
+msgid "Circles above"
+msgstr "Übergeordnete Kreise"
 
 #: governance/templates/roles/_context_policy.html
 #: governance/templates/roles/role_detail.html
