@@ -1,0 +1,18 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'de' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ subject }}</title>
+  </head>
+  <body style="margin: 0; padding: 16px; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.5; color: #222">
+    <div style="max-width: 600px">
+      <p style="margin: 0 0 16px">{{ greeting }}</p>
+      {% block content %}{% endblock %}
+      <p style="color: #666; font-size: 13px; margin: 32px 0 0; padding-top: 12px; border-top: 1px solid #ddd">
+        <a href="{{ help_url }}" style="color: #666">{% translate "Why you get this mail" %}</a>
+      </p>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% for role, holds, focus in changes %}<div style="margin: 0 0 16px">
+      <h1 style="font-size: 17px; margin: 0">
+        <a href="{{ base_url }}{{ role.get_absolute_url }}" style="color: #1a58a6; text-decoration: none">{{ role }}</a>
+      </h1>
+      <div style="color: #666; font-size: 13px">{{ role.circle }}</div>
+      <p style="margin: 4px 0 0">
+        {% if holds %}{% if by %}{% blocktranslate with user=by role=role circle=role.circle %}{{ user }} assigned you the role {{ role }} in {{ circle }}.{% endblocktranslate %}{% else %}{% blocktranslate with role=role circle=role.circle %}You now hold {{ role }} in {{ circle }}.{% endblocktranslate %}{% endif %}{% elif by %}{% blocktranslate with user=by role=role circle=role.circle %}{{ user }} removed you from the role {{ role }} in {{ circle }}.{% endblocktranslate %}{% else %}{% blocktranslate with role=role circle=role.circle %}You don't hold {{ role }} in {{ circle }} anymore.{% endblocktranslate %}{% endif %}
+      </p>
+      {% if focus %}<p style="margin: 4px 0 0">
+          {% blocktranslate %}Focus: {{ focus }}{% endblocktranslate %}
+        </p>{% endif %}
+    </div>{% endfor %}
+{% endblock content %}

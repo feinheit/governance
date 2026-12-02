@@ -1,0 +1,16 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=role meta=role.circle %}
+  <p style="margin: 0 0 16px">
+    {% if assignment.focus %}{% blocktranslate with role=role circle=role.circle focus=assignment.focus %}Your focus in {{ role }} ({{ circle }}) is now: {{ focus }}{% endblocktranslate %}{% else %}{% blocktranslate with role=role circle=role.circle %}Your focus in {{ role }} ({{ circle }}) was removed.{% endblocktranslate %}{% endif %}
+  </p>
+  {% if before %}<p style="margin: 0 0 16px; color: #666">
+      {% blocktranslate %}Before: {{ before }}{% endblocktranslate %}
+    </p>
+  {% endif %}
+  {% if by %}<p style="margin: 0 0 16px">
+      {% blocktranslate with user=by %}Changed by {{ user }}.{% endblocktranslate %}
+    </p>
+  {% endif %}
+{% endblock content %}

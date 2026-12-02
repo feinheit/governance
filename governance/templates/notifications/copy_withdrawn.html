@@ -1,0 +1,11 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% if original.status == "adopted" %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% else %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% endif %}
+  </p>
+  <p style="margin: 0 0 16px">{% translate "The original" %}: <a href="{{ original_url }}">{{ original|plain }}</a></p>
+  {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
+  {% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}

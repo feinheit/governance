@@ -4,7 +4,7 @@ import logging
 import re
 
 from django.conf import settings
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMultiAlternatives
 from django.db.models import Q
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -56,20 +56,34 @@ def first_name(user):
 
 
 def _send(user, subject, template, context):
+    """Plain text and HTML (``template`` with ``.html`` instead of
+    ``.txt``, extending ``notifications/base.html``)"""
     with override(user.language or settings.LANGUAGE_CODE):
         # Greeted by the first name, why they get it at the end
         # (docs/mails.md)
         name = first_name(user)
         greeting = _("Hello %(name)s,") % {"name": name} if name else _("Hello,")
-        body = render_to_string(template, context | {"user": user}).strip()
-        footer = _("Why you get this mail: %(url)s") % {
-            "url": f"{settings.BASE_URL}/help/mails/"
+        help_url = f"{settings.BASE_URL}/help/mails/"
+        subject = str(subject())
+        context = context | {
+            "user": user,
+            "subject": subject,
+            "greeting": greeting,
+            "help_url": help_url,
+            "base_url": settings.BASE_URL,
         }
-        EmailMessage(
-            subject=str(subject()),
+        body = render_to_string(template, context).strip()
+        footer = _("Why you get this mail: %(url)s") % {"url": help_url}
+        message = EmailMultiAlternatives(
+            subject=subject,
             body=f"{greeting}\n\n{body}\n\n-- \n{footer}\n",
             to=[user.email],
-        ).send()
+        )
+        message.attach_alternative(
+            render_to_string(template.removesuffix(".txt") + ".html", context),
+            "text/html",
+        )
+        message.send()
 
 
 def proposal_context(proposal):

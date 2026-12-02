@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core import mail
 from django.test import TestCase
 from django.utils import timezone
@@ -73,6 +74,14 @@ class NotificationsTest(TestCase):
         to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
         self.assertIn("- Cook\n  + Chef", to_ada.body)
         self.assertIn(f"/proposals/{proposal.pk}/", to_ada.body)
+        # A little HTML too: the proposal linked, the changes marked, inline
+        # styles (no stylesheet in mails)
+        html, kind = to_ada.alternatives[0]
+        self.assertEqual(kind, "text/html")
+        self.assertIn("Hello Ada,", html)
+        self.assertIn(f'href="{settings.BASE_URL}/proposals/{proposal.pk}/"', html)
+        self.assertIn('<del style="', html)
+        self.assertNotIn("class=", html)
 
         mail.outbox = []
         with self.captureOnCommitCallbacks(execute=True):
@@ -106,6 +115,22 @@ class NotificationsTest(TestCase):
             sorted(m.to[0] for m in adopted),
             ["ada@example.com", "bob@example.com", "eve@example.com"],
         )
+
+    def test_html_for_every_mail(self):
+        """Every mail has its HTML next to its text"""
+        folder = settings.BASE_DIR / "governance" / "templates" / "notifications"
+        for text in folder.glob("[!_]*.txt"):
+            with self.subTest(mail=text.stem):
+                self.assertTrue(text.with_suffix(".html").exists())
+
+    def test_markdown_in_html(self):
+        """Texts are Markdown in the HTML, mentions link the roles"""
+        from governance.templatetags.governance import mail_markdown
+
+        html = str(mail_markdown(f"## Why\n\n@[Cook](role:{self.cook.pk}) **now**"))
+        self.assertIn(f'href="{settings.BASE_URL}/roles/{self.cook.pk}/"', html)
+        self.assertIn("<strong>now</strong>", html)
+        self.assertIn('<h2 style="', html)
 
     def test_mention_in_the_subject(self):
         """The subject names mentioned roles like the body, by their current

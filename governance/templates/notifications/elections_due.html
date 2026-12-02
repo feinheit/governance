@@ -1,0 +1,16 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% for circle, core_role, due in circles %}<div style="margin: 0 0 20px">
+      <h1 style="font-size: 17px; margin: 0 0 4px">{{ circle }}</h1>
+      <p style="margin: 0 0 8px">
+        {% if core_role == "facilitator" %}{% blocktranslate %}As Facilitator of {{ circle }}, you hold these elections in one of the next governance meetings:{% endblocktranslate %}{% elif core_role == "secretary" %}{% blocktranslate %}{{ circle }} has no Facilitator, so as Secretary you hold these elections in one of the next governance meetings:{% endblocktranslate %}{% else %}{% blocktranslate %}{{ circle }} has neither Facilitator nor Secretary, so as Circle Lead you hold these elections in one of the next governance meetings:{% endblocktranslate %}{% endif %}
+      </p>
+      <ul style="margin: 0; padding-left: 20px">
+        {% for role, assignment in due %}<li>
+            <a href="{{ base_url }}{{ role.get_absolute_url }}">{{ role }}</a>:
+            {% if assignment.elected_until %}{% blocktranslate with user=assignment.user date=assignment.elected_until|date:"SHORT_DATE_FORMAT" %}{{ user }}, term ends on {{ date }}{% endblocktranslate %}{% elif assignment %}{% blocktranslate with user=assignment.user %}{{ user }}, not elected yet{% endblocktranslate %}{% else %}{% translate "nobody elected" %}{% endif %}
+          </li>{% endfor %}
+      </ul>
+    </div>{% endfor %}
+{% endblock content %}

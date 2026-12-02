@@ -1,0 +1,14 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with circle=proposal.circle %}The requests to discuss the proposal in {{ circle }} in a governance meeting have been taken back. It doesn't wait for a meeting anymore and is async again: respond until the deadline, or request a meeting.{% endblocktranslate %}
+  </p>
+  {% if proposal.adopted_on %}<p style="margin: 0 0 16px">
+      {% blocktranslate with date=proposal.adopted_on|date:"SHORT_DATE_FORMAT" %}Adopted on {{ date }} unless somebody requests a meeting (the time it waited doesn't count).{% endblocktranslate %}
+    </p>
+  {% endif %}
+  {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
+  {% translate "Respond" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}

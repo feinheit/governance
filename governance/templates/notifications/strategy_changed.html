@@ -1,0 +1,13 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with user=changed_by circle=circle %}{{ user }} changed the strategy of {{ circle }}. You get this mail because it applies in {{ circle }} and its sub-circles.{% endblocktranslate %}
+  </p>
+  {% translate "Strategy" as label %}{% include "notifications/_text.html" with label=label text=after %}
+  {% if before %}<div style="color: #666">
+      {% translate "Before" as label %}
+      {% include "notifications/_text.html" with label=label text=before %}
+    </div>{% endif %}
+{% endblock content %}

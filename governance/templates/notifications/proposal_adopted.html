@@ -1,0 +1,11 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with circle=proposal.circle %}A proposal has been adopted in {{ circle }}.{% endblocktranslate %}
+  </p>
+  {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
+  {% include "notifications/_changes.html" %}
+  {% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}

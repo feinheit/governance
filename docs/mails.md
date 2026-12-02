@@ -3,7 +3,9 @@
 When the tool sends mails and to whom. **Members** of a circle are the
 people holding a role in it, also as Circle Lead or Circle Rep of a
 sub-circle. **"Everything"** means the people who chose the mails "About
-everything in all circles" in their settings.
+everything in all circles" in their settings. Mails link what they're
+about and show the changes like the pages; mail programs showing only
+text get the same content as text.
 
 ## Proposals
 

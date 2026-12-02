@@ -788,7 +788,12 @@ lost, the other recipients get theirs and the request or job goes on:
 the change it's about is saved already. The scheduled jobs run all their
 steps also after one failed (`management/steps.py`) and fail at the end.
 
-Plain text mails per active recipient in their language (none for
+Mails in plain text with a little HTML next to it (decided 2026-12-02,
+like Biwak's: inline styles, the proposal or what it's about linked,
+texts as Markdown, changes as diffs, a button; each
+`notifications/NAME.txt` has its `NAME.html` extending
+`notifications/base.html`, with the same sentences, so that they're
+translated once) per active recipient in their language (none for
 people who left, also as proposers), after the transaction commits (`notifications/mails.py`), to the circle's members: published
 async proposals, those taken back, those their proposer withdraws
 (published or waiting for a meeting, `process.retract()`), those which

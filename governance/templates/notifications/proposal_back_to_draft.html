@@ -1,0 +1,9 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with proposer=proposal.proposer circle=proposal.circle %}{{ proposer }} has taken the proposal in {{ circle }} back to the draft to change it. It's not open for responses anymore; when it's published again, the circle starts over.{% endblocktranslate %}
+  </p>
+  {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
+{% endblock content %}

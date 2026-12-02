@@ -1,0 +1,12 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with role=proposal.role circle=proposal.circle %}{{ role }} in {{ circle }} changed a policy for its domains. Roles do that without a governance process; you get this mail because the policy applies in {{ circle }} and its sub-circles.{% endblocktranslate %}
+    {% if proposal.proposer and proposal.proposer != user %}
+      {% blocktranslate with user=proposal.proposer %}Changed by {{ user }}.{% endblocktranslate %}{% endif %}
+  </p>
+  {% include "notifications/_changes.html" %}
+  {% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}

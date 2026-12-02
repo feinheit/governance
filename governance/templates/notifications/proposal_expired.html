@@ -1,0 +1,10 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with circle=proposal.circle %}The proposal in {{ circle }} waited three months for a governance meeting without being processed. It's your draft again, only you see it: bring it to a meeting, publish it async or delete it.{% endblocktranslate %}
+  </p>
+  {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
+  {% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}

@@ -305,6 +305,10 @@ examples use made-up circles, roles and people.
 - Whether an instance is new (a form adding or editing, `save()`):
   `instance._state.adding`, not its `pk` (set before saving with
   defaults or by hand).
+- Mails are text with a little HTML next to it: each
+  `notifications/NAME.txt` has its `NAME.html` (extending
+  `notifications/base.html`, inline styles, `mail_markdown` and
+  `mail_diff` for absolute links), with the same translated sentences.
 - Use `speckenv` to load `.env` files in standalone Python scripts.
 - Pre-commit hooks (via `prek`, not `pre-commit`) run on commit, ruff
   included, and auto-fix formatting. If a commit fails due to formatting,

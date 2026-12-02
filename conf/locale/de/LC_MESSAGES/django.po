@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:36+0100\n"
+"POT-Creation-Date: 2026-12-02 09:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -689,6 +689,7 @@ msgid "agenda items"
 msgstr "Agendapunkte"
 
 #: governance/meetings/models.py governance/roles/browser.py
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 #: governance/templates/roles/_tree_list.html
@@ -801,6 +802,7 @@ msgid "You don't hold any of these roles."
 msgstr "Du hast keine dieser Rollen."
 
 #: governance/meetings/views.py governance/templates/meetings/_notes.html
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
 #: governance/templates/search/search.html
 msgid "Notes"
@@ -2416,6 +2418,7 @@ msgstr "Vorschlag"
 #: governance/templates/history/_entry.html
 #: governance/templates/meetings/_outputs.html
 #: governance/templates/meetings/meeting_detail.html
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
 #: governance/templates/roles/role_detail.html
 #, python-format
@@ -2475,6 +2478,7 @@ msgid "elected until %(elected_until)s"
 msgstr "gewählt bis %(elected_until)s"
 
 #: governance/templates/history/role_as_of.html
+#: governance/templates/notifications/strategy_changed.html
 #: governance/templates/notifications/strategy_changed.txt
 #: governance/templates/roles/governance.txt
 #: governance/templates/roles/role_detail.html
@@ -2552,6 +2556,15 @@ msgid "Now"
 msgstr "Jetzt"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/notifications/copy_withdrawn.html
+#: governance/templates/notifications/domain_policy_changed.html
+#: governance/templates/notifications/proposal_adopted.html
+#: governance/templates/notifications/proposal_adopted_as.html
+#: governance/templates/notifications/proposal_conflicting.html
+#: governance/templates/notifications/proposal_expired.html
+#: governance/templates/notifications/proposal_followed.html
+#: governance/templates/notifications/proposal_to_meeting.html
+#: governance/templates/notifications/response_given.html
 msgid "Open the proposal"
 msgstr "Vorschlag öffnen"
 
@@ -2595,24 +2608,28 @@ msgid "Proposed"
 msgstr "Vorgeschlagen"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 msgid "added"
 msgstr "hinzugefügt"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 msgid "removed"
 msgstr "entfernt"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 msgid "moved"
 msgstr "verschoben"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 msgid "changed"
@@ -2641,12 +2658,14 @@ msgid "Discard the changes"
 msgstr "Änderungen verwerfen"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 msgid "from"
 msgstr "aus"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 msgid "into"
@@ -2705,25 +2724,32 @@ msgid "Outputs"
 msgstr "Ergebnisse"
 
 #: governance/templates/meetings/_outputs.html
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
+#: governance/templates/notifications/proposal_conflicting.html
 #: governance/templates/notifications/proposal_conflicting.txt
+#: governance/templates/notifications/proposal_followed.html
 #: governance/templates/notifications/proposal_followed.txt
+#: governance/templates/notifications/proposal_withdrawn.html
 #: governance/templates/notifications/proposal_withdrawn.txt
 msgid "Adopted"
 msgstr "Angenommen"
 
 #: governance/templates/meetings/_outputs.html
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
 msgid "Withdrawn"
 msgstr "Zurückgezogen"
 
 #: governance/templates/meetings/_outputs.html
 #: governance/templates/meetings/meeting_detail.html
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
 msgid "nobody, the role stays unfilled"
 msgstr "niemand, die Rolle bleibt unbesetzt"
 
 #: governance/templates/meetings/_outputs.html
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
 msgid "the role doesn't exist anymore"
 msgstr "die Rolle besteht nicht mehr"
@@ -2887,17 +2913,29 @@ msgid "A tension, in one or two words; “– Name” for somebody else"
 msgstr "Eine Spannung, in ein bis zwei Wörtern; „– Name“ für jemand anderen"
 
 #: governance/templates/meetings/meeting_detail.html
+#: governance/templates/notifications/copy_withdrawn.html
 #: governance/templates/notifications/copy_withdrawn.txt
+#: governance/templates/notifications/proposal_adopted.html
 #: governance/templates/notifications/proposal_adopted.txt
+#: governance/templates/notifications/proposal_adopted_as.html
 #: governance/templates/notifications/proposal_adopted_as.txt
+#: governance/templates/notifications/proposal_back_to_async.html
 #: governance/templates/notifications/proposal_back_to_async.txt
+#: governance/templates/notifications/proposal_back_to_draft.html
 #: governance/templates/notifications/proposal_back_to_draft.txt
+#: governance/templates/notifications/proposal_conflicting.html
 #: governance/templates/notifications/proposal_conflicting.txt
+#: governance/templates/notifications/proposal_expired.html
 #: governance/templates/notifications/proposal_expired.txt
+#: governance/templates/notifications/proposal_followed.html
 #: governance/templates/notifications/proposal_followed.txt
+#: governance/templates/notifications/proposal_published.html
 #: governance/templates/notifications/proposal_published.txt
+#: governance/templates/notifications/proposal_retracted.html
 #: governance/templates/notifications/proposal_retracted.txt
+#: governance/templates/notifications/proposal_to_meeting.html
 #: governance/templates/notifications/proposal_to_meeting.txt
+#: governance/templates/notifications/response_given.html
 #: governance/templates/notifications/response_given.txt
 #: governance/templates/proposals/proposal_detail.html
 msgid "Tension"
@@ -2935,6 +2973,7 @@ msgid "Not recorded."
 msgstr "Nicht erfasst."
 
 #: governance/templates/meetings/meeting_detail.html
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
 msgid "Elections"
 msgstr "Wahlen"
@@ -3001,32 +3040,7 @@ msgstr "Eingeladen ist, wer die Rollen hat, bei unbesetzten Rollen die Circle Le
 msgid "Start the meeting"
 msgstr "Meeting starten"
 
-#: governance/templates/notifications/copy_withdrawn.txt
-#, python-format
-msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
-msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen angenommen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
-
-#: governance/templates/notifications/copy_withdrawn.txt
-#, python-format
-msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
-msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen zurückgezogen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
-
-#: governance/templates/notifications/copy_withdrawn.txt
-msgid "The original"
-msgstr "Das Original"
-
-#: governance/templates/notifications/domain_policy_changed.txt
-#, python-format
-msgid "%(role)s in %(circle)s changed a policy for its domains. Roles do that without a governance process; you get this mail because the policy applies in %(circle)s and its sub-circles."
-msgstr "%(role)s in %(circle)s hat eine Policy für ihre Domains geändert. Rollen tun das ohne Governance-Prozess; du erhältst diese Mail, weil die Policy in %(circle)s und seinen Sub-Kreisen gilt."
-
-#: governance/templates/notifications/domain_policy_changed.txt
-#: governance/templates/notifications/focus_changed.txt
-#: governance/templates/notifications/members_changed.txt
-#, python-format
-msgid "Changed by %(user)s."
-msgstr "Geändert von %(user)s."
-
+#: governance/templates/notifications/_changes.html
 #: governance/templates/notifications/domain_policy_changed.txt
 #: governance/templates/notifications/proposal_adopted.txt
 #: governance/templates/notifications/proposal_published.txt
@@ -3034,211 +3048,301 @@ msgstr "Geändert von %(user)s."
 msgid "Changes"
 msgstr "Änderungen"
 
+#: governance/templates/notifications/base.html
+msgid "Why you get this mail"
+msgstr "Weshalb du diese Mail erhältst"
+
+#: governance/templates/notifications/copy_withdrawn.html
+#: governance/templates/notifications/copy_withdrawn.txt
+#, python-format
+msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
+msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen angenommen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
+
+#: governance/templates/notifications/copy_withdrawn.html
+#: governance/templates/notifications/copy_withdrawn.txt
+#, python-format
+msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
+msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen zurückgezogen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
+
+#: governance/templates/notifications/copy_withdrawn.html
+#: governance/templates/notifications/copy_withdrawn.txt
+msgid "The original"
+msgstr "Das Original"
+
+#: governance/templates/notifications/domain_policy_changed.html
+#: governance/templates/notifications/domain_policy_changed.txt
+#, python-format
+msgid "%(role)s in %(circle)s changed a policy for its domains. Roles do that without a governance process; you get this mail because the policy applies in %(circle)s and its sub-circles."
+msgstr "%(role)s in %(circle)s hat eine Policy für ihre Domains geändert. Rollen tun das ohne Governance-Prozess; du erhältst diese Mail, weil die Policy in %(circle)s und seinen Sub-Kreisen gilt."
+
+#: governance/templates/notifications/domain_policy_changed.html
+#: governance/templates/notifications/domain_policy_changed.txt
+#: governance/templates/notifications/focus_changed.html
+#: governance/templates/notifications/focus_changed.txt
+#: governance/templates/notifications/members_changed.html
+#: governance/templates/notifications/members_changed.txt
+#, python-format
+msgid "Changed by %(user)s."
+msgstr "Geändert von %(user)s."
+
+#: governance/templates/notifications/elections_due.html
 #: governance/templates/notifications/elections_due.txt
 #, python-format
 msgid "As Facilitator of %(circle)s, you hold these elections in one of the next governance meetings:"
 msgstr "Als Facilitator von %(circle)s führst du diese Wahlen in einem der nächsten Governance Meetings durch:"
 
+#: governance/templates/notifications/elections_due.html
 #: governance/templates/notifications/elections_due.txt
 #, python-format
 msgid "%(circle)s has no Facilitator, so as Secretary you hold these elections in one of the next governance meetings:"
 msgstr "In %(circle)s ist die Rolle Facilitator nicht besetzt, deshalb führst du als Secretary diese Wahlen in einem der nächsten Governance Meetings durch:"
 
+#: governance/templates/notifications/elections_due.html
 #: governance/templates/notifications/elections_due.txt
 #, python-format
 msgid "%(circle)s has neither Facilitator nor Secretary, so as Circle Lead you hold these elections in one of the next governance meetings:"
 msgstr "In %(circle)s sind die Rollen Facilitator und Secretary nicht besetzt, deshalb führst du als Circle Lead diese Wahlen in einem der nächsten Governance Meetings durch:"
 
+#: governance/templates/notifications/elections_due.html
 #: governance/templates/notifications/elections_due.txt
 #, python-format
 msgid "%(user)s, term ends on %(date)s"
 msgstr "%(user)s, Amtszeit endet am %(date)s"
 
+#: governance/templates/notifications/elections_due.html
 #: governance/templates/notifications/elections_due.txt
 #, python-format
 msgid "%(user)s, not elected yet"
 msgstr "%(user)s, noch nicht gewählt"
 
+#: governance/templates/notifications/elections_due.html
 #: governance/templates/notifications/elections_due.txt
 msgid "nobody elected"
 msgstr "niemand gewählt"
 
+#: governance/templates/notifications/focus_changed.html
 #: governance/templates/notifications/focus_changed.txt
 #, python-format
 msgid "Your focus in %(role)s (%(circle)s) is now: %(focus)s"
 msgstr "Dein Fokus in %(role)s (%(circle)s) ist jetzt: %(focus)s"
 
+#: governance/templates/notifications/focus_changed.html
 #: governance/templates/notifications/focus_changed.txt
 #, python-format
 msgid "Your focus in %(role)s (%(circle)s) was removed."
 msgstr "Dein Fokus in %(role)s (%(circle)s) wurde entfernt."
 
+#: governance/templates/notifications/focus_changed.html
 #: governance/templates/notifications/focus_changed.txt
 #, python-format
 msgid "Before: %(before)s"
 msgstr "Vorher: %(before)s"
 
+#: governance/templates/notifications/meeting_ended.html
 #: governance/templates/notifications/meeting_ended.txt
 #, python-format
 msgid "The %(meeting)s of %(date)s has ended."
 msgstr "Das %(meeting)s vom %(date)s ist beendet."
 
+#: governance/templates/notifications/meeting_ended.html
+msgid "Open the meeting"
+msgstr "Meeting öffnen"
+
+#: governance/templates/notifications/members_changed.html
 #: governance/templates/notifications/members_changed.txt
 #, python-format
 msgid "The members of %(circle)s changed. You get this mail because you fill the role Secretary, which invites the members to the circle's meetings."
 msgstr "Die Mitglieder von %(circle)s haben sich geändert. Du erhältst diese Mail, weil du die Rolle Secretary ausfüllst, die die Mitglieder zu den Meetings des Kreises einlädt."
 
+#: governance/templates/notifications/members_changed.html
 #: governance/templates/notifications/members_changed.txt
 msgid "Joined"
 msgstr "Beigetreten"
 
+#: governance/templates/notifications/members_changed.html
 #: governance/templates/notifications/members_changed.txt
 msgid "Left"
 msgstr "Ausgetreten"
 
+#: governance/templates/notifications/proposal_adopted.html
 #: governance/templates/notifications/proposal_adopted.txt
 #, python-format
 msgid "A proposal has been adopted in %(circle)s."
 msgstr "In %(circle)s wurde ein Vorschlag angenommen."
 
+#: governance/templates/notifications/proposal_adopted_as.html
 #: governance/templates/notifications/proposal_adopted_as.txt
 #, python-format
 msgid "The proposal in %(circle)s has been adopted unchanged in a governance meeting, brought in by somebody else:"
 msgstr "Der Vorschlag in %(circle)s wurde unverändert in einem Governance Meeting angenommen, eingebracht von jemand anderem:"
 
+#: governance/templates/notifications/proposal_back_to_async.html
 #: governance/templates/notifications/proposal_back_to_async.txt
 #, python-format
 msgid "The requests to discuss the proposal in %(circle)s in a governance meeting have been taken back. It doesn't wait for a meeting anymore and is async again: respond until the deadline, or request a meeting."
 msgstr "Die Wünsche, den Vorschlag in %(circle)s in einem Governance Meeting zu besprechen, wurden zurückgenommen. Er wartet nicht mehr auf ein Meeting und ist wieder asynchron: antworte bis zur Frist oder wünsche ein Meeting."
 
+#: governance/templates/notifications/proposal_back_to_async.html
 #: governance/templates/notifications/proposal_back_to_async.txt
 #, python-format
 msgid "Adopted on %(date)s unless somebody requests a meeting (the time it waited doesn't count)."
 msgstr "Angenommen am %(date)s, wenn niemand ein Meeting wünscht (die Wartezeit zählt nicht)."
 
+#: governance/templates/notifications/proposal_back_to_async.html
+#: governance/templates/notifications/proposal_published.html
+#: governance/templates/proposals/proposal_detail.html
+msgid "Respond"
+msgstr "Antworten"
+
+#: governance/templates/notifications/proposal_back_to_draft.html
 #: governance/templates/notifications/proposal_back_to_draft.txt
 #, python-format
 msgid "%(proposer)s has taken the proposal in %(circle)s back to the draft to change it. It's not open for responses anymore; when it's published again, the circle starts over."
 msgstr "%(proposer)s hat den Vorschlag in %(circle)s zurück zum Entwurf genommen, um ihn zu ändern. Er ist nicht mehr offen für Antworten; wird er wieder veröffentlicht, beginnt der Kreis von vorne."
 
+#: governance/templates/notifications/proposal_conflicting.html
 #: governance/templates/notifications/proposal_conflicting.txt
 #, python-format
 msgid "The proposal in %(circle)s conflicts with \"%(adopted)s\", adopted meanwhile, and can't be adopted like this anymore:"
 msgstr "Der Vorschlag in %(circle)s steht im Konflikt mit \"%(adopted)s\", inzwischen angenommen, und kann so nicht mehr angenommen werden:"
 
+#: governance/templates/notifications/proposal_conflicting.html
 #: governance/templates/notifications/proposal_conflicting.txt
 #, python-format
 msgid "The proposal in %(circle)s conflicts with a change made meanwhile and can't be adopted like this anymore:"
 msgstr "Der Vorschlag in %(circle)s steht im Konflikt mit einer inzwischen gemachten Änderung und kann so nicht mehr angenommen werden:"
 
+#: governance/templates/notifications/proposal_conflicting.html
 #: governance/templates/notifications/proposal_conflicting.txt
 msgid "It's a draft again and not open for responses anymore: once updated and published again, the circle starts over."
 msgstr "Er ist wieder ein Entwurf und nicht mehr offen für Antworten; wird er angepasst und wieder veröffentlicht, beginnt der Kreis von vorne."
 
+#: governance/templates/notifications/proposal_expired.html
 #: governance/templates/notifications/proposal_expired.txt
 #, python-format
 msgid "The proposal in %(circle)s waited three months for a governance meeting without being processed. It's your draft again, only you see it: bring it to a meeting, publish it async or delete it."
 msgstr "Der Vorschlag in %(circle)s hat drei Monate auf ein Governance Meeting gewartet, ohne behandelt zu werden. Er ist wieder dein Entwurf, nur du siehst ihn: bring ihn in ein Meeting, veröffentliche ihn async oder lösche ihn."
 
+#: governance/templates/notifications/proposal_followed.html
 #: governance/templates/notifications/proposal_followed.txt
 #, python-format
 msgid "\"%(adopted)s\", adopted in %(old)s, moved what the proposal changes to %(circle)s: the proposal followed it there."
 msgstr "\"%(adopted)s\", angenommen in %(old)s, hat nach %(circle)s verschoben, was der Vorschlag ändert: Der Vorschlag ist dorthin mitgekommen."
 
+#: governance/templates/notifications/proposal_followed.html
 #: governance/templates/notifications/proposal_followed.txt
 #, python-format
 msgid "It's a draft again and not open for responses anymore: once published again, the members of %(circle)s respond."
 msgstr "Er ist wieder ein Entwurf und nicht mehr offen für Antworten; wird er wieder veröffentlicht, antworten die Mitglieder von %(circle)s."
 
+#: governance/templates/notifications/proposal_followed.html
 #: governance/templates/notifications/proposal_followed.txt
 #, python-format
 msgid "It waits for the next governance meeting of %(circle)s."
 msgstr "Er wartet auf das nächste Governance Meeting von %(circle)s."
 
+#: governance/templates/notifications/proposal_published.html
 #: governance/templates/notifications/proposal_published.txt
 #, python-format
 msgid "%(proposer)s proposes a change in %(circle)s."
 msgstr "%(proposer)s schlägt eine Änderung in %(circle)s vor."
 
+#: governance/templates/notifications/proposal_published.html
 #: governance/templates/notifications/proposal_published.txt
 #, python-format
 msgid "The proposal is adopted on %(date)s unless somebody requests a meeting to discuss it. If you're fine with it, there's nothing to do. Questions and requests:"
 msgstr "Der Vorschlag wird am %(date)s angenommen, wenn niemand ein Meeting wünscht, um ihn zu besprechen. Bist du einverstanden, musst du nichts tun. Fragen und Meetings:"
 
+#: governance/templates/notifications/proposal_published.html
 #: governance/templates/notifications/proposal_published.txt
 msgid "The proposal is only adopted once everybody consented. Consents, questions and requests for a meeting:"
 msgstr "Der Vorschlag wird erst angenommen, wenn alle zugestimmt haben. Zustimmung, Fragen und Meetings:"
 
+#: governance/templates/notifications/proposal_retracted.html
 #: governance/templates/notifications/proposal_retracted.txt
 #, python-format
 msgid "%(proposer)s has withdrawn the proposal in %(circle)s. The circle doesn't decide it anymore, also not with the responses given so far."
 msgstr "%(proposer)s hat den Vorschlag in %(circle)s zurückgezogen. Der Kreis entscheidet nicht mehr darüber, auch nicht mit den bisherigen Reaktionen."
 
+#: governance/templates/notifications/proposal_to_meeting.html
 #: governance/templates/notifications/proposal_to_meeting.txt
 #, python-format
 msgid "The proposal in %(circle)s can't be adopted async as it is, it goes to the next governance meeting instead:"
 msgstr "Der Vorschlag in %(circle)s kann so nicht asynchron angenommen werden, er geht stattdessen ins nächste Governance Meeting:"
 
+#: governance/templates/notifications/proposal_withdrawn.html
 #: governance/templates/notifications/proposal_withdrawn.txt
 #, python-format
 msgid "%(circle)s has been removed, your proposal in it has been withdrawn:"
 msgstr "%(circle)s wurde entfernt, dein Vorschlag darin wurde zurückgezogen:"
 
+#: governance/templates/notifications/proposal_withdrawn.html
 #: governance/templates/notifications/proposal_withdrawn.txt
 #, python-format
 msgid "%(circle)s has turned back into a role, your proposal in it has been withdrawn:"
 msgstr "%(circle)s ist wieder eine Rolle, dein Vorschlag darin wurde zurückgezogen:"
 
+#: governance/templates/notifications/response_given.html
 #: governance/templates/notifications/response_given.txt
 #, python-format
 msgid "%(user)s wants to discuss the proposal in %(circle)s in a governance meeting. It's not adopted async anymore and waits for the next governance meeting."
 msgstr "%(user)s möchte den Vorschlag in %(circle)s in einem Governance Meeting besprechen. Er wird nicht mehr asynchron angenommen und wartet auf das nächste Governance Meeting."
 
+#: governance/templates/notifications/response_given.html
 #: governance/templates/notifications/response_given.txt
 #, python-format
 msgid "You get this mail because you schedule the governance meetings of %(circle)s."
 msgstr "Du erhältst diese Mail, weil du die Governance Meetings von %(circle)s planst."
 
+#: governance/templates/notifications/response_given.html
 #: governance/templates/notifications/response_given.txt
 #, python-format
 msgid "%(user)s asks or comments on your proposal in %(circle)s:"
 msgstr "%(user)s fragt oder kommentiert zu deinem Vorschlag in %(circle)s:"
 
+#: governance/templates/notifications/response_given.html
 #: governance/templates/notifications/response_given.txt
 #, python-format
 msgid "%(user)s answers questions or comments on the proposal in %(circle)s:"
 msgstr "%(user)s antwortet auf Fragen oder Kommentare zum Vorschlag in %(circle)s:"
 
+#: governance/templates/notifications/roles_changed.html
 #: governance/templates/notifications/roles_changed.txt
 #, python-format
 msgid "%(user)s assigned you the role %(role)s in %(circle)s."
 msgstr "%(user)s hat dir die Rolle %(role)s in %(circle)s zugewiesen."
 
+#: governance/templates/notifications/roles_changed.html
 #: governance/templates/notifications/roles_changed.txt
 #, python-format
 msgid "You now hold %(role)s in %(circle)s."
 msgstr "Du hast jetzt die Rolle %(role)s in %(circle)s."
 
+#: governance/templates/notifications/roles_changed.html
 #: governance/templates/notifications/roles_changed.txt
 #, python-format
 msgid "%(user)s removed you from the role %(role)s in %(circle)s."
 msgstr "%(user)s hat dich aus der Rolle %(role)s in %(circle)s entfernt."
 
+#: governance/templates/notifications/roles_changed.html
 #: governance/templates/notifications/roles_changed.txt
 #, python-format
 msgid "You don't hold %(role)s in %(circle)s anymore."
 msgstr "Du hast die Rolle %(role)s in %(circle)s nicht mehr."
 
+#: governance/templates/notifications/roles_changed.html
 #: governance/templates/notifications/roles_changed.txt
 #, python-format
 msgid "Focus: %(focus)s"
 msgstr "Fokus: %(focus)s"
 
+#: governance/templates/notifications/strategy_changed.html
 #: governance/templates/notifications/strategy_changed.txt
 #, python-format
 msgid "%(user)s changed the strategy of %(circle)s. You get this mail because it applies in %(circle)s and its sub-circles."
 msgstr "%(user)s hat die Strategie von %(circle)s geändert. Du erhältst diese Mail, weil sie in %(circle)s und seinen Sub-Kreisen gilt."
 
+#: governance/templates/notifications/strategy_changed.html
 #: governance/templates/notifications/strategy_changed.txt
 msgid "Before"
 msgstr "Vorher"
@@ -3404,10 +3508,6 @@ msgstr "Ein Meeting wurde bereits gewünscht. Wünsche auch eines, wenn du den V
 #: governance/templates/proposals/proposal_detail.html
 msgid "You requested a meeting. Changed your mind? \"no objection\" takes your request back; once no request remains, the proposal is async again."
 msgstr "Du hast ein Meeting gewünscht. Meinung geändert? \"kein Einwand\" nimmt deinen Wunsch zurück; bleibt kein Wunsch, ist der Vorschlag wieder asynchron."
-
-#: governance/templates/proposals/proposal_detail.html
-msgid "Respond"
-msgstr "Antworten"
 
 #: governance/templates/proposals/proposal_detail.html
 msgid "Circle members"

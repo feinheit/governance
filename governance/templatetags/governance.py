@@ -36,6 +36,49 @@ def plain(text):
     return " ".join(strip_tags(markdown(text)).split())
 
 
+# Mails: no stylesheet, links leading to the app (governance/notifications)
+MAIL_STYLES = {
+    'class="wb-diff-del"': (
+        'style="background: #fde2e1; color: #a1271b; text-decoration: line-through"'
+    ),
+    'class="wb-diff-ins"': (
+        'style="background: #dcf3e4; color: #146c43; text-decoration: none"'
+    ),
+}
+# Markdown's blocks the size of the mail's text, close together
+MAIL_BLOCKS = {
+    **{
+        f"<h{level}>": f'<h{level} style="font-size: 15px; margin: 12px 0 4px">'
+        for level in range(1, 7)
+    },
+    "<p>": '<p style="margin: 0 0 8px">',
+    "<ul>": '<ul style="margin: 0 0 8px; padding-left: 20px">',
+    "<ol>": '<ol style="margin: 0 0 8px; padding-left: 20px">',
+}
+
+
+def for_mail(html):
+    """HTML of the app for mails: absolute links, inline styles"""
+    from django.conf import settings
+
+    html = str(html).replace('href="/', f'href="{settings.BASE_URL}/')
+    for attribute, style in (MAIL_STYLES | MAIL_BLOCKS).items():
+        html = html.replace(attribute, style)
+    return mark_safe(html)
+
+
+@register.filter
+def mail_markdown(text):
+    """``markdown`` for mails"""
+    return for_mail(markdown(text))
+
+
+@register.filter
+def mail_diff(old, new):
+    """``diff`` for mails"""
+    return for_mail(diff_filter(old, new))
+
+
 @register.filter(name="plain_mentions")
 def plain_mentions_filter(text):
     """The mentions as "@" and the roles' current names, keeping the lines,

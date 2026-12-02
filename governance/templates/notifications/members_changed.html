@@ -1,0 +1,22 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with circle=circle %}The members of {{ circle }} changed. You get this mail because you fill the role Secretary, which invites the members to the circle's meetings.{% endblocktranslate %}
+  </p>
+  {% if joined %}<div style="color: #666; font-size: 13px; font-weight: 600">
+      {% translate "Joined" %}
+    </div><ul style="margin: 0 0 16px; padding-left: 20px">
+      {% for member in joined %}<li>{{ member }}</li>{% endfor %}
+    </ul>{% endif %}
+  {% if left %}<div style="color: #666; font-size: 13px; font-weight: 600">
+      {% translate "Left" %}
+    </div><ul style="margin: 0 0 16px; padding-left: 20px">
+      {% for member in left %}<li>{{ member }}</li>{% endfor %}
+    </ul>{% endif %}
+  {% if by %}<p style="margin: 0 0 16px">
+      {% blocktranslate with user=by %}Changed by {{ user }}.{% endblocktranslate %}
+    </p>
+  {% endif %}
+{% endblock content %}

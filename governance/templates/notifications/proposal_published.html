@@ -1,0 +1,14 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with proposer=proposal.proposer circle=proposal.circle %}{{ proposer }} proposes a change in {{ circle }}.{% endblocktranslate %}
+  </p>
+  {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
+  {% include "notifications/_changes.html" %}
+  <p style="margin: 0 0 16px">
+    {% if proposal.adopted_on %}{% blocktranslate with date=proposal.adopted_on|date:"SHORT_DATE_FORMAT" %}The proposal is adopted on {{ date }} unless somebody requests a meeting to discuss it. If you're fine with it, there's nothing to do. Questions and requests:{% endblocktranslate %}{% else %}{% blocktranslate %}The proposal is only adopted once everybody consented. Consents, questions and requests for a meeting:{% endblocktranslate %}{% endif %}
+  </p>
+  {% translate "Respond" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}

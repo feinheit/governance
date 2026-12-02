@@ -1,0 +1,11 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with circle=proposal.circle %}The proposal in {{ circle }} can't be adopted async as it is, it goes to the next governance meeting instead:{% endblocktranslate %}
+  </p>
+  <ul style="margin: 0 0 16px; padding-left: 20px">{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+  {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
+  {% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}

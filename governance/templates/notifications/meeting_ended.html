@@ -1,0 +1,42 @@
+{% extends "notifications/base.html" %}
+{% load governance i18n %}
+{% block content %}
+  {% include "notifications/_title.html" with title=meeting|capfirst meta=meeting.started_at|date:"SHORT_DATE_FORMAT" %}
+  <p style="margin: 0 0 16px">
+    {% blocktranslate with meeting=meeting date=meeting.started_at|date:"SHORT_DATE_FORMAT" %}The {{ meeting }} of {{ date }} has ended.{% endblocktranslate %}
+  </p>
+  {% for entry in proposals %}<div style="margin: 0 0 16px">
+      <div style="color: #666; font-size: 13px; font-weight: 600">{% translate "Adopted" %}</div>
+      <h2 style="font-size: 16px; margin: 0 0 4px">
+        <a
+          href="{{ base_url }}{{ entry.proposal.get_absolute_url }}"
+          style="color: #1a58a6; text-decoration: none"
+        >{{ entry.proposal|plain }}</a>
+      </h2>
+      {% include "notifications/_changes.html" with changes=entry.changes %}
+    </div>{% endfor %}
+  {% for proposal in withdrawn %}<p style="margin: 0 0 8px">
+      <span style="color: #666">{% translate "Withdrawn" %}:</span> <a
+        href="{{ base_url }}{{ proposal.get_absolute_url }}"
+      >{{ proposal|plain }}</a>
+    </p>{% endfor %}
+  {% if outcomes %}<ul style="margin: 0 0 16px; padding-left: 20px">
+      {% for item in outcomes %}<li>
+          <strong>{{ item }}</strong>{% if item.owner %}
+            ({{ item.owner }}){% endif %}
+          {% if item.outcome %}<div>{{ item.outcome|mail_markdown }}</div>{% endif %}
+          {% if item.link %}<div><a href="{{ item.link }}">{{ item.link }}</a></div>{% endif %}
+        </li>{% endfor %}
+    </ul>{% endif %}
+  {% if elections %}<div style="color: #666; font-size: 13px; font-weight: 600">
+      {% translate "Elections" %}
+    </div><ul style="margin: 0 0 16px; padding-left: 20px">
+      {% for election in elections %}<li>
+          {{ election.role }}: {% if election.user %}{{ election.user }}
+            ({% blocktranslate with date=election.term_ends_on|date:"SHORT_DATE_FORMAT" %}until {{ date }}{% endblocktranslate %}{% if election.role.archived_on %},
+              {% translate "the role doesn't exist anymore" %}{% endif %}){% else %}{% translate "nobody, the role stays unfilled" %}{% endif %}
+        </li>{% endfor %}
+    </ul>{% endif %}
+  {% if meeting.minutes %}{% translate "Notes" as label %}{% include "notifications/_text.html" with label=label text=meeting.minutes %}{% endif %}
+  {% translate "Open the meeting" as label %}{% include "notifications/_button.html" with label=label %}
+{% endblock content %}
