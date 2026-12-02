@@ -40,7 +40,7 @@ Einiges ändert sich direkt im Tool, ohne Vorschlag:
   eine Stellvertretung gibt.
 - Admins dürfen all das überall, und auch die Meetings aller Kreise
   leiten, z.B. im obersten Kreis, über dem es keine Circle Leads gibt.
-  Buttons für das, was die Verfassung anderen überlässt, sind für Admins und für Secretary in Stellvertretung gelb ("Als Admin" beim Darüberfahren),
+  Buttons für das, was die Verfassung anderen überlässt, sind für Admins und für Secretary in Stellvertretung gelb ("Als Admin" oder "Als Secretary, stellvertretend für die Circle Leads" beim Darüberfahren),
   und ihre Formulare sagen es: Nur verwenden, wenn du weisst, dass es nötig
   ist. Buttons, die etwas löschen oder entfernen, sind rot und fragen
   zuerst nach.

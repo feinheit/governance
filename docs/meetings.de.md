@@ -146,10 +146,12 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   rechts): zuerst die Rollen, auch aus mehreren Kreisen (das Feld filtert
   sie nach Rolle, Kreis, Person oder Fokus), dann listet "Weiter: wer
   eingeladen ist" auf, wer sie hat, mit dem Fokus (bei Rollen ohne Zuweisung
-  die Circle Leads, markiert "Als Circle Lead"), alle
+  die Circle Leads, markiert "Als Circle Lead"; bei Secretary oder
+  Facilitator ohne Zuweisung zuerst, wer die andere Rolle hat), alle
   angekreuzt; um nur einen Teil einzuladen (Verfassung 3.1), die anderen
   abwählen. Du hast mindestens eine der Rollen (oder füllst eine ohne
-  Zuweisung als Circle Lead aus) und nimmst teil. "Meeting starten" startet
+  Zuweisung aus) und nimmst teil. Seine Ergebnisse gehen nur an die
+  Teilnehmenden. "Meeting starten" startet
   es. "Alle
   Meetings" im Menü "Weitere Aktionen" (…) einer Rollenseite listet die
   Meetings ihres Kreises auf und die, zu denen die Rolle eingeladen war.

@@ -1,7 +1,8 @@
 # Finding your way
 
 You sign in with your Google account, provided you're recorded as an
-active person. Everybody signed in sees everything except others' drafts.
+active person. Everybody signed in sees everything except others' drafts and private
+tensions.
 
 ## Navigation
 
@@ -114,7 +115,9 @@ proposal adds or renames become links when it's adopted. Not in code
 
 Short forms (strategy, metrics, checklist items, links, notes, policies of a
 domain, settings, assigning, a Role Lead's focus and removing them, the
-tension of a draft) open above the page. Escape closes them; once something has
+tension of a draft, tensions in the inbox, API tokens, a meeting's
+attendees and "From the inbox") and confirmations (starting, taking over
+and ending a meeting, those on a proposal's page) open above the page. Escape closes them; once something has
 been entered, only when pressed twice.
 
 ## Mails
@@ -129,11 +132,17 @@ to whom.
 For scripts and other tools: under "API tokens" (in the menu of your name) you create a token (read only,
 or read and write, valid until 30 days after its last use); "Delete" there
 revokes it immediately. The API reads the structure,
-proposals and meetings, creates drafts and manages the links and notes of roles and circles; its documentation is at `/api/docs`.
+proposals and meetings, creates, publishes and answers proposals, and
+manages tensions in the inboxes and the links, notes, metrics and
+checklist items of roles and circles; its documentation is at `/api/docs`.
 
 The command line tool `gov` uses the API and gets its token by itself
 (`gov login`, confirmed in the browser). It shows circles, roles,
-proposals and meetings, searches, prepares drafts and manages links, notes, metrics and checklist items (`gov links`, `gov notes`, `gov metrics`, `gov checklist`); how to install it, and the Claude Code skills
+proposals and meetings, searches, prepares, publishes and answers
+proposals (`gov proposals publish`, `consent`, `request-meeting`,
+`comment`) and manages tensions, links, notes, metrics and checklist
+items (`gov tensions`, `gov links`, `gov notes`, `gov metrics`, `gov
+checklist`); how to install it, and the Claude Code skills
 coming with it, is on the "API tokens" page. `gov logout` revokes the
 token `gov` uses on this computer, `gov tokens` lists your tokens and
 `gov tokens delete ID` revokes them.

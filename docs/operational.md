@@ -42,7 +42,8 @@ Some things change directly in the tool, without a proposal:
 - Admins may do all of this everywhere, also run any circle's meetings,
   e.g. in the top circle, which has no Circle Leads above it. Buttons
   for what the constitution leaves to others are amber for admins and
-  for the Secretary standing in ("As admin" when hovering them), and
+  for the Secretary standing in ("As admin" or "As Secretary, standing
+  in for the Circle Leads" when hovering them), and
   their forms say so: only use them when you know it's needed. Buttons
   deleting or removing something are red and ask first.
 - When a role becomes a circle, its policies become the circle's, which
