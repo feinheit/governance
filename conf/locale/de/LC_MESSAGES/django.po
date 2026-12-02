@@ -1623,7 +1623,7 @@ msgstr "Nur Entwürfe mit Änderungen können veröffentlicht werden."
 
 #: governance/proposals/process.py
 msgid "Request a meeting to object."
-msgstr "Verlange ein Meeting, um einen Einwand zu erheben."
+msgstr "Wünsche ein Meeting, um einen Einwand zu erheben."
 
 #: governance/proposals/process.py
 msgid "You don't respond to your own proposal."
@@ -1663,7 +1663,7 @@ msgstr "Bitte begründen."
 
 #: governance/proposals/views.py
 msgid "No objection takes no text: ask a question or request a meeting."
-msgstr "Zu „kein Einwand“ gehört kein Text: stelle eine Frage oder verlange ein Meeting."
+msgstr "Zu „kein Einwand“ gehört kein Text: stelle eine Frage oder wünsche ein Meeting."
 
 #: governance/proposals/views.py
 msgid "Status"
@@ -1684,7 +1684,7 @@ msgstr "Ändert eine beliebige Rolle"
 #: governance/proposals/views.py
 #, python-format
 msgid "The proposal has been published. It is adopted on %(date)s unless somebody requests a meeting to discuss it."
-msgstr "Der Vorschlag ist veröffentlicht. Er wird am %(date)s angenommen, wenn niemand verlangt, ihn in einem Meeting zu besprechen."
+msgstr "Der Vorschlag ist veröffentlicht. Er wird am %(date)s angenommen, wenn niemand ein Meeting wünscht, um ihn zu besprechen."
 
 #: governance/proposals/views.py
 msgid "The proposal has been published. It is only adopted once everybody consented."
@@ -3139,7 +3139,7 @@ msgstr "%(proposer)s schlägt eine Änderung in %(circle)s vor."
 #: governance/templates/notifications/proposal_published.txt
 #, python-format
 msgid "The proposal is adopted on %(date)s unless somebody requests a meeting to discuss it. If you're fine with it, there's nothing to do. Questions and requests:"
-msgstr "Der Vorschlag wird am %(date)s angenommen, wenn niemand verlangt, ihn in einem Meeting zu besprechen. Bist du einverstanden, musst du nichts tun. Fragen und Meetings:"
+msgstr "Der Vorschlag wird am %(date)s angenommen, wenn niemand ein Meeting wünscht, um ihn zu besprechen. Bist du einverstanden, musst du nichts tun. Fragen und Meetings:"
 
 #: governance/templates/notifications/proposal_published.txt
 msgid "The proposal is only adopted once everybody consented. Consents, questions and requests for a meeting:"
@@ -3400,7 +3400,7 @@ msgstr "Wer reagiert hat und wer nicht, wird nicht angezeigt. Fragen und Einwän
 
 #: governance/templates/proposals/proposal_detail.html
 msgid "Adopted when everybody consented, or at the deadline unless somebody requested a meeting. Objections are raised and tested in the meeting."
-msgstr "Angenommen, wenn alle einverstanden sind, oder bei Fristablauf, wenn niemand ein Meeting verlangt hat. Einwände werden im Meeting erhoben und getestet."
+msgstr "Angenommen, wenn alle einverstanden sind, oder bei Fristablauf, wenn niemand ein Meeting gewünscht hat. Einwände werden im Meeting erhoben und geprüft."
 
 #: governance/templates/proposals/proposal_list.html
 msgid "No proposals."
