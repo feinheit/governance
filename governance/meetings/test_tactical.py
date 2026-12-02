@@ -1,10 +1,12 @@
 import datetime as dt
+from unittest import mock
 
 from django.core import mail
 from django.test import TestCase
 from django.utils import timezone
 
 from governance.accounts.models import User
+from governance.meetings import views
 from governance.meetings.models import AgendaItem, Meeting
 from governance.roles.models import Assignment, ChecklistItem, Link, Metric, Role
 
@@ -351,6 +353,35 @@ class TacticalTest(TestCase):
         response = self.client.get(url)
         self.assertContains(response, "Everybody was there")
         self.assertNotContains(response, 'name="minutes"')
+
+    def test_notes_alone(self):
+        """Saving the notes changes only them, not what others changed in
+        the meeting meanwhile (e.g. its step)"""
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.TACTICAL,
+            started_at=timezone.now(),
+            secretary=self.ada,
+            step="checklist",
+        )
+        read = views.runnable_meeting
+
+        def stale(request, pk):
+            meeting = read(request, pk)
+            Meeting.objects.filter(pk=pk).update(step="tensions")
+            return meeting
+
+        self.client.force_login(self.ada)
+        with mock.patch.object(views, "runnable_meeting", stale):
+            self.client.post(
+                f"/meetings/{meeting.pk}/edit/",
+                {"minutes": "Everybody was there"},
+                headers={"X-Autosave": "true"},
+            )
+        meeting.refresh_from_db()
+        self.assertEqual(
+            (meeting.minutes, meeting.step), ("Everybody was there", "tensions")
+        )
 
     def test_reopen(self):
         """A completed item's agenda row leads to its result, the secretary

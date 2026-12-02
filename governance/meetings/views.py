@@ -533,7 +533,9 @@ def meeting_update(request, pk):
     meeting = runnable_meeting(request, pk)
     form = MeetingForm(request.POST or None, instance=meeting)
     if form.is_valid():
-        form.save()
+        # Only the notes: the meeting's step, item or end may have changed
+        # meanwhile (they're autosaved while typing)
+        form.save(commit=False).save(update_fields=["minutes"])
         if autosaving(request):
             return HttpResponse(status=204)
         return redirect(meeting)
