@@ -29,7 +29,8 @@ meeting has it).
   notice at the top says so (not while the secretary amends the proposal).
   Saving something the meeting doesn't take anymore (it ended, or the
   proposal was adopted meanwhile) reloads the meeting with a message;
-  what you typed is lost.
+  what you typed is lost. Those running the meeting open links leading
+  out of it (e.g. a mentioned role) in a new tab.
 - **Notes** at the bottom: what doesn't belong to an agenda item, e.g. a
   special meeting's intent. The secretary writes them, they save
   themselves; the outputs mail includes them.

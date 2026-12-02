@@ -25,7 +25,8 @@ eine Person im Meeting hat).
   Seite nicht; ein Hinweis oben sagt es (nicht beim Ändern des Vorschlags im Meeting).
   Nimmt das Meeting etwas nicht mehr an (es ist beendet, oder der Vorschlag
   wurde inzwischen angenommen), lädt es mit einem Hinweis neu; was du
-  getippt hast, geht verloren.
+  getippt hast, geht verloren. Wer das Meeting leitet, öffnet Links, die
+  hinausführen (z.B. eine erwähnte Rolle), in einem neuen Tab.
 - **Notizen** unten: was zu keinem Agendapunkt gehört, z.B. die Absicht
   eines speziellen Meetings. Wer Secretary ist, schreibt sie, sie speichern
   sich selbst; die Mail mit den Ergebnissen enthält sie.

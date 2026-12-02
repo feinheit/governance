@@ -9,6 +9,23 @@ document.addEventListener("htmx:before:init", (event) => {
   }
 })
 
+// Those running the meeting open links leading out of it (mentions,
+// elections, invited roles) in a new tab: the meeting stays (decided
+// 2026-12-02)
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("#meeting[data-runs] a[href]")
+  if (
+    !link ||
+    link.matches("[data-in-meeting], [data-modal], [hx-get], [target]") ||
+    // The meeting itself (its steps, anchors)
+    new URL(link.href).pathname === window.location.pathname
+  ) {
+    return
+  }
+  link.target = "_blank"
+  link.rel = "noopener"
+})
+
 // The meeting's region is merged with the server's every few seconds,
 // except while somebody types, has a form in the panel or a collapsible
 // section open (merging would close it). Paused for more than one check,

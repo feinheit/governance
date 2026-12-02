@@ -1148,3 +1148,19 @@ class MeetingE2ETest(LiveServerTestCase):
         page.locator("textarea[name=minutes]").blur()
         page.wait_for_selector("form.wb-autosave-failed", timeout=3000)
         page.wait_for_url("**/accounts/login/**", timeout=10000)
+
+    def test_links_out_open_a_tab(self):
+        """Those running the meeting open links leading out of it (e.g. a
+        role mentioned in the tension) in a new tab, the meeting stays
+        (decided 2026-12-02)"""
+        self.processing()
+        Proposal.objects.filter(meeting=self.meeting).update(
+            tension=f"See @[Cook](role:{self.cook.pk})"
+        )
+        page = self.page
+        page.reload()
+        page.evaluate("window.marker = 1")
+        with self.context.expect_page() as opened:
+            page.locator(f"#meeting a[href='/roles/{self.cook.pk}/']").first.click()
+        opened.value.close()
+        self.assertSamePage()
