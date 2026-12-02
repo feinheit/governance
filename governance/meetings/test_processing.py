@@ -360,6 +360,11 @@ class ProcessingTest(TestCase):
         response = self.client.get(published.get_absolute_url())
         self.assertContains(response, "A copy is on the agenda of")
         self.assertContains(response, copy.get_absolute_url())
+        # So do the API and gov
+        data = self.client.get(f"/api/proposals/{published.pk}/").json()
+        self.assertEqual(data["copies"], [copy.pk])
+        data = self.client.get(f"/api/proposals/{copy.pk}/").json()
+        self.assertEqual(data["copied_from"], published.pk)
         self.client.force_login(self.bob)
 
         # Removed: the secretary's draft, the published one goes on

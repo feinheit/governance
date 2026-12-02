@@ -53,6 +53,12 @@ def echo_proposal(proposal):
                 if proposal.get("adopted_as")
                 else proposal["status"],
             ),
+            # Older servers don't know copies
+            ("Copy of", proposal.get("copied_from") or ""),
+            (
+                "Copies in meetings",
+                ", ".join(str(pk) for pk in proposal.get("copies", [])),
+            ),
             ("Published", _day(proposal["published_at"])),
             (
                 "To be adopted on",
@@ -126,7 +132,8 @@ def proposals(ctx, circle, status, as_json):
             link(proposal["title"], proposal["url"]),
             proposal["circle"],
             proposal["proposer"] or "",
-            "adopted" if proposal.get("adopted_as") else proposal["status"],
+            ("adopted" if proposal.get("adopted_as") else proposal["status"])
+            + (" (copy)" if proposal.get("copied_from") else ""),
         )
     console.print(table)
 
@@ -275,12 +282,21 @@ def open_proposals(as_json):
 
 
 def _respond(id, kind, text):
+    # Consenting to a proposal waiting for one's request takes it back
+    was = request("GET", f"proposals/{id}/")["status"] if kind == "consent" else None
     proposal = request(
         "POST", f"proposals/{id}/responses/", json={"kind": kind, "text": text}
     )
     url = link(proposal["url"], proposal["url"])
     status = proposal["status"]
-    if status == "adopted":
+    if was == "in_meeting" and status == "published":
+        on = _adopted_on(proposal)
+        console.print(
+            "No meeting needed anymore, it's async again"
+            + (f", to be adopted on {on}:" if on else ":"),
+            url,
+        )
+    elif status == "adopted":
         console.print("Everybody consented, the proposal is adopted:", url)
     elif kind == "meeting":
         console.print("The proposal goes to the next governance meeting:", url)

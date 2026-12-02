@@ -412,6 +412,7 @@ class CLITest(TestCase):
         # (decided 2026-11-29)
         result = self.gov("proposals", "consent", later.pk)
         self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("No meeting needed anymore", result.output)
         later.refresh_from_db()
         self.assertEqual(later.status, Proposal.PUBLISHED)
         # A question needs its text

@@ -110,6 +110,10 @@ class ProposalOut(Schema):
     # Its copy adopted unchanged in a meeting (status withdrawn, shown as
     # adopted): the proposal adopted
     adopted_as: int | None
+    # Somebody else's async proposal brought into a meeting as this copy
+    copied_from: int | None
+    # Its copies on an agenda or waiting for a meeting
+    copies: list[int]
     url: str
     # A change adopted meanwhile conflicts with it (open ones only)
     conflicting: bool
@@ -169,6 +173,13 @@ def out(request, proposal):
         "adopted_on": proposal.adopted_on and proposal.adopted_on.isoformat(),
         "decided_at": _iso(proposal.decided_at),
         "adopted_as": getattr(proposal.adopted_as, "pk", None),
+        "copied_from": proposal.copied_from_id,
+        "copies": list(
+            proposal.copies
+            .filter(status=Proposal.IN_MEETING)
+            .order_by("pk")
+            .values_list("pk", flat=True)
+        ),
         "url": settings.BASE_URL + proposal.get_absolute_url(),
         "conflicting": proposal.is_conflicting,
         "problems": problems(proposal)
