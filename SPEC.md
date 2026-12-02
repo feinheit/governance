@@ -619,7 +619,8 @@ processed and when its agenda row is clicked (`meeting.js`), sticky
 beside the agenda's column; a completed item's row leads to its result,
 "Reopen" makes it the current item again (`item_reopen`). Ending it is
 celebrated once (`?celebrate=1`, an emoji, confetti and a thank you from
-Workbench's logbook, without the confetti for reduced motion). An ended
+Workbench's logbook, without the confetti for reduced motion; reloading
+the page celebrates again, an easter egg, decided 2026-12-02). An ended
 meeting shows its outputs like its mail (`meetings/outputs.py`) and
 doesn't change anymore (`runnable_meeting()`).
 `meetings/test_e2e.py` covers it in a browser.
@@ -1192,9 +1193,6 @@ Deliberately not modelled:
   caller unchecked them and when filling it without being assigned
   (1.4.2, 5.3.6, `filling()`); fine while holding the role is what counts
   (decided 2026-11-08, 2026-11-19).
-- **First real meetings** in the app: check the mails in real clients
-  (several role mails at a meeting's end since elections are announced
-  then).
 - **Verification** (round of 2026-11-08; fixed: an unfilled Circle Rep
   invited the Circle Leads to ad hoc tactical meetings, a sub-circle
   listed its super-circle's regular tactical meetings; decided: the
