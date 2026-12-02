@@ -336,6 +336,48 @@ class ProcessingTest(TestCase):
         copy.refresh_from_db()
         self.assertEqual(copy.status, Proposal.DRAFT)
 
+    def test_copy_withdrawn_with_its_original(self):
+        """A copy waiting for a meeting is withdrawn when its original is
+        adopted or withdrawn meanwhile, its copier learns it (decided
+        2026-12-02)"""
+        from governance.meetings.activity import end_meeting
+        from governance.proposals.instructions import adopt
+
+        self.item.delete()
+        self.proposal.delete()
+        original = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Better name",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            responses_since=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=4),
+            created_at=timezone.now(),
+            instructions=[
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
+            ],
+        )
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
+        )
+        copy = Proposal.objects.get(copied_from=original)
+        end_meeting(self.meeting)
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(original)
+        copy.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.WITHDRAWN)
+        self.assertIn(
+            "Withdrawn in Kitchen: Better name",
+            {m.subject for m in mail.outbox if self.bob.email in m.to},
+        )
+        response = self.client.get(original.get_absolute_url())
+        self.assertNotContains(response, "A copy waits for a meeting")
+
     def test_others_async_proposal_copied(self):
         """The secretary bringing somebody else's async proposal into the
         meeting works on a copy of their own: the published proposal goes

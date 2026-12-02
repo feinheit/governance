@@ -39,7 +39,10 @@ TRANSITIONS = {
         "the requests taken back, removed from the agenda unprocessed"
     ),
     (WAITING, ADOPTED): "adopted in the meeting",
-    (WAITING, WITHDRAWN): "discarded in the meeting, withdrawn, with its circle",
+    (WAITING, WITHDRAWN): (
+        "discarded in the meeting, withdrawn, with its circle, a copy whose"
+        " original was decided"
+    ),
     (DRAFT, WITHDRAWN): "with its circle or role",
     (DRAFT, ADOPTED): "adopt() directly: scripts and tests",
 }
@@ -105,6 +108,11 @@ def transition(proposal, to, *, from_, skip_locked=False, **fields):
             for field in changes
         ]
     )
+    if to in {ADOPTED, WITHDRAWN}:
+        # Its copies waiting for a meeting go with it (decided 2026-12-02)
+        from governance.proposals.process import withdraw_copies
+
+        withdraw_copies(proposal)
     if to == PUBLISHED and was != DRAFT:
         # Back in the async process: published proposals don't conflict
         from governance.proposals.process import follow, recheck_conflicts

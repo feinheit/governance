@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:22+0100\n"
+"POT-Creation-Date: 2026-12-02 09:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -2883,6 +2883,7 @@ msgid "A tension, in one or two words; “– Name” for somebody else"
 msgstr "Eine Spannung, in ein bis zwei Wörtern; „– Name“ für jemand anderen"
 
 #: governance/templates/meetings/meeting_detail.html
+#: governance/templates/notifications/copy_withdrawn.txt
 #: governance/templates/notifications/proposal_adopted.txt
 #: governance/templates/notifications/proposal_adopted_as.txt
 #: governance/templates/notifications/proposal_back_to_async.txt
@@ -2995,6 +2996,20 @@ msgstr "Eingeladen ist, wer die Rollen hat, bei unbesetzten Rollen die Circle Le
 #: governance/templates/meetings/tactical_call.html
 msgid "Start the meeting"
 msgstr "Meeting starten"
+
+#: governance/templates/notifications/copy_withdrawn.txt
+#, python-format
+msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
+msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen angenommen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
+
+#: governance/templates/notifications/copy_withdrawn.txt
+#, python-format
+msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
+msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen zurückgezogen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
+
+#: governance/templates/notifications/copy_withdrawn.txt
+msgid "The original"
+msgstr "Das Original"
 
 #: governance/templates/notifications/domain_policy_changed.txt
 #, python-format

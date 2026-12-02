@@ -379,6 +379,25 @@ def return_original(original, copy):
         )
 
 
+def withdraw_copies(original):
+    """Its original adopted or withdrawn: its copies waiting for a meeting
+    have nothing left to do, they're withdrawn and their copiers learn it
+    (decided 2026-12-02); not one on a running meeting's agenda (the
+    meeting sees the conflict)"""
+    copies = (
+        original.copies
+        .filter(status=Proposal.IN_MEETING)
+        .exclude(meeting__isnull=False, meeting__ended_at=None)
+        .select_related("circle", "proposer")
+    )
+    for copy in copies:
+        # Locked after the original: skipped when another request holds it
+        if transition(
+            copy, Proposal.WITHDRAWN, from_={Proposal.IN_MEETING}, skip_locked=True
+        ):
+            transaction.on_commit(partial(mails.copy_withdrawn, copy, original))
+
+
 def can_draft_again(proposal):
     """Withdrawn, not with its circle (its changes were about the circle's
     inside, decided 2026-11-29), not adopted as its copy"""

@@ -22,6 +22,7 @@ die Mails "Zu allem in allen Kreisen" gewählt haben.
 | Die Wünsche werden zurückgenommen (doch "kein Einwand"), er ist wieder asynchron | Die Mitglieder des Kreises, "Alles", wer ihn vorschlägt, wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 | Der Kreis oder die Rolle, zu der er gehört, wird entfernt (auch Entwürfe) | Wer ihn vorschlägt |
 | Er hat drei Monate auf ein Meeting gewartet und ist wieder ein Entwurf | Wer ihn vorschlägt |
+| Eine Kopie, die auf ein Meeting wartet, ist zurückgezogen, weil ihr Original inzwischen angenommen oder zurückgezogen wurde | Wer die Kopie gemacht hat |
 | Er ist den Rollen oder Policies, die er ändert, in einen anderen Kreis gefolgt (veröffentlicht oder wartend auf ein Meeting) | Die Mitglieder des Kreises, den er verlassen hat, "Alles", wer ihn vorschlägt; wartet er auf ein Meeting, auch wer im neuen Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 
 Wer eine Antwort schreibt, erhält sie nicht, ausser beim Zurücknehmen

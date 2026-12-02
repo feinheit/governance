@@ -1,0 +1,8 @@
+{% load governance i18n %}{% autoescape off %}{% if original.status == "adopted" %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% else %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% endif %}
+
+{% translate "Tension" %}:
+{{ proposal.tension|plain }}
+
+{{ url }}
+{% translate "The original" %}: {{ original_url }}
+{% endautoescape %}

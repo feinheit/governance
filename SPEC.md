@@ -234,7 +234,7 @@ not in `TRANSITIONS` raises, it's a bug. The table:
 | waiting | draft | three months without a meeting, removed from the agenda (a draft, or published and processed), its copy adopted amended in a meeting |
 | waiting | published | the requests taken back, removed from the agenda unprocessed |
 | waiting | adopted | adopted in the meeting |
-| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role |
+| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role, a copy whose original was adopted or withdrawn |
 | draft | withdrawn | with its circle or role (not drawn) |
 | draft | adopted | `adopt()` directly, scripts and tests (not drawn; the app publishes or brings into a meeting first) |
 

@@ -96,7 +96,9 @@ circle.
   and is still adopted at its deadline. Adopting the copy unchanged
   adopts it too (its page says so and links the copy); amended, it goes
   back to its proposer's draft, also when the changes don't overlap. A
-  copy drafted again stays a copy. "Remove" puts a
+  copy drafted again stays a copy. A copy waiting for a meeting is
+  withdrawn when the original is adopted or withdrawn meanwhile; a copy
+  and its original aren't on one agenda together. "Remove" puts a
   proposal back: a draft (also a copy) stays yours, an async proposal
   keeps its deadline; once processed in the meeting, it's your draft
   again, to publish for a new round.

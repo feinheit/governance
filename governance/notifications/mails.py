@@ -208,6 +208,24 @@ def proposal_expired(proposal):
     )
 
 
+def copy_withdrawn(copy, original):
+    """The original of the copy waiting for a meeting was adopted or
+    withdrawn meanwhile: the copy is withdrawn, its copier learns it"""
+    return send(
+        User.objects.filter(pk=copy.proposer_id),
+        lambda: (
+            _(gettext_noop("Withdrawn in %(circle)s: %(proposal)s"))
+            % {"circle": copy.circle, "proposal": copy}
+        ),
+        "notifications/copy_withdrawn.txt",
+        proposal_context(copy)
+        | {
+            "original": original,
+            "original_url": settings.BASE_URL + original.get_absolute_url(),
+        },
+    )
+
+
 def proposal_retracted(proposal):
     return to_everybody(
         proposal,
