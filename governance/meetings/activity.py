@@ -61,6 +61,7 @@ def end_meeting(meeting, at=None):
     from governance.meetings.elections import announce_elections
     from governance.meetings.tensions import return_to_inbox
     from governance.proposals.instructions import revert_after_meeting
+    from governance.proposals.process import follow
 
     lock_structure()
     ended_at = (
@@ -83,6 +84,12 @@ def end_meeting(meeting, at=None):
     return_to_inbox(meeting)
     # Not the elections of core roles archived by turning back
     revert_after_meeting(meeting)
+    # Those left on the agenda follow their roles moved to another circle
+    # while it ran, like removed from it
+    for proposal in meeting.proposals.filter(status=Proposal.IN_MEETING).select_related(
+        "circle", "proposer", "meeting"
+    ):
+        follow(proposal)
     announce_elections(meeting)
     transaction.on_commit(partial(mails.meeting_ended, meeting))
     return True

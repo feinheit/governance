@@ -127,7 +127,8 @@ meeting comes from one of them): a draft stays a draft, a
 published one becomes the proposer's draft again (the new circle's
 members respond once it's published again), one waiting for a meeting
 waits for the new circle's. One on the agenda of a running meeting
-follows once it's removed from the agenda. Otherwise the proposal is a
+follows once it's removed from the agenda or the meeting ends
+without processing it. Otherwise the proposal is a
 conflict: its changes of what moved away can still be opened and
 discarded.
 

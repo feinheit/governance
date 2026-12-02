@@ -467,7 +467,8 @@ def follow(proposal, adopted=None):
     circle they were moved to (decided 2026-11-29): a draft as it is, a
     published one as its proposer's draft (the new circle starts over),
     one waiting for a meeting waits for the new circle's; not one on a
-    running meeting's agenda (removed from it, it follows)"""
+    running meeting's agenda (removed from it or left there when the
+    meeting ends, it follows)"""
     if proposal.status not in {
         Proposal.DRAFT,
         Proposal.PUBLISHED,

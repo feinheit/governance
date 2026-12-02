@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from governance.accounts.models import User
+from governance.meetings.activity import end_meeting
 from governance.meetings.models import AgendaItem, Meeting
 from governance.proposals.instructions import adopt, problems
 from governance.proposals.models import Proposal
@@ -186,3 +187,29 @@ class FollowTest(TestCase):
             (proposal.circle, proposal.status, proposal.conflicting),
             (self.bakery, Proposal.IN_MEETING, False),
         )
+
+    def test_left_on_the_agenda(self):
+        """Left unprocessed when its meeting ends, it follows like removed"""
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=self.bob,
+        )
+        proposal = self.proposal(status=Proposal.IN_MEETING, meeting=meeting)
+        AgendaItem.objects.create(
+            meeting=meeting,
+            proposal=proposal,
+            label="Stew",
+            proposal_status=Proposal.IN_MEETING,
+        )
+        self.move_cook()
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            end_meeting(meeting)
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.circle, proposal.status, proposal.conflicting),
+            (self.bakery, Proposal.IN_MEETING, False),
+        )
+        self.assertIn("Stew", " ".join(m.subject for m in mail.outbox))

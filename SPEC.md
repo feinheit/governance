@@ -429,7 +429,7 @@ meeting from one of the proposer's roles (`process.follow()`, decided
 ones as their proposer's draft (the new circle starts over), those
 waiting for a meeting wait for the new circle's, with a mail to the
 circle they left; not those on a running meeting's agenda, until
-removed from it. The others are conflicts which still open the moved
+removed from it or the meeting ends without processing them. The others are conflicts which still open the moved
 role or policy's form, to discard their changes (any role or policy the
 proposal changes opens, also of other circles, e.g. from the API: the
 history can't tell what moved away on the same day, and adopting fails

@@ -141,7 +141,8 @@ kommt aus einer davon): ein Entwurf bleibt Entwurf, ein veröffentlichter wird w
 ein Entwurf (die Mitglieder des neuen Kreises antworten, sobald er wieder
 veröffentlicht ist), einer, der auf ein Meeting wartet, wartet auf das
 des neuen Kreises. Einer auf der Agenda eines laufenden Meetings folgt,
-sobald er von der Agenda entfernt wird. Sonst ist der Vorschlag ein
+sobald er von der Agenda entfernt wird oder das Meeting endet,
+ohne ihn zu behandeln. Sonst ist der Vorschlag ein
 Konflikt: seine Änderungen an dem, was weggezogen ist, lassen sich
 weiterhin öffnen und verwerfen.
 
