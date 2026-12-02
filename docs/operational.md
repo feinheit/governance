@@ -58,5 +58,5 @@ Some things change directly in the tool, without a proposal:
 - The tool records all these changes.
 
 The admins add new people and deactivate people who leave: their roles
-end, their proposals stay. Only people who never did anything in the
+end, their API tokens are deleted, their proposals stay. Only people who never did anything in the
 tool (added by mistake) can be deleted.

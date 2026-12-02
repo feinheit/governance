@@ -62,8 +62,10 @@ class UserAdmin(admin.ReadWriteModelAdmin):
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
         if change and "is_active" in form.changed_data and not obj.is_active:
-            # People leaving don't keep their roles
+            # People leaving don't keep their roles, nor their API tokens
+            # (reactivated, an old script's token doesn't work again)
             end_assignments_of(obj, timezone.localdate())
+            APIToken.objects.filter(user=obj).delete()
 
 
 @admin.register(APIToken)

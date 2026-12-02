@@ -145,7 +145,8 @@ class AdminTest(TestCase):
 
 class DeactivateTest(TestCase):
     def test_deactivating_ends_the_assignments(self):
-        """People leaving don't keep their roles; their proposals stay"""
+        """People leaving don't keep their roles nor their API tokens; their
+        proposals stay"""
         import datetime as dt
 
         from governance.roles.assignments import sync_circle_role_leads
@@ -171,6 +172,7 @@ class DeactivateTest(TestCase):
             status=Proposal.PUBLISHED,
             created_at=timezone.now(),
         )
+        APIToken.create_for(user=eve, title="gov", access="write")
 
         self.client.force_login(admin_user)
         response = self.client.post(
@@ -193,6 +195,8 @@ class DeactivateTest(TestCase):
         self.assertFalse(Assignment.objects.current().filter(role=bakery).exists())
         published.refresh_from_db()
         self.assertEqual(published.status, Proposal.PUBLISHED)
+        # Nor their API tokens: reactivated, old scripts don't work again
+        self.assertFalse(APIToken.objects.filter(user=eve).exists())
 
 
 class AdminLinkTest(TestCase):
