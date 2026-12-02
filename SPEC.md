@@ -1412,29 +1412,31 @@ Deliberately not modelled:
   notes reverted a step or the meeting's end changed meanwhile, saving a
   proposal's forms undid a status changed at the same moment (now
   locked), the API took proposals without tension, adding a proposal
-  adopted or copied meanwhile was a 404 which htmx dropped). Decided
-  2026-12-02 and done: the proposer brings their own proposal into a
-  meeting also while somebody's copy of it waits, adopting a copy always
-  closes its original (amended: back to its proposer's draft with the
-  conflict mail, not while it's on a running agenda itself), drafting a
-  copy again keeps `copied_from`, deactivating somebody deletes their API
-  tokens, the admin hides others' private tensions and drafts. Open: the
-  "No meeting needed anymore"
-  mail goes to who took the request back too (`mails.md` says so);
-  ad hoc tactical meetings' unprocessed items end with
-  them (the confirmation and the help say so); errors in the meeting's
-  region reload it with a message, modals return to the meeting; links
-  leading out of the meeting (mentions, elections, invited roles,
-  breadcrumbs) open a new tab for those running it; the API and `gov` draft proposals from an
-  inbox tension (`tension_id`); requesting a meeting is "wünschen" in
-  German everywhere. Bugs, open: the "Move roles and policies" panel leads out of the
-  meeting without a way back; signed out (or the session ended), the
-  meeting's poll removes `#meeting` and autosave doesn't mark failing
-  (it follows the login redirect); the API and `gov` don't say a proposal
-  is a copy, `gov proposals consent` not that taking a request back made
-  it async again; the help: the amber buttons' hover text, the API's and
-  `gov`'s abilities, private tensions, the modals' list, ad hoc meetings'
-  outputs and who's invited, the skill's adoption without deadline.
+  adopted or copied meanwhile was a 404 which htmx dropped, the admin
+  showed others' private tensions and drafts, the "Move roles and
+  policies" panel led out of the meeting, signed out the meeting's
+  updates emptied the page and autosave didn't mark failing, the help's
+  claims about the amber buttons, the API, private tensions, the modals
+  and ad hoc meetings). Decided 2026-12-02 and done: the proposer brings
+  their own proposal into a meeting also while somebody's copy of it
+  waits; adopting a copy always closes its original (amended: back to its
+  proposer's draft with the conflict mail, not while it's on a running
+  agenda itself), drafting a copy again keeps `copied_from`; the "No
+  meeting needed anymore" mail goes to who took the request back too;
+  ad hoc tactical meetings' unprocessed items end with them; an action
+  or a modal failing in the meeting (403, 404) reloads it with a message
+  above the region, what was typed is lost; those running a meeting open
+  links leading out of it in a new tab; deactivating somebody deletes
+  their API tokens; the API and `gov` draft from an inbox tension
+  (`--from-tension`), say which proposals are copies, and `gov` says when
+  consenting took a request back; requesting a meeting is "wünschen" in
+  German everywhere. Its risks, left: unsaved text in the panel is
+  dropped by other actions in the meeting's region (a step, "Done"); an
+  ended meeting's open tabs keep polling every 5 s; the shortcuts Alt+H
+  and Alt+O leave a changed modal or panel without asking; a copy left
+  waiting after its original was decided otherwise waits until it
+  expires; a copy removed from the agenda can be brought back next to its
+  original on the same agenda.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
