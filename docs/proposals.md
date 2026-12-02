@@ -11,7 +11,8 @@ Removed from a meeting's agenda, a proposal goes back to where it was,
 except a published one the meeting processed already: that one becomes
 a draft. Somebody else bringing your published proposal into a meeting
 works on a copy, yours stays published; adopted unchanged there, yours
-is adopted too. Once the requests for a meeting
+is adopted too. While the copy waits for a meeting, you still bring
+yours into one, e.g. after editing it. Once the requests for a meeting
 are taken back, a waiting proposal is published again (see "Publishing
 async" below). Removing a circle or role withdraws its open proposals, drafts
 too (those stay visible only to you).

@@ -215,6 +215,31 @@ class ProcessingTest(TestCase):
         tension.refresh_from_db()
         self.assertEqual(tension.status, Proposal.IN_MEETING)
 
+    def test_own_proposal_while_a_copy_waits(self):
+        """The proposer brings their own proposal into a meeting also while
+        somebody's copy of it waits, e.g. after taking it back to edit it
+        (decided 2026-12-02); others are steered to the copy"""
+        original = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Better name, edited",
+            created_at=timezone.now(),
+            instructions=self.proposal.instructions,
+            names=self.proposal.names,
+        )
+        self.proposal.proposer = self.bob
+        self.proposal.copied_from = original
+        self.proposal.save()
+        self.item.delete()
+        add = f"/meetings/{self.meeting.pk}/agenda/add/"
+        self.client.force_login(self.eve)
+        self.client.post(add, {"proposal": original.pk})
+        original.refresh_from_db()
+        self.assertEqual(
+            (original.status, original.meeting), (Proposal.IN_MEETING, self.meeting)
+        )
+
     def test_others_async_proposal_copied(self):
         """The secretary bringing somebody else's async proposal into the
         meeting works on a copy of their own: the published proposal goes

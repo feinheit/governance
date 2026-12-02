@@ -12,7 +12,8 @@ wieder, was er vorher war, ausser ein veröffentlichter, den das Meeting
 schon behandelt hat: der wird ein Entwurf. Bringt jemand anderes deinen
 veröffentlichten Vorschlag in ein Meeting, arbeitet das Meeting an einer
 Kopie, deiner bleibt veröffentlicht; nimmt es sie ohne Änderung an, ist
-es deiner auch. Werden die Meeting-Wünsche
+es deiner auch. Während die Kopie auf ein Meeting wartet, bringst du
+deinen trotzdem in eines ein, z.B. nachdem du ihn geändert hast. Werden die Meeting-Wünsche
 zurückgenommen, ist ein wartender Vorschlag wieder veröffentlicht (siehe
 "Asynchron veröffentlichen" unten). Wird ein Kreis oder eine
 Rolle entfernt, werden ihre offenen Vorschläge zurückgezogen, auch

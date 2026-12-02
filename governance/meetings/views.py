@@ -656,11 +656,15 @@ def agenda_context(request, meeting):
     }
     if can_add and meeting.kind == Meeting.GOVERNANCE:
         on_agenda = [item.proposal_id for item in items if item.proposal_id]
-        # Not those whose copy is on the agenda or waits for a meeting
-        # (agenda_add()): that one is brought instead
-        on_agenda += Proposal.objects.filter(
-            copies__status=Proposal.IN_MEETING
-        ).values_list("pk", flat=True)
+        # Not others' proposals whose copy is on the agenda or waits for a
+        # meeting (agenda_add()): that one is brought instead; the proposer
+        # brings their own, e.g. edited since (decided 2026-12-02)
+        on_agenda += (
+            Proposal.objects
+            .filter(copies__status=Proposal.IN_MEETING)
+            .exclude(proposer=request.user)
+            .values_list("pk", flat=True)
+        )
         # One's own proposals, also async ones (re-proposed at the meeting,
         # 5.3): others ask their proposers by requesting a meeting. Those
         # running the meeting also bring others' proposals waiting for one
@@ -705,7 +709,7 @@ def agenda_add(request, pk):
             .filter(pk=proposal_id, circle=meeting.circle)
             .filter(
                 ~Q(status__in=[Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING])
-                | Q(copies__status=Proposal.IN_MEETING)
+                | (Q(copies__status=Proposal.IN_MEETING) & ~Q(proposer=request.user))
             )
             .exists()
         ):
