@@ -1,7 +1,7 @@
 {% extends "notifications/base.html" %}
 {% load governance i18n %}
 {% block content %}
-  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  {% include "notifications/_title.html" with title=proposal meta=proposal.circle %}
   <p style="margin: 0 0 16px">
     {% blocktranslate with circle=proposal.circle %}The requests to discuss the proposal in {{ circle }} in a governance meeting have been taken back. It doesn't wait for a meeting anymore and is async again: respond until the deadline, or request a meeting.{% endblocktranslate %}
   </p>

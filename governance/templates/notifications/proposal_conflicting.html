@@ -1,7 +1,7 @@
 {% extends "notifications/base.html" %}
 {% load governance i18n %}
 {% block content %}
-  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  {% include "notifications/_title.html" with title=proposal meta=proposal.circle %}
   <p style="margin: 0 0 16px">
     {% if adopted %}{% blocktranslate with circle=proposal.circle adopted=adopted %}The proposal in {{ circle }} conflicts with "{{ adopted }}", adopted meanwhile, and can't be adopted like this anymore:{% endblocktranslate %}{% else %}{% blocktranslate with circle=proposal.circle %}The proposal in {{ circle }} conflicts with a change made meanwhile and can't be adopted like this anymore:{% endblocktranslate %}{% endif %}
   </p>
@@ -11,7 +11,7 @@
   </p>
   {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
   {% if adopted %}<p style="margin: 0 0 16px">
-      {% translate "Adopted" %}: <a href="{{ adopted_url }}">{{ adopted|plain }}</a>
+      {% translate "Adopted" %}: <a href="{{ adopted_url }}">{{ adopted }}</a>
     </p>
   {% endif %}
   {% if user.pk == proposal.proposer_id %}{% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}{% endif %}

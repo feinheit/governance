@@ -11,14 +11,14 @@
         <a
           href="{{ base_url }}{{ entry.proposal.get_absolute_url }}"
           style="color: #1a58a6; text-decoration: none"
-        >{{ entry.proposal|plain }}</a>
+        >{{ entry.proposal }}</a>
       </h2>
       {% include "notifications/_changes.html" with changes=entry.changes %}
     </div>{% endfor %}
   {% for proposal in withdrawn %}<p style="margin: 0 0 8px">
       <span style="color: #666">{% translate "Withdrawn" %}:</span> <a
         href="{{ base_url }}{{ proposal.get_absolute_url }}"
-      >{{ proposal|plain }}</a>
+      >{{ proposal }}</a>
     </p>{% endfor %}
   {% if outcomes %}<ul style="margin: 0 0 16px; padding-left: 20px">
       {% for item in outcomes %}<li>

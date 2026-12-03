@@ -1,7 +1,7 @@
 {% extends "notifications/base.html" %}
 {% load governance i18n %}
 {% block content %}
-  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  {% include "notifications/_title.html" with title=proposal meta=proposal.circle %}
   <p style="margin: 0 0 16px">
     {% if adopted %}{% blocktranslate with old=old circle=proposal.circle adopted=adopted %}"{{ adopted }}", adopted in {{ old }}, moved what the proposal changes to {{ circle }}: the proposal followed it there.{% endblocktranslate %}{% else %}{% blocktranslate with old=old circle=proposal.circle %}What the proposal changes moved from {{ old }} to {{ circle }}: the proposal followed it there.{% endblocktranslate %}{% endif %}
   </p>
@@ -10,7 +10,7 @@
   </p>
   {% translate "Tension" as label %}{% include "notifications/_text.html" with label=label text=proposal.tension %}
   {% if adopted %}<p style="margin: 0 0 16px">
-      {% translate "Adopted" %}: <a href="{{ adopted_url }}">{{ adopted|plain }}</a>
+      {% translate "Adopted" %}: <a href="{{ adopted_url }}">{{ adopted }}</a>
     </p>
   {% endif %}
   {% if proposal.status != "draft" or user.pk == proposal.proposer_id %}{% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}{% endif %}

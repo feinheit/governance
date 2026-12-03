@@ -1,12 +1,12 @@
 {% extends "notifications/base.html" %}
 {% load governance i18n %}
 {% block content %}
-  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  {% include "notifications/_title.html" with title=proposal meta=proposal.circle %}
   <p style="margin: 0 0 16px">
     {% if removed %}{% blocktranslate with circle=proposal.circle %}{{ circle }} has been removed, your proposal in it has been withdrawn:{% endblocktranslate %}{% else %}{% blocktranslate with circle=proposal.circle %}{{ circle }} has turned back into a role, your proposal in it has been withdrawn:{% endblocktranslate %}{% endif %}
   </p>
   {% if adopted %}<p style="margin: 0 0 16px">
-      {% translate "Adopted" %}: <a href="{{ adopted_url }}">{{ adopted|plain }}</a>
+      {% translate "Adopted" %}: <a href="{{ adopted_url }}">{{ adopted }}</a>
     </p>
   {% endif %}
 {% endblock content %}

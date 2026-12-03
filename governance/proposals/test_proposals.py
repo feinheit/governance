@@ -316,6 +316,14 @@ class ProposalTitleTest(TestCase):
             proposal.names[f"roles/{pk}"] = f"Role {pk}"
         self.assertEqual(str(proposal), "Role: Baker, Role 10 and 4 more")
 
+    def test_without_markdown(self):
+        """The title is the tension's first line without Markdown, the same
+        in the subject of mails, their text and their HTML"""
+        proposal = Proposal(tension="## Why\n\n1. **Fix** the `oven`\n2. Bake")
+        self.assertEqual(str(proposal), "Fix the oven")
+        proposal.tension = "-\n\nBake"
+        self.assertEqual(str(proposal), "Bake")
+
 
 class AdoptedOnTest(TestCase):
     def test_adopted_on(self):

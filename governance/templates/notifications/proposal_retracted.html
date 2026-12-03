@@ -1,7 +1,7 @@
 {% extends "notifications/base.html" %}
 {% load governance i18n %}
 {% block content %}
-  {% include "notifications/_title.html" with title=proposal|plain meta=proposal.circle %}
+  {% include "notifications/_title.html" with title=proposal meta=proposal.circle %}
   <p style="margin: 0 0 16px">
     {% blocktranslate with proposer=proposal.proposer circle=proposal.circle %}{{ proposer }} has withdrawn the proposal in {{ circle }}. The circle doesn't decide it anymore, also not with the responses given so far.{% endblocktranslate %}
   </p>

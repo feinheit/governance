@@ -258,11 +258,16 @@ class Proposal(models.Model):
         verbose_name_plural = _("proposals")
 
     def __str__(self):
-        # The first line which isn't a heading of the proposal's sections
-        lines = [line.strip() for line in self.tension.splitlines()]
-        first_line = next(
-            (line for line in lines if line and not line.startswith("#")), ""
-        )
+        # The first line which isn't a heading of the proposal's sections,
+        # without Markdown and mention syntax (pages, subjects, mails)
+        from governance.templatetags.governance import plain
+
+        lines = [
+            plain(line)
+            for line in self.tension.splitlines()
+            if not line.strip().startswith("#")
+        ]
+        first_line = next((line for line in lines if line), "")
         if not first_line:
             # Imported ones (GlassFrog's elections have no tension) and the
             # policies of domains by what they change
@@ -271,9 +276,7 @@ class Proposal(models.Model):
             if changes := describe(self.instructions, self.names):
                 return Truncator(summarize(changes)).chars(100)
             return str(_("(no tension)"))
-        from governance.roles.mentions import plain_mentions
-
-        return Truncator(plain_mentions(first_line)).chars(100)
+        return Truncator(first_line).chars(100)
 
     def save(self, *args, **kwargs):
         # How long it waits for a meeting (expire_waiting()), from the
