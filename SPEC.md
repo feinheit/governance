@@ -1456,8 +1456,8 @@ Deliberately not modelled:
   lose their meeting, so the meeting's mail never lists one; every mail
   is rendered with odd data (`notifications/test_odd_data.py`), which
   found names and titles longer than their field being a server error of
-  the API (now a problem of the proposal). Left: the HTML is checked, not
-  looked at in mail programs (Outlook, Gmail, dark mode).
+  the API (now a problem of the proposal). Gmail (web and mobile) shows
+  the mails well (checked 2026-12-03); Outlook not looked at.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
