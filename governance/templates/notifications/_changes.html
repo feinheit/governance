@@ -6,8 +6,7 @@
     <div style="margin: 8px 0; padding-left: 10px; border-left: 3px solid {% if change.action == 'added' %}#2e9e5b{% elif change.action == 'removed' %}#999{% else %}#1a58a6{% endif %}">
       <div>
         <strong>{{ change.label }}</strong>
-        {% if change.action == "added" %}{% translate "added" %}{% elif change.action == "removed" %}{% translate "removed" %}{% elif change.action == "moved" %}{% translate "moved" %}{% elif change.action == "elected" %}{% translate "elected" %}{% else %}{% translate "changed" %}{% endif %}
-        {% if change.subject %}: {{ change.subject }}{% endif %}
+        {{ change.action|change_action }}{% if change.subject %}: {{ change.subject }}{% endif %}
         {% if change.action == "moved" %}{% if change.old %}
             {% translate "from" %} {{ change.old }}{% endif %}{% if change.new %}
             {% translate "into" %} {{ change.new }}{% endif %}{% endif %}

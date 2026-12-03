@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 09:38+0100\n"
+"POT-Creation-Date: 2026-12-03 09:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -689,10 +689,9 @@ msgid "agenda items"
 msgstr "Agendapunkte"
 
 #: governance/meetings/models.py governance/roles/browser.py
-#: governance/templates/notifications/_changes.html
-#: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
 #: governance/templates/roles/_tree_list.html
+#: governance/templatetags/governance.py
 msgid "elected"
 msgstr "gewählt"
 
@@ -2608,30 +2607,26 @@ msgid "Proposed"
 msgstr "Vorgeschlagen"
 
 #: governance/templates/meetings/_current.html
-#: governance/templates/notifications/_changes.html
-#: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
+#: governance/templatetags/governance.py
 msgid "added"
 msgstr "hinzugefügt"
 
 #: governance/templates/meetings/_current.html
-#: governance/templates/notifications/_changes.html
-#: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
+#: governance/templatetags/governance.py
 msgid "removed"
 msgstr "entfernt"
 
 #: governance/templates/meetings/_current.html
-#: governance/templates/notifications/_changes.html
-#: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
+#: governance/templatetags/governance.py
 msgid "moved"
 msgstr "verschoben"
 
 #: governance/templates/meetings/_current.html
-#: governance/templates/notifications/_changes.html
-#: governance/templates/notifications/_changes.txt
 #: governance/templates/proposals/proposal_detail.html
+#: governance/templatetags/governance.py
 msgid "changed"
 msgstr "geändert"
 

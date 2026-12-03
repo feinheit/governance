@@ -45,6 +45,17 @@ def visible_to(proposal, user):
     return proposal.is_visible_to(user)
 
 
+@register.filter
+def change_action(action):
+    """What a change of a proposal does, in a word (``describe()``)"""
+    return {
+        "added": gettext("added"),
+        "removed": gettext("removed"),
+        "moved": gettext("moved"),
+        "elected": gettext("elected"),
+    }.get(action, gettext("changed"))
+
+
 # Mails: no stylesheet, links leading to the app (governance/notifications)
 MAIL_STYLES = {
     'class="wb-diff-del"': (

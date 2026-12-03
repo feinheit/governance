@@ -82,6 +82,7 @@ class NotificationsTest(TestCase):
         self.assertIn(f'href="{settings.BASE_URL}/proposals/{proposal.pk}/"', html)
         self.assertIn('<del style="', html)
         self.assertNotIn("class=", html)
+        self.assertIn("changed: Cook", " ".join(html.split()))
 
         mail.outbox = []
         with self.captureOnCommitCallbacks(execute=True):
