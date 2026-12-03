@@ -175,6 +175,12 @@ class AssignmentMailsTest(TestCase):
             self.client.post(
                 f"/roles/{self.cook.pk}/assignments/", {"user": self.bob.pk}
             )
+        to_eve = next(m for m in mail.outbox if m.to == ["eve@example.com"])
+        self.assertIn(
+            "Kitchen has no Secretary, so as Facilitator you stand in for it",
+            to_eve.body,
+        )
+        self.assertNotIn("you fill the role", to_eve.body)
         self.assertEqual(
             self.outbox(),
             [
@@ -182,6 +188,19 @@ class AssignmentMailsTest(TestCase):
                 ("eve@example.com", "Members of Kitchen: Bob joined"),
             ],
         )
+        # Neither Secretary nor Facilitator: the Circle Leads
+        Assignment.objects.filter(user=self.eve).delete()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(
+                f"/roles/{self.waiter.pk}/assignments/", {"user": self.eve.pk}
+            )
+        to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
+        self.assertIn(
+            "Kitchen has neither Secretary nor Facilitator, so as Circle Lead"
+            " you stand in",
+            " ".join(to_ada.body.split()),
+        )
+        self.assertIn("Members of Kitchen", to_ada.subject)
 
     def test_election(self):
         facilitator = self.kitchen.roles.get(core_role="facilitator")

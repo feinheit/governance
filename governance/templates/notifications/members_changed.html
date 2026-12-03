@@ -3,7 +3,7 @@
 {% block content %}
   {% include "notifications/_title.html" with title=circle %}
   <p style="margin: 0 0 16px">
-    {% blocktranslate with circle=circle %}The members of {{ circle }} changed. You get this mail because you fill the role Secretary, which invites the members to the circle's meetings.{% endblocktranslate %}
+    {% if core_role == "secretary" %}{% blocktranslate with circle=circle %}The members of {{ circle }} changed. You get this mail because you fill the role Secretary, which invites the members to the circle's meetings.{% endblocktranslate %}{% elif core_role == "facilitator" %}{% blocktranslate with circle=circle %}The members of {{ circle }} changed. {{ circle }} has no Secretary, so as Facilitator you stand in for it: you invite the members to the circle's meetings.{% endblocktranslate %}{% else %}{% blocktranslate with circle=circle %}The members of {{ circle }} changed. {{ circle }} has neither Secretary nor Facilitator, so as Circle Lead you stand in for the Secretary: you invite the members to the circle's meetings.{% endblocktranslate %}{% endif %}
   </p>
   {% if joined %}<div style="color: #666; font-size: 13px; font-weight: 600">
       {% translate "Joined" %}

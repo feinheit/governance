@@ -1449,9 +1449,9 @@ Deliberately not modelled:
   with its original's withdrawn draft linked it; decided and done:
   images in texts are links in mails, nothing loads by itself; a
   proposal's title is its first line without Markdown everywhere; no
-  heading for changes without any; decided: whoever stands in for an
-  unfilled Secretary "fills the role" in the mails, since they have its
-  rights).
+  heading for changes without any; whoever stands in for an unfilled
+  Secretary is told so in the mail about members, as Facilitator or
+  Circle Lead, not that they fill the role).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

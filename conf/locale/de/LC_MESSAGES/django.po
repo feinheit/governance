@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 09:40+0100\n"
+"POT-Creation-Date: 2026-12-03 09:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3148,6 +3148,18 @@ msgstr "Meeting öffnen"
 #, python-format
 msgid "The members of %(circle)s changed. You get this mail because you fill the role Secretary, which invites the members to the circle's meetings."
 msgstr "Die Mitglieder von %(circle)s haben sich geändert. Du erhältst diese Mail, weil du die Rolle Secretary ausfüllst, die die Mitglieder zu den Meetings des Kreises einlädt."
+
+#: governance/templates/notifications/members_changed.html
+#: governance/templates/notifications/members_changed.txt
+#, python-format
+msgid "The members of %(circle)s changed. %(circle)s has no Secretary, so as Facilitator you stand in for it: you invite the members to the circle's meetings."
+msgstr "Die Mitglieder von %(circle)s haben sich geändert. In %(circle)s ist die Rolle Secretary nicht besetzt, deshalb vertrittst du sie als Facilitator: Du lädst die Mitglieder zu den Meetings des Kreises ein."
+
+#: governance/templates/notifications/members_changed.html
+#: governance/templates/notifications/members_changed.txt
+#, python-format
+msgid "The members of %(circle)s changed. %(circle)s has neither Secretary nor Facilitator, so as Circle Lead you stand in for the Secretary: you invite the members to the circle's meetings."
+msgstr "Die Mitglieder von %(circle)s haben sich geändert. In %(circle)s sind die Rollen Secretary und Facilitator nicht besetzt, deshalb vertrittst du als Circle Lead die Rolle Secretary: Du lädst die Mitglieder zu den Meetings des Kreises ein."
 
 #: governance/templates/notifications/members_changed.html
 #: governance/templates/notifications/members_changed.txt

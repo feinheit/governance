@@ -482,12 +482,14 @@ def members_changed(circle, joined, left, by=None):
             "changes": "; ".join(parts),
         }
 
+    # Also whoever stands in for an unfilled Secretary (5.3.6), told so
+    core_role, users = standing_in(circle, [SECRETARY, FACILITATOR])
     return send(
-        # Also whoever fills an unfilled Secretary (5.3.6)
-        acting_secretaries(circle),
+        users,
         subject,
         "notifications/members_changed.txt",
         {
+            "core_role": core_role,
             "circle": circle,
             "joined": joined,
             "left": left,
