@@ -4,7 +4,8 @@ Wann das Tool Mails verschickt und an wen. **Mitglieder** eines Kreises
 sind alle, die darin eine Rolle haben, auch als Circle Lead oder Circle
 Rep eines Sub-Kreises. **"Alles"** sind die, die in ihren Einstellungen
 die Mails "Zu allem in allen Kreisen" gewählt haben. Die Mails
-verlinken, worum es geht, und zeigen die Änderungen wie die Seiten;
+verlinken, worum es geht, und zeigen die Änderungen wie die Seiten,
+Bilder in Texten als Links darauf (nichts lädt von selbst);
 Mailprogramme, die nur Text anzeigen, erhalten denselben Inhalt als
 Text.
 

@@ -216,6 +216,18 @@ class NotificationsTest(TestCase):
         self.assertIn("R&amp;D &lt;needs&gt; more", html)
         self.assertNotIn("&amp;amp;", html)
 
+    def test_images_in_html(self):
+        """Images in texts are links in mails, nothing loads by itself"""
+        from governance.templatetags.governance import mail_diff, mail_markdown
+
+        for html in [
+            str(mail_markdown("See ![The chart](/media/chart.png)")),
+            str(mail_diff("Old ![The chart](/media/chart.png)", "See ![](/a.png)")),
+        ]:
+            self.assertNotIn("<img", html)
+            self.assertIn(f'href="{settings.BASE_URL}/media/', html)
+        self.assertIn(">The chart</a>", str(mail_markdown("![The chart](/c.png)")))
+
     def test_mention_in_the_subject(self):
         """The subject names mentioned roles like the body, by their current
         name, without the mention syntax"""

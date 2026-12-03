@@ -1,5 +1,6 @@
 import datetime as dt
 import html
+import re
 
 from django import template
 from django.utils import formats
@@ -77,11 +78,19 @@ MAIL_BLOCKS = {
 }
 
 
+# Markdown's images, escaped by markdown-it
+MAIL_IMAGE = re.compile(r'<img src="([^"]*)" alt="([^"]*)"[^>]*>')
+
+
 def for_mail(html):
-    """HTML of the app for mails: absolute links, inline styles"""
+    """HTML of the app for mails: absolute links, inline styles, images
+    as links to them (nothing loads by itself, decided 2026-12-03)"""
     from django.conf import settings
 
-    html = str(html).replace('href="/', f'href="{settings.BASE_URL}/')
+    html = MAIL_IMAGE.sub(
+        lambda match: f'<a href="{match[1]}">{match[2] or match[1]}</a>', str(html)
+    )
+    html = html.replace('href="/', f'href="{settings.BASE_URL}/')
     for attribute, style in (MAIL_STYLES | MAIL_BLOCKS).items():
         html = html.replace(attribute, style)
     return mark_safe(html)
