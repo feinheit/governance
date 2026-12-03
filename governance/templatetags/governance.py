@@ -38,6 +38,13 @@ def plain(text):
     return " ".join(html.unescape(strip_tags(markdown(text))).split())
 
 
+@register.filter
+def visible_to(proposal, user):
+    """Whether ``user`` may open the proposal, e.g. a draft only its
+    proposer"""
+    return proposal.is_visible_to(user)
+
+
 # Mails: no stylesheet, links leading to the app (governance/notifications)
 MAIL_STYLES = {
     'class="wb-diff-del"': (

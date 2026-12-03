@@ -116,6 +116,30 @@ class NotificationsTest(TestCase):
             ["ada@example.com", "bob@example.com", "eve@example.com"],
         )
 
+    def test_drafts_linked_for_their_proposer_only(self):
+        """Mails about a proposal which is a draft again link it only for
+        its proposer, the others can't open it"""
+        from governance.notifications import mails
+
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.waiter(self.eve),
+            tension="Better name",
+            created_at=timezone.now(),
+        )
+        url = f"/proposals/{proposal.pk}/"
+        for send in [
+            lambda: mails.proposal_back_to_draft(proposal),
+            lambda: mails.proposal_conflicting(proposal, ["Gone"], None),
+            lambda: mails.proposal_followed(proposal, self.kitchen, None),
+        ]:
+            mail.outbox = []
+            send()
+            html = {m.to[0]: m.alternatives[0][0] for m in mail.outbox}
+            self.assertNotIn(url, html["ada@example.com"])
+            self.assertIn(url, html["eve@example.com"])
+
     def test_html_for_every_mail(self):
         """Every mail has its HTML next to its text"""
         folder = settings.BASE_DIR / "governance" / "templates" / "notifications"

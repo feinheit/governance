@@ -340,6 +340,12 @@ class Proposal(models.Model):
     def get_absolute_url(self):
         return reverse("proposal", kwargs={"pk": self.pk})
 
+    def is_visible_to(self, user):
+        """Like ``Proposal.objects.visible_to()``"""
+        return (
+            self.status != self.DRAFT and not self.withdrawn_as_draft
+        ) or self.proposer_id == user.pk
+
     @classmethod
     def shown_status_q(cls, status):
         """Filters by the status shown (``shown_status``): adopted includes
