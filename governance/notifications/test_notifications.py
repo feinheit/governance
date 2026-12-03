@@ -132,6 +132,32 @@ class NotificationsTest(TestCase):
         self.assertIn("<strong>now</strong>", html)
         self.assertIn('<h2 style="', html)
 
+    def test_special_characters(self):
+        """Ampersands and angle brackets in texts are escaped once in the
+        HTML and stay as they are in the text"""
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.waiter(self.eve),
+            tension="R&D <needs> more",
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/roles/{self.cook.pk}/name",
+                    "original_value": "Cook",
+                    "value": "Chef",
+                }
+            ],
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            publish(proposal)
+        to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
+        self.assertIn("R&D <needs> more", to_ada.body)
+        html = to_ada.alternatives[0][0]
+        self.assertIn("R&amp;D &lt;needs&gt; more", html)
+        self.assertNotIn("&amp;amp;", html)
+
     def test_mention_in_the_subject(self):
         """The subject names mentioned roles like the body, by their current
         name, without the mention syntax"""

@@ -1,4 +1,5 @@
 import datetime as dt
+import html
 
 from django import template
 from django.utils import formats
@@ -32,8 +33,9 @@ def diff_filter(old, new):
 
 @register.filter
 def plain(text):
-    """The text without Markdown and mention syntax, e.g. for snippets"""
-    return " ".join(strip_tags(markdown(text)).split())
+    """The text without Markdown and mention syntax, e.g. for snippets: not
+    escaped, templates escape it (text mails don't)"""
+    return " ".join(html.unescape(strip_tags(markdown(text))).split())
 
 
 # Mails: no stylesheet, links leading to the app (governance/notifications)
