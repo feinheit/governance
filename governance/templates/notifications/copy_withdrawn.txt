@@ -4,5 +4,5 @@
 {{ proposal.tension|plain }}
 
 {{ url }}
-{% translate "The original" %}: {{ original_url }}
-{% endautoescape %}
+{% if original|visible_to:user %}{% translate "The original" %}: {{ original_url }}
+{% endif %}{% endautoescape %}

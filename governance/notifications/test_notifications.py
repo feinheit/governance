@@ -189,6 +189,34 @@ class NotificationsTest(TestCase):
         self.assertNotIn("Changes", to_ada.body)
         self.assertNotIn("Changes", to_ada.alternatives[0][0])
 
+    def test_copy_of_a_withdrawn_draft(self):
+        """An original withdrawn as its proposer's draft (e.g. with its role)
+        withdraws its copies without showing their copiers the draft"""
+        from governance.proposals.transitions import transition
+
+        original = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            tension="Private draft",
+            created_at=timezone.now(),
+        )
+        copy = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension="The copy",
+            status=Proposal.IN_MEETING,
+            copied_from=original,
+            created_at=timezone.now(),
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            transition(original, Proposal.WITHDRAWN, from_={Proposal.DRAFT})
+        copy.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.WITHDRAWN)
+        (to_ada,) = mail.outbox
+        for body in [to_ada.body, to_ada.alternatives[0][0]]:
+            self.assertNotIn("Private draft", body)
+            self.assertNotIn(f"/proposals/{original.pk}/", body)
+
     def test_html_for_every_mail(self):
         """Every mail has its HTML next to its text"""
         folder = settings.BASE_DIR / "governance" / "templates" / "notifications"
