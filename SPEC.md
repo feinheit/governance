@@ -1451,7 +1451,13 @@ Deliberately not modelled:
   proposal's title is its first line without Markdown everywhere; no
   heading for changes without any; whoever stands in for an unfilled
   Secretary is told so in the mail about members, as Facilitator or
-  Circle Lead, not that they fill the role).
+  Circle Lead, not that they fill the role). Its risks, checked: titles
+  without Markdown cost about 0.2 ms each, 10 ms for a page of 50; drafts
+  lose their meeting, so the meeting's mail never lists one; every mail
+  is rendered with odd data (`notifications/test_odd_data.py`), which
+  found names and titles longer than their field being a server error of
+  the API (now a problem of the proposal). Left: the HTML is checked, not
+  looked at in mail programs (Outlook, Gmail, dark mode).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
