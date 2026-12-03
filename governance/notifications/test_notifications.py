@@ -158,6 +158,21 @@ class NotificationsTest(TestCase):
         self.assertIn("moved from Kitchen to Example Ltd", to_ada.body)
         self.assertNotIn("None", to_ada.alternatives[0][0])
 
+    def test_html_language(self):
+        """The HTML is in the recipient's language"""
+        from governance.notifications import mails
+
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            tension="Better name",
+            created_at=timezone.now(),
+        )
+        mails.proposal_retracted(proposal)
+        html = {m.to[0]: m.alternatives[0][0] for m in mail.outbox}
+        self.assertIn('<html lang="en">', html["ada@example.com"])
+        self.assertIn('<html lang="de">', html["bob@example.com"])
+
     def test_html_for_every_mail(self):
         """Every mail has its HTML next to its text"""
         folder = settings.BASE_DIR / "governance" / "templates" / "notifications"
