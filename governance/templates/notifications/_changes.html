@@ -1,28 +1,31 @@
-{% load governance i18n %}<div style="margin: 0 0 16px">
-  <div style="color: #666; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em">
-    {% translate "Changes" %}
-  </div>
-  {% for change in changes %}
-    <div style="margin: 8px 0; padding-left: 10px; border-left: 3px solid {% if change.action == 'added' %}#2e9e5b{% elif change.action == 'removed' %}#999{% else %}#1a58a6{% endif %}">
-      <div>
-        <strong>{{ change.label }}</strong>
-        {{ change.action|change_action }}{% if change.subject %}: {{ change.subject }}{% endif %}
-        {% if change.action == "moved" %}{% if change.old %}
-            {% translate "from" %} {{ change.old }}{% endif %}{% if change.new %}
-            {% translate "into" %} {{ change.new }}{% endif %}{% endif %}
-      </div>
-      {% if change.action != "moved" %}
-        {% if change.old and change.new %}
-          <div>{{ change.old|mail_diff:change.new }}</div>
-        {% elif change.old %}
-          <div style="color: #666; text-decoration: line-through">{{ change.old|mail_markdown }}</div>
-        {% elif change.new %}
-          <div>{{ change.new|mail_markdown }}</div>
-        {% endif %}
-      {% endif %}
-      {% for label, text in change.details %}
-        <div style="font-size: 14px"><span style="color: #666">{{ label }}:</span> {{ text|plain }}</div>
-      {% endfor %}
+{% load governance i18n %}
+{% if changes %}
+  <div style="margin: 0 0 16px">
+    <div style="color: #666; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em">
+      {% translate "Changes" %}
     </div>
-  {% endfor %}
-</div>
+    {% for change in changes %}
+      <div style="margin: 8px 0; padding-left: 10px; border-left: 3px solid {% if change.action == 'added' %}#2e9e5b{% elif change.action == 'removed' %}#999{% else %}#1a58a6{% endif %}">
+        <div>
+          <strong>{{ change.label }}</strong>
+          {{ change.action|change_action }}{% if change.subject %}: {{ change.subject }}{% endif %}
+          {% if change.action == "moved" %}{% if change.old %}
+              {% translate "from" %} {{ change.old }}{% endif %}{% if change.new %}
+              {% translate "into" %} {{ change.new }}{% endif %}{% endif %}
+        </div>
+        {% if change.action != "moved" %}
+          {% if change.old and change.new %}
+            <div>{{ change.old|mail_diff:change.new }}</div>
+          {% elif change.old %}
+            <div style="color: #666; text-decoration: line-through">{{ change.old|mail_markdown }}</div>
+          {% elif change.new %}
+            <div>{{ change.new|mail_markdown }}</div>
+          {% endif %}
+        {% endif %}
+        {% for label, text in change.details %}
+          <div style="font-size: 14px"><span style="color: #666">{{ label }}:</span> {{ text|plain }}</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

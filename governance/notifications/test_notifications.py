@@ -174,6 +174,21 @@ class NotificationsTest(TestCase):
         self.assertIn('<html lang="en">', html["ada@example.com"])
         self.assertIn('<html lang="de">', html["bob@example.com"])
 
+    def test_without_changes(self):
+        """A proposal without changes to describe has no heading for them"""
+        from governance.notifications import mails
+
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            tension="Better name",
+            created_at=timezone.now(),
+        )
+        mails.proposal_adopted(proposal)
+        to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
+        self.assertNotIn("Changes", to_ada.body)
+        self.assertNotIn("Changes", to_ada.alternatives[0][0])
+
     def test_html_for_every_mail(self):
         """Every mail has its HTML next to its text"""
         folder = settings.BASE_DIR / "governance" / "templates" / "notifications"

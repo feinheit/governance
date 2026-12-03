@@ -3,8 +3,8 @@
 {% translate "Tension" %}:
 {{ proposal.tension|plain }}
 
-{% translate "Changes" %}:
+{% if changes %}{% translate "Changes" %}:
 {% include "notifications/_changes.txt" %}
-
+{% endif %}
 {{ url }}
 {% endautoescape %}
