@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:54+0100\n"
+"POT-Creation-Date: 2026-12-03 09:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3228,6 +3228,12 @@ msgstr "Der Vorschlag in %(circle)s hat drei Monate auf ein Governance Meeting g
 #, python-format
 msgid "\"%(adopted)s\", adopted in %(old)s, moved what the proposal changes to %(circle)s: the proposal followed it there."
 msgstr "\"%(adopted)s\", angenommen in %(old)s, hat nach %(circle)s verschoben, was der Vorschlag ändert: Der Vorschlag ist dorthin mitgekommen."
+
+#: governance/templates/notifications/proposal_followed.html
+#: governance/templates/notifications/proposal_followed.txt
+#, python-format
+msgid "What the proposal changes moved from %(old)s to %(circle)s: the proposal followed it there."
+msgstr "Was der Vorschlag ändert, ist von %(old)s nach %(circle)s verschoben worden: Der Vorschlag ist dorthin mitgekommen."
 
 #: governance/templates/notifications/proposal_followed.html
 #: governance/templates/notifications/proposal_followed.txt

@@ -1,4 +1,4 @@
-{% load governance i18n %}{% autoescape off %}{% blocktranslate with old=old circle=proposal.circle adopted=adopted %}"{{ adopted }}", adopted in {{ old }}, moved what the proposal changes to {{ circle }}: the proposal followed it there.{% endblocktranslate %}
+{% load governance i18n %}{% autoescape off %}{% if adopted %}{% blocktranslate with old=old circle=proposal.circle adopted=adopted %}"{{ adopted }}", adopted in {{ old }}, moved what the proposal changes to {{ circle }}: the proposal followed it there.{% endblocktranslate %}{% else %}{% blocktranslate with old=old circle=proposal.circle %}What the proposal changes moved from {{ old }} to {{ circle }}: the proposal followed it there.{% endblocktranslate %}{% endif %}
 {% if proposal.status == "draft" %}
 {% blocktranslate with circle=proposal.circle %}It's a draft again and not open for responses anymore: once published again, the members of {{ circle }} respond.{% endblocktranslate %}{% else %}
 {% blocktranslate with circle=proposal.circle %}It waits for the next governance meeting of {{ circle }}.{% endblocktranslate %}{% endif %}

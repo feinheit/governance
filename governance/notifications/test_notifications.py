@@ -140,6 +140,24 @@ class NotificationsTest(TestCase):
             self.assertNotIn(url, html["ada@example.com"])
             self.assertIn(url, html["eve@example.com"])
 
+    def test_followed_without_adoption(self):
+        """A proposal following its roles moved by something else than an
+        adoption (e.g. a meeting) says where they went instead of "None"."""
+        from governance.notifications import mails
+
+        proposal = Proposal.objects.create(
+            circle=self.anchor,
+            proposer=self.eve,
+            tension="Better name",
+            status=Proposal.IN_MEETING,
+            created_at=timezone.now(),
+        )
+        mails.proposal_followed(proposal, self.kitchen, None)
+        to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
+        self.assertNotIn("None", to_ada.body)
+        self.assertIn("moved from Kitchen to Example Ltd", to_ada.body)
+        self.assertNotIn("None", to_ada.alternatives[0][0])
+
     def test_html_for_every_mail(self):
         """Every mail has its HTML next to its text"""
         folder = settings.BASE_DIR / "governance" / "templates" / "notifications"
