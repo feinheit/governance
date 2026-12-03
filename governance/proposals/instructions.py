@@ -18,6 +18,7 @@ from functools import partial
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 from governance.history.update import update_changes
@@ -345,6 +346,14 @@ class Applier:
             and obj not in self.created.values()
         ):
             self.problem(_("%(label)s can't be empty."), label=label)
+            return
+        model_field = obj._meta.get_field(field)
+        if model_field.max_length and len(value or "") > model_field.max_length:
+            self.problem(
+                _("%(field)s can't be longer than %(max_length)s characters."),
+                field=capfirst(model_field.verbose_name),
+                max_length=model_field.max_length,
+            )
             return
         if isinstance(obj, Role) and field == "name" and "]" in (value or ""):
             # Mentions (``@[Name](role:ID)``) wouldn't render; set anyway,

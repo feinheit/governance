@@ -102,6 +102,39 @@ class ProblemsTest(TestCase):
                     problems(proposal), ['Names of roles can\'t contain "]".']
                 )
 
+    def test_names_too_long(self):
+        """Names and titles longer than their field are a problem, not a
+        server error (e.g. from the API)"""
+        from governance.proposals.instructions import problems
+        from governance.roles.models import Policy
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        tea = Policy.objects.create(role=kitchen, title="Tea")
+        for instructions in [
+            [{"op": "replace", "path": f"/roles/{cook.pk}/name", "value": "x" * 201}],
+            [
+                {
+                    "op": "replace",
+                    "path": f"/policies/{tea.pk}/title",
+                    "value": "x" * 201,
+                }
+            ],
+            [
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "x" * 201},
+            ],
+        ]:
+            with self.subTest(instructions=instructions):
+                proposal = Proposal(circle=kitchen, instructions=instructions)
+                self.assertIn(
+                    problems(proposal)[0],
+                    {
+                        "Name can't be longer than 200 characters.",
+                        "Title can't be longer than 200 characters.",
+                    },
+                )
+
     def test_unique_role_names(self):
         """Two roles of the same name in a circle are ambiguous (mentions of
         them stay plain): adding, renaming or moving a role into a circle
