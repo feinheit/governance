@@ -1439,6 +1439,19 @@ Deliberately not modelled:
   open pages stop polling; a copy waiting for a meeting is withdrawn when
   its original is adopted or withdrawn (its copier gets a mail); a copy
   isn't brought onto an agenda its original is on.
+  Round of 2026-12-03 on the mails' HTML (its bugs fixed: the HTML
+  linked drafts again for everybody (the text only for the proposer),
+  the mail about a proposal following roles moved by a meeting said
+  "None" was adopted, texts without Markdown (`plain`) were escaped
+  twice in the HTML and the pages' snippets and showed entities in the
+  text, the HTML said German for everybody, a space before the colon in
+  the changes, the help still said plain text only, a copy withdrawn
+  with its original's withdrawn draft linked it; decided and done:
+  images in texts are links in mails, nothing loads by itself; a
+  proposal's title is its first line without Markdown everywhere; no
+  heading for changes without any; decided: whoever stands in for an
+  unfilled Secretary "fills the role" in the mails, since they have its
+  rights).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
