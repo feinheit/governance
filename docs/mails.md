@@ -64,7 +64,7 @@ its mail at once.
 
 ## How
 
-One plain text mail per person, in the language of their page,
-greeting you by your first name and linking this page at the end. Mails
+One mail per person (a little HTML and the same as text), in the
+language of their page, greeting you by your first name and linking this page at the end. Mails
 go out once the change is saved. They can't be unsubscribed one by one,
 filter them in your mail program.

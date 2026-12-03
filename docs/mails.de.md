@@ -66,7 +66,7 @@ angenommenen Kopie erhält seine Mail sofort.
 
 ## Wie
 
-Eine Mail als reiner Text pro Person, in der Sprache ihrer Seite, mit
-dem Vornamen begrüsst und am Ende mit einem Link auf diese Seite. Die
+Eine Mail pro Person (ein wenig HTML und dasselbe als Text), in der
+Sprache ihrer Seite, mit dem Vornamen begrüsst und am Ende mit einem Link auf diese Seite. Die
 Mails gehen raus, sobald die Änderung gespeichert ist. Einzeln
 abbestellen lassen sie sich nicht, filtere sie in deinem Mailprogramm.
