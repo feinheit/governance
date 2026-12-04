@@ -33,6 +33,11 @@ from governance.roles.permissions import (
 )
 
 
+# Only those for the role's domains: others need governance (imported data
+# may have them on roles which aren't circles)
+DOMAIN_POLICIES = Policy.objects.active().filter(domain__isnull=False)
+
+
 def can_change_domain_policies(user, role):
     """Its Role Leads, while nobody holds it its Circle Leads (1.4.2)"""
     if role.archived_on or role.is_circle or role.core_role:
@@ -121,7 +126,7 @@ def domain_policy_edit(request, pk, policy_pk=None):
     if not (right := can_change_domain_policies(request.user, role)):
         raise PermissionDenied
     policy = (
-        get_object_or_404(Policy.objects.active(), pk=policy_pk, role=role)
+        get_object_or_404(DOMAIN_POLICIES, pk=policy_pk, role=role)
         if policy_pk
         else None
     )
@@ -187,7 +192,7 @@ def domain_policy_remove(request, pk, policy_pk):
     role = get_object_or_404(Role, pk=pk)
     if not (right := can_change_domain_policies(request.user, role)):
         raise PermissionDenied
-    policy = get_object_or_404(Policy.objects.active(), pk=policy_pk, role=role)
+    policy = get_object_or_404(DOMAIN_POLICIES, pk=policy_pk, role=role)
     if request.method != "POST":
         return render(
             request,

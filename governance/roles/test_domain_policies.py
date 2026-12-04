@@ -143,6 +143,19 @@ class DomainPoliciesTest(TestCase):
         self.assertIsNotNone(policy.archived_on)
         self.assertEqual(Proposal.objects.latest("pk").instructions[0]["op"], "remove")
 
+    def test_only_domain_policies(self):
+        """A policy without domain needs governance, also on a role which
+        shouldn't have one (e.g. imported data)"""
+        policy = Policy.objects.create(role=self.admin, title="Backups")
+        self.client.force_login(self.ada)
+        base = f"/roles/{self.admin.pk}/domain-policies/{policy.pk}"
+        for url in [f"{base}/", f"{base}/remove/"]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+                self.assertEqual(self.client.post(url, {}).status_code, 404)
+        policy.refresh_from_db()
+        self.assertIsNone(policy.archived_on)
+
     def test_permissions(self):
         circle_policy = Policy.objects.create(role=self.web, title="Tea")
         # Others don't, not the circle's policies, not roles without domains
