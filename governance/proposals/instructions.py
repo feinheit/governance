@@ -355,6 +355,14 @@ class Applier:
                 max_length=model_field.max_length,
             )
             return
+        if field in {"name", "title"} and {"\n", "\r"} & set(value or ""):
+            # Mails' subjects can't have line breaks (the API takes any
+            # text)
+            self.problem(
+                _("%(field)s can't contain line breaks."),
+                field=capfirst(model_field.verbose_name),
+            )
+            return
         if isinstance(obj, Role) and field == "name" and "]" in (value or ""):
             # Mentions (``@[Name](role:ID)``) wouldn't render; set anyway,
             # it's not a new role without a name

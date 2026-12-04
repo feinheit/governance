@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:13+0100\n"
+"POT-Creation-Date: 2026-12-04 13:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1328,6 +1328,11 @@ msgstr "%(label)s darf nicht leer sein."
 #, python-format
 msgid "%(field)s can't be longer than %(max_length)s characters."
 msgstr "%(field)s darf nicht länger als %(max_length)s Zeichen sein."
+
+#: governance/proposals/instructions.py
+#, python-format
+msgid "%(field)s can't contain line breaks."
+msgstr "%(field)s darf keine Zeilenumbrüche enthalten."
 
 #: governance/proposals/instructions.py
 msgid "Names of roles can't contain \"]\"."

@@ -102,6 +102,33 @@ class ProblemsTest(TestCase):
                     problems(proposal), ['Names of roles can\'t contain "]".']
                 )
 
+    def test_names_on_one_line(self):
+        """Names and titles are one line (mails' subjects can't have line
+        breaks), also from the API"""
+        from governance.proposals.instructions import problems
+        from governance.roles.models import Policy
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        tea = Policy.objects.create(role=kitchen, title="Tea")
+        for instructions in [
+            [{"op": "replace", "path": f"/roles/{cook.pk}/name", "value": "Co\nok"}],
+            [{"op": "replace", "path": f"/policies/{tea.pk}/title", "value": "T\rea"}],
+            [
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Ba\nker"},
+            ],
+        ]:
+            with self.subTest(instructions=instructions):
+                proposal = Proposal(circle=kitchen, instructions=instructions)
+                self.assertIn(
+                    problems(proposal)[0],
+                    {
+                        "Name can't contain line breaks.",
+                        "Title can't contain line breaks.",
+                    },
+                )
+
     def test_names_too_long(self):
         """Names and titles longer than their field are a problem, not a
         server error (e.g. from the API)"""
