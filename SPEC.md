@@ -1492,6 +1492,23 @@ Deliberately not modelled:
   cut to 200, the domain policies' views only take policies for the
   role's domains (others need governance, only constructed data had
   them) (decided 2026-12-04).
+  Round of 2026-12-04 on people and assignments over time and the views
+  reading the structure (its bugs fixed: the history left out who got a
+  role the day it was added (recomputed, history migration 0005),
+  deactivating somebody in the admin didn't end a Circle Rep's
+  assignment who then led the circle (inactive people don't lead, the
+  roles end before saving), the mail about members told its recipient
+  they changed them; decided and done: a removed role's Role Leads lose
+  it with it in the history, a sub-circle with a Circle Rep but no
+  Circle Lead lists the Circle Leads above next to the Rep). Its risks,
+  done: the people search took queries per person found (about 10 s
+  for 50, now the same for all), a role elected by policy turned into a
+  circle kept "elected until", the help on the proposals' sub-circles
+  and on the mail about one's roles. Left: a person's earlier roles list
+  a circle's role next to its Circle Lead or Rep role, like the current
+  ones; a focus changed by removing and assigning somebody again the same
+  day isn't in the history (minor); the circle browser shows a
+  sub-circle's assigned people only.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
