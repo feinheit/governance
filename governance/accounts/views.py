@@ -17,6 +17,7 @@ from django.utils.translation import (
     gettext_lazy,
 )
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 
 from governance import cli_version
 from governance.accounts.models import API_TOKEN_LIFETIME, APIToken, User
@@ -83,6 +84,7 @@ def oauth2(request):
     return response
 
 
+@require_POST
 def logout(request):
     auth.logout(request)
     messages.success(request, _("You have been signed out."))

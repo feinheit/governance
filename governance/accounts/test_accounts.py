@@ -81,6 +81,9 @@ class AccountsTest(TestCase):
 
     def test_logout(self):
         self.client.force_login(User.objects.create_user("ada@example.com"))
+        # Not by GET: an image elsewhere would sign out
+        self.assertEqual(self.client.get("/accounts/logout/").status_code, 405)
+        self.assertIn("_auth_user_id", self.client.session)
         response = self.client.post("/accounts/logout/", follow=True)
         self.assertContains(response, "You have been signed out")
         self.assertFalse(response.wsgi_request.user.is_authenticated)
