@@ -1464,6 +1464,28 @@ Deliberately not modelled:
   found names and titles longer than their field being a server error of
   the API (now a problem of the proposal). Gmail (web and mobile) shows
   the mails well (checked 2026-12-03); Outlook not looked at.
+  Round of 2026-12-04 on tactical meetings over time and on permissions
+  and security across all endpoints (its bugs fixed: the form removing a
+  circle didn't escape its name in its help texts, names and titles with
+  line breaks (from the API) broke the mails with them in their subject,
+  signing out worked by GET, signing in with Google took other
+  parameters of the query and failed; decided and done: a reopened item
+  stays on the agenda with its decided proposal or outcome, items of
+  guests and people deactivated meanwhile go into the inbox without
+  owner at a meeting's end, the secretary's). Checked fine: CSRF of the
+  API with a session, read tokens, `?next=` and htmx redirects, Markdown
+  without HTML and `javascript:` links, private drafts and tensions in
+  the meeting and the API, every meeting action's `can_run`. Its risks,
+  open: the domain policies' views (`roles/domain_policies.py`) take any
+  active policy of the role, not only those for its domains (the applier
+  keeps plain roles to domain policies, only constructed data has
+  others); tactical items' links are only checked for `http(s)://`
+  (`item_outcome()`, no `full_clean`); `Meeting.progress_links()`
+  includes archived circles' links for ad hoc meetings started before
+  the removal; an item's label (500 characters) is cut to the tension's
+  title (200) when it goes back to the inbox; `/cli-login/` posts a
+  write token to any local port once confirmed (intended, the page
+  warns).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
