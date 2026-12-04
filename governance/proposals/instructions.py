@@ -612,10 +612,13 @@ class Applier:
             self.converted.append(role)
             # The role's Role Leads lead the new circle
             lead = role.roles.active().get(core_role=LEAD)
-            for assignment in Assignment.objects.current().filter(role=role):
+            assignments = Assignment.objects.current().filter(role=role)
+            for assignment in assignments:
                 Assignment.objects.create(
                     role=lead, user=assignment.user, starts_on=self.day
                 )
+            # Circles aren't elected (``Role.is_elected``)
+            assignments.exclude(elected_until=None).update(elected_until=None)
             return
         if role.roles.active().exclude(core_role__in=CORE).exists():
             self.problem(

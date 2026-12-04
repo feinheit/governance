@@ -1330,6 +1330,24 @@ class DraftingTest(TestCase):
         waiter.refresh_from_db()
         self.assertEqual((self.cook.is_circle, waiter.circle), (True, self.cook))
 
+    def test_elected_role_into_a_circle(self):
+        """Circles aren't elected: a role elected by policy turned into a
+        circle doesn't show its Role Leads "elected until" anymore"""
+        self.cook.is_elected_by_policy = True
+        self.cook.save()
+        Assignment.objects.filter(role=self.cook).update(
+            elected_until=dt.date(2027, 6, 30)
+        )
+        waiter = Role.objects.create(name="Waiter", circle=self.kitchen)
+        proposal = self.draft()
+        self.client.post(
+            f"/proposals/{proposal.pk}/move/",
+            {"kind": "roles", "key": waiter.pk, "target": self.cook.pk},
+        )
+        adopt(Proposal.objects.get(pk=proposal.pk))
+        assignment = Assignment.objects.current().get(role=self.cook)
+        self.assertEqual((assignment.user, assignment.elected_until), (self.ada, None))
+
     def test_move_deep(self):
         """The circle moves roles and policies into any sub-circle thereof and
         out of it in one step (5.2), not into a role's own inside"""
