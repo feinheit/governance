@@ -33,6 +33,15 @@ class AccountsTest(TestCase):
             response, "https://accounts.example.com/", fetch_redirect_response=False
         )
 
+    def test_redirect_to_google_ignores_parameters(self):
+        """Only the login hint goes to Google, the rest of the query is
+        ignored instead of a server error"""
+        response = self.client.get(
+            "/accounts/oauth2/?redirect_uri=https://evil.example.com/&scope=x"
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("evil", response["Location"])
+
     def test_existing_user(self):
         User.objects.create_user("ada@example.com")
         response = self.oauth2({"email": "ada@example.com"}, follow=True)

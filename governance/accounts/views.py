@@ -46,8 +46,12 @@ def login(request):
 
 @never_cache
 def oauth2(request):
-    auth_params = request.GET.dict()
-    auth_params.setdefault("login_hint", request.COOKIES.get("login_hint", ""))
+    # Only the hint, the rest of the query would override the client's
+    # parameters (redirect_uri, scope)
+    auth_params = {
+        "login_hint": request.GET.get("login_hint")
+        or request.COOKIES.get("login_hint", "")
+    }
     client = GoogleOAuth2Client(request, authorization_params=auth_params)
 
     if not request.GET.get("code"):
