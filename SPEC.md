@@ -988,7 +988,8 @@ they had proven themselves (2026-11-15).
   zoom by clicking, `?circle=ID`, "My roles", colors for assigned,
   elected/core and unfilled roles with a legend (the list and tooltips
   name the Circle Leads filling roles without anybody assigned, "As
-  Circle Lead", like the circle's page; `filled_by()`), validated for light and
+  Circle Lead", like the circle's page, a sub-circle's Circle Leads above
+  also next to its Circle Rep; `filled_by()`), validated for light and
   dark mode. The path and "My roles" beside the page's title, the legend
   beside the circle from 992px on (screens are rather wide than tall),
   no explanation above it. The circle is as high as the window allows
@@ -1506,8 +1507,8 @@ Deliberately not modelled:
   circle kept "elected until", the help on the proposals' sub-circles
   and on the mail about one's roles. Left: a person's earlier roles list
   a circle's role next to its Circle Lead or Rep role, like the current
-  ones; the circle browser shows a sub-circle's assigned people only.
-  Done too: a focus changed by removing and assigning somebody again the
+  ones. Done too: the circle browser agrees with the pages on who leads
+  a sub-circle (decided 2026-12-04); a focus changed by removing and assigning somebody again the
   same day is in the history, nothing with the same focus (decided
   2026-12-04).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding

@@ -905,6 +905,26 @@ class MeetingE2ETest(LiveServerTestCase):
         self.assertLess(abs(position["x"] - x), 40)
         self.assertLess(abs(position["y"] - y), 40)
 
+        # A circle's tooltip names who leads it, like its row on the pages:
+        # a sub-circle with a Circle Rep but no Circle Lead is led from above
+        Assignment.objects.create(
+            role=self.kitchen.roles.get(core_role="lead"), user=self.ada
+        )
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        bakery.create_core_roles()
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        Assignment.objects.create(role=bakery.roles.get(core_role="rep"), user=bob)
+        Assignment.objects.create(role=bakery, user=bob)
+        page.reload()
+        page.wait_for_selector("#circle-browser .cb-label >> text=Cook")
+        # On the circle itself, not on one of its roles inside
+        node = page.locator('circle.cb-node[aria-label="Bakery"]')
+        box = node.bounding_box()
+        node.dispatch_event(
+            "mousemove", {"clientX": box["x"] + 1, "clientY": box["y"] + 1}
+        )
+        self.assertIn("Bob, Ada (As Circle Lead)", tooltip.inner_text())
+
         # Choosing one of my roles highlights it
         page.get_by_role("button", name="My roles").click()
         page.locator(".cb-mine-list .btn", has_text="Cook").click()

@@ -53,6 +53,16 @@ function status(data) {
   return core ? "core" : "assigned"
 }
 
+// Who fills it: the assigned, then those filling it without being assigned
+// (the Circle Leads of a role nobody holds, a sub-circle's Circle Leads above
+// next to its Rep), like the circle's page
+function people(data) {
+  const filled = data.filled_by?.length
+    ? `${data.filled_by.join(", ")} (${data.filled_as})`
+    : ""
+  return [data.role_leads.join(", "), filled].filter(Boolean).join(", ")
+}
+
 function Legend() {
   return (
     <ul className="cb-legend">
@@ -381,14 +391,11 @@ function Tooltip({ node, x, y, width, height }) {
         <div className="text-body-secondary small">
           {/* Its own roles, a sub-circle counts as one */}
           {node.children?.length || 0} {label("roles")}
+          {people(data) ? ` · ${people(data)}` : ""}
         </div>
       ) : (
         <div className="text-body-secondary small">
-          {data.role_leads.length
-            ? data.role_leads.join(", ")
-            : data.filled_by?.length
-              ? `${data.filled_by.join(", ")} (${data.filled_as})`
-              : data.unfilled}
+          {people(data) || data.unfilled}
           {data.elected ? ` · ${label("elected")}` : ""}
         </div>
       )}

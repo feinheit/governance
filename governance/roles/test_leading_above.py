@@ -55,3 +55,20 @@ class LeadingFromAboveTest(TestCase):
 
         text = self.client.get("/export/governance.md?people=1").content.decode()
         self.assertIn("### Bakery\n\n*Role Leads: Bob, Ada (As Circle Lead)*", text)
+
+    def test_circle_browser(self):
+        from governance.roles.browser import circle_tree
+
+        [bakery] = [
+            c for c in circle_tree(self.ada)["children"] if c["name"] == "Bakery"
+        ]
+        self.assertEqual(
+            (bakery["role_leads"], bakery["filled_by"], bakery["filled_as"]),
+            (["Bob"], ["Ada"], "As Circle Lead"),
+        )
+        self.assertTrue(bakery["mine"])  # She leads it
+        self.assertRegex(
+            self.client.get("/circles/").content.decode(),
+            r'>Bakery</a>\s+<span class="text-body-secondary small">Bob, Ada</span>\s+'
+            r'<span class="badge wb-tone-neutral">As Circle Lead</span>',
+        )

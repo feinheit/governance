@@ -14,11 +14,13 @@
       {% if child.mine and child.kind != "circle" %}<span
           class="badge wb-tone-primary"
         >{% translate "your role" %}</span>{% endif %}
-      {% if child.role_leads %}
-        <span class="text-body-secondary small">{{ child.role_leads|join:", " }}</span>
-      {% elif child.filled_by %}
-        <span class="text-body-secondary small">{{ child.filled_by|join:", " }}</span>
-        <span class="badge wb-tone-neutral">{{ child.filled_as }}</span>
+      {% if child.role_leads or child.filled_by %}
+        {# The assigned, then who fills it without being assigned (a sub-circle's Circle Leads above next to its Rep) #}
+        <span
+          class="text-body-secondary small"
+        >{{ child.role_leads|join:", " }}{% if child.role_leads and child.filled_by %},
+          {% endif %}{{ child.filled_by|join:", " }}</span>
+        {% if child.filled_by %}<span class="badge wb-tone-neutral">{{ child.filled_as }}</span>{% endif %}
       {% elif child.kind != "circle" %}
         <span class="text-body-secondary small">{% translate "unassigned" %}</span>
       {% endif %}

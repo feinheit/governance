@@ -51,6 +51,12 @@ def circle_tree(user=None):
         }
         if role.is_circle:
             data["mine"] = role.pk in mine  # Circle Lead or Rep there
+            # Without Circle Lead of its own the Circle Leads above lead it,
+            # also next to its Circle Rep (1.4.2, like its role's rows)
+            filled = filled_by(role, leads)
+            data["filled_by"] = [str(u) for u in filled]
+            data["filled_as"] = str(filled.label)
+            data["mine"] = data["mine"] or (user is not None and user in filled)
         else:
             data["elected"] = role.is_elected
             data["lead"] = role.core_role == LEAD

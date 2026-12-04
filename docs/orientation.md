@@ -76,7 +76,8 @@ this role" in the menu "…" shows what applies to it from outside: the
 domains and policies of its circles and the domains of their roles, from
 the outermost circle down. Its meetings, those of its circle and those it was invited to (see [Meetings](meetings.md)), are in the menu "…".
 Roles without anybody assigned are filled by the Circle Leads, except the
-Circle Rep; a Circle Lead without anybody by those of the circle above;
+Circle Rep; a Circle Lead without anybody by those of the circle above,
+who are also listed for the sub-circle next to its Circle Rep;
 the Secretary by the Facilitator and the other way round, only without
 either of them by the Circle Leads (constitution 5.3.6). Whoever fills a
 role proposes from it, and filling the Secretary gives its rights.
