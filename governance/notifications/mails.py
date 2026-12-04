@@ -484,19 +484,21 @@ def members_changed(circle, joined, left, by=None):
 
     # Also whoever stands in for an unfilled Secretary (5.3.6), told so
     core_role, users = standing_in(circle, [SECRETARY, FACILITATOR])
+    context = {
+        "core_role": core_role,
+        "circle": circle,
+        "joined": joined,
+        "left": left,
+        "url": settings.BASE_URL + circle.get_absolute_url(),
+    }
+    template = "notifications/members_changed.txt"
+    if by is None:
+        return send(users, subject, template, context | {"by": None})
+    # Not "Changed by" themselves (e.g. the Secretary standing in for the
+    # Circle Leads)
     return send(
-        users,
-        subject,
-        "notifications/members_changed.txt",
-        {
-            "core_role": core_role,
-            "circle": circle,
-            "joined": joined,
-            "left": left,
-            "by": by,
-            "url": settings.BASE_URL + circle.get_absolute_url(),
-        },
-    )
+        users.exclude(pk=by.pk), subject, template, context | {"by": by}
+    ) + send(users.filter(pk=by.pk), subject, template, context | {"by": None})
 
 
 def elections_due(day=None):

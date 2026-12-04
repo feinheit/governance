@@ -43,6 +43,20 @@ class AssignmentMailsTest(TestCase):
         mail.outbox = []
         return sent
 
+    def test_members_changed_by_the_secretary(self):
+        """The Secretary standing in for the Circle Leads isn't told that
+        they changed it themselves"""
+        Assignment.objects.filter(user=self.ada).delete()
+        self.client.force_login(self.bob)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(
+                f"/roles/{self.cook.pk}/assignments/", {"user": self.eve.pk}
+            )
+        to_secretary = next(m for m in mail.outbox if m.to == ["bob@example.com"])
+        self.assertIn("Members of Kitchen: Eve joined", to_secretary.subject)
+        self.assertNotIn("Changed by", to_secretary.body)
+        self.assertNotIn("Changed by", to_secretary.alternatives[0][0])
+
     def test_assigning_and_removing(self):
         self.client.force_login(self.ada)
         with self.captureOnCommitCallbacks(execute=True):
