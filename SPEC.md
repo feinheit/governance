@@ -1479,13 +1479,14 @@ Deliberately not modelled:
   open: the domain policies' views (`roles/domain_policies.py`) take any
   active policy of the role, not only those for its domains (the applier
   keeps plain roles to domain policies, only constructed data has
-  others); tactical items' links are only checked for `http(s)://`
-  (`item_outcome()`, no `full_clean`); `Meeting.progress_links()`
-  includes archived circles' links for ad hoc meetings started before
-  the removal; an item's label (500 characters) is cut to the tension's
-  title (200) when it goes back to the inbox; `/cli-login/` posts a
+  others); `Meeting.progress_links()` includes archived circles' links
+  for ad hoc meetings started before the removal (left, decided
+  2026-12-04); `/cli-login/` posts a
   write token to any local port once confirmed (intended, the page
-  warns).
+  warns). Done: tactical items' links are valid links or none (the
+  URLField, not only `http(s)://`, not cut to fit), tensions' titles are
+  as long as agenda items' labels (500), which went back into the inbox
+  cut to 200 (decided 2026-12-04).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
