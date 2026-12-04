@@ -31,6 +31,10 @@ def diff_roles(old, new):
     old_roles, new_roles = old.get("roles", {}), new.get("roles", {})
     for pk in new_roles.keys() - old_roles.keys():
         yield int(pk), "", "added", "", new_roles[pk]["name"]
+        # Who got it that day (those of a removed role lose it with it,
+        # decided 2026-12-04)
+        for user in {x["user"] for x in new_roles[pk]["assignments"]}:
+            yield int(pk), "", "assigned", "", user
     for pk in old_roles.keys() - new_roles.keys():
         yield int(pk), "", "removed", old_roles[pk]["name"], ""
     for pk in new_roles.keys() & old_roles.keys():

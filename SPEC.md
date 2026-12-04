@@ -870,6 +870,8 @@ they had proven themselves (2026-11-15).
   role itself, `accountabilities`, `domains`, `policy`, `link` etc.) and
   an `action` (`added`, `removed`, `name`, `moved`, `assigned` …),
   two fields rather than one string to take apart (decided 2026-11-14).
+  A role added lists who got it that day ("assigned"), a removed role's
+  Role Leads lose it with it, nothing more (decided 2026-12-04).
   One row per accountability or domain
   added or removed; the pages merge a role's of a day into one entry
   ("Accountabilities changed", `views.merge_lists()`), like the proposal

@@ -28,7 +28,8 @@ class HistoryTest(TestCase):
         old = {
             "roles": {
                 "1": role("Kok", accountabilities=["Cooking", None], assignments=[7]),
-                "2": role("Dishwasher"),
+                # Its Role Leads: in "removed" (decided 2026-12-04)
+                "2": role("Dishwasher", assignments=[5]),
             },
             "policies": {"5": {"title": "Tea", "body": "Always", "role": 1}},
         }
@@ -42,7 +43,8 @@ class HistoryTest(TestCase):
                     is_circle=True,
                     purpose="Food",
                 ),
-                "3": role("Waiter"),
+                # Assigned the day it's added
+                "3": role("Waiter", assignments=[4]),
             },
             "policies": {"6": {"title": "Fridge", "body": "", "role": 1}},
         }
@@ -51,6 +53,7 @@ class HistoryTest(TestCase):
             sorted(
                 [
                     (3, "", "added", "", "Waiter"),
+                    (3, "", "assigned", "", 4),
                     (2, "", "removed", "Dishwasher", ""),
                     (1, "", "name", "Kok", "Cook"),
                     (1, "", "purpose", "", "Food"),
