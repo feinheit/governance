@@ -653,6 +653,10 @@ def agenda_context(request, meeting):
             can_add
             and (runs or item.owner_id == request.user.pk)
             and not item.is_completed
+            # Reopened to correct it: the decided proposal or the outcome
+            # stays (decided 2026-12-04)
+            and not (item.proposal and item.proposal.status != Proposal.IN_MEETING)
+            and not (item.outcome or item.link)
         )
     context = {
         "meeting": meeting,

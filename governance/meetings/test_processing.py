@@ -838,6 +838,28 @@ class ProcessingTest(TestCase):
         response = self.client.get(self.proposal.get_absolute_url())
         self.assertNotIn("amended_in", response.context)
 
+    def test_reopened_after_adopting(self):
+        """An adopted or discarded proposal's item reopened to correct
+        something stays on the agenda (decided 2026-12-04)"""
+        self.item.owner = self.eve
+        self.item.save()
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{self.item.pk}/adopt/")
+        self.client.post(f"/agenda/{self.item.pk}/reopen/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.ADOPTED)
+        self.assertNotContains(
+            self.client.get(self.meeting.get_absolute_url()),
+            f"/agenda/{self.item.pk}/remove/",
+        )
+        for user in [self.bob, self.eve]:  # The secretary, the item's owner
+            self.client.force_login(user)
+            self.assertEqual(
+                self.client.post(f"/agenda/{self.item.pk}/remove/").status_code,
+                403,
+            )
+        self.assertTrue(AgendaItem.objects.filter(pk=self.item.pk).exists())
+
     def test_removed_after_processing(self):
         """An async proposal its proposer brought into the meeting, which
         processed (and maybe amended) it, isn't back in the async process

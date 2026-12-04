@@ -175,7 +175,8 @@ festhalten, die sich beim Tippen speichern (die anderen sehen sie),
 "Speichern und erledigt" oder einfach "Erledigt". Die Ergebnisse der
 erledigten Punkte stapeln sich rechts (hochscrollen für frühere), die
 Agenda streicht sie durch; ein Klick darauf zeigt das Ergebnis, "Wieder
-öffnen" kehrt zum Punkt zurück, um es zu korrigieren:
+öffnen" kehrt zum Punkt zurück, um es zu korrigieren (der Punkt bleibt
+auf der Agenda):
 
 - **Nichts** ist in Ordnung: viele Punkte enden mit einer Information
   oder einer kurzen Diskussion.

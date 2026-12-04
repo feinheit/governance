@@ -618,7 +618,9 @@ item, e.g. a special meeting's intent; the secretary's textarea saves
 itself, `data-autosave`). It scrolls to the item when another one is
 processed and when its agenda row is clicked (`meeting.js`), sticky
 beside the agenda's column; a completed item's row leads to its result,
-"Reopen" makes it the current item again (`item_reopen`). Ending it is
+"Reopen" makes it the current item again (`item_reopen`), it stays on
+the agenda with its outcome or decided proposal (not removable, decided
+2026-12-04). Ending it is
 celebrated once (`?celebrate=1`, an emoji, confetti and a thank you from
 Workbench's logbook, without the confetti for reduced motion; reloading
 the page celebrates again, an easter egg, decided 2026-12-02). An ended

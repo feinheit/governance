@@ -412,6 +412,12 @@ class TacticalTest(TestCase):
         knives.refresh_from_db()
         meeting.refresh_from_db()
         self.assertEqual((knives.is_completed, meeting.current_item), (False, knives))
+        # Reopened, its outcome stays: not removed from the agenda with it
+        # (decided 2026-12-04)
+        self.assertEqual(
+            self.client.post(f"/agenda/{knives.pk}/remove/").status_code, 403
+        )
+        self.assertTrue(AgendaItem.objects.filter(pk=knives.pk).exists())
 
     def test_closing_round(self):
         """The closing round shows the notes and a large button to end the
