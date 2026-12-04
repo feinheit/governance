@@ -140,7 +140,7 @@ def return_to_inbox(meeting):
         Tension.objects.create(
             circle=meeting.circle,
             owner=item.owner if item.owner in circle_members else None,
-            title=item.label[:200],
+            title=item.label,
         )
 
 

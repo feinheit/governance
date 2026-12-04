@@ -423,7 +423,10 @@ class Tension(models.Model):
         verbose_name=_("owner"),
     )
     title = models.CharField(
-        _("title"), max_length=200, help_text=_("In a few words, like on the agenda.")
+        # As long as agenda items' labels: they go back into the inbox whole
+        _("title"),
+        max_length=500,
+        help_text=_("In a few words, like on the agenda."),
     )
     description = models.TextField(
         _("description"),

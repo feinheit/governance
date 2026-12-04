@@ -229,6 +229,15 @@ class TensionInboxTest(TestCase):
         # Only once: the returned tension isn't added again as typed
         self.assertEqual(Tension.objects.filter(title="Oven broken").count(), 1)
 
+    def test_back_whole(self):
+        """An item's label goes back into the inbox whole, tensions' titles
+        are as long as agenda items' labels"""
+        meeting = self.start()
+        label = "Knives " + "x" * 493
+        AgendaItem.objects.create(meeting=meeting, owner=self.bob, label=label)
+        self.client.post(f"/meetings/{meeting.pk}/end/")
+        self.assertEqual(Tension.objects.get().title, label)
+
     def test_back_without_owner(self):
         """Items of guests and of people deactivated meanwhile go into the
         inbox without owner, nobody else could use them; the secretary puts
