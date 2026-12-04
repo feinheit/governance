@@ -69,6 +69,6 @@ class LeadingFromAboveTest(TestCase):
         self.assertTrue(bakery["mine"])  # She leads it
         self.assertRegex(
             self.client.get("/circles/").content.decode(),
-            r'>Bakery</a>\s+<span class="text-body-secondary small">Bob, Ada</span>\s+'
+            r'>Bakery</a>\s+<span\s+class="text-body-secondary small"\s*>Bob,\s+Ada</span>\s+'
             r'<span class="badge wb-tone-neutral">As Circle Lead</span>',
         )
