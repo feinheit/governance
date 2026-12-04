@@ -158,6 +158,34 @@ class SearchTest(TestCase):
         [person] = response.context["results"]["people"]
         self.assertEqual(person.circles, [kitchen, bakery])
 
+    def test_people_queries(self):
+        """Finding more people doesn't take more queries for the roles they
+        fill without being assigned (one search finds everybody of a mail
+        domain)"""
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        from governance.search import search_results
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        for name in ["Cook", "Waiter", "Dishwasher"]:
+            Role.objects.create(name=name, circle=kitchen)
+
+        def queries():
+            with CaptureQueriesContext(connection) as context:
+                search_results("example.com")
+            return len(context)
+
+        User.objects.create_user("p0@example.com")
+        few = queries()
+        for i in range(1, 10):
+            Assignment.objects.create(
+                role=Role.objects.get(name="Cook"),
+                user=User.objects.create_user(f"p{i}@example.com"),
+            )
+        self.assertEqual(queries(), few)
+
     def test_people(self):
         """Active people by name, short name and mail address, first, with
         their circles"""

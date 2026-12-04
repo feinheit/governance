@@ -31,7 +31,7 @@ from governance.roles.models import (
     Policy,
     Role,
 )
-from governance.roles.permissions import held_as_circle_lead
+from governance.roles.permissions import held_as_circle_leads
 
 
 LIMIT = 50
@@ -160,9 +160,10 @@ def with_circles(people):
     ):
         circle = assignment.role.circle
         circles[assignment.user_id][circle.pk] = circle
+    # Also those filled without being assigned (1.4.2, 5.3.6)
+    held = held_as_circle_leads(people)
     for person in people:
-        # Also those filled without being assigned (1.4.2, 5.3.6)
-        for role in held_as_circle_lead(person):
+        for role in held[person.pk]:
             circles[person.pk][role.circle_id] = role.circle
         person.circles = sorted(
             circles[person.pk].values(), key=lambda c: order.get(c.pk, len(order))

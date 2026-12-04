@@ -147,6 +147,12 @@ def held_as_circle_lead(user):
     Lead (``circle_leads()`` is recursive), or as the Secretary or the
     Facilitator standing in for the other one (5.3.6, ``filled_by()``); not
     the Circle Rep, nor circles (their Circle Lead role is in the list)"""
+    return held_as_circle_leads([user])[user.pk]
+
+
+def held_as_circle_leads(users):
+    """``held_as_circle_lead()`` of several people at once, by their IDs:
+    the roles are the same for all (the search finds many)"""
     roles = (
         Role.objects
         .active()
@@ -161,11 +167,12 @@ def held_as_circle_lead(user):
         .select_related("circle")
     )
     cache = {}
-    held = []
+    held = {user.pk: [] for user in users}
     for role in roles:
         role.filled_by = filled_by(role, cache)
-        if user in role.filled_by:
-            held.append(role)
+        for user in role.filled_by:
+            if user.pk in held:
+                held[user.pk].append(role)
     return held
 
 
