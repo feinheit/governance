@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:21+0100\n"
+"POT-Creation-Date: 2026-12-04 13:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -747,8 +747,8 @@ msgid "The proposal has been withdrawn."
 msgstr "Der Vorschlag wurde zurückgezogen."
 
 #: governance/meetings/processing.py
-msgid "The link has to start with https://."
-msgstr "Der Link muss mit https:// beginnen."
+msgid "Enter a valid link starting with https://."
+msgstr "Bitte einen gültigen Link eingeben, der mit https:// beginnt."
 
 #: governance/meetings/tensions.py
 #, python-format
@@ -2014,7 +2014,9 @@ msgstr "Frühere Namen und Kurznamen, Texte erwähnen sie vielleicht noch."
 msgid "GlassFrog circle ID"
 msgstr "GlassFrog-ID des Kreises"
 
-#: governance/roles/models.py governance/templates/roles/_role_leads_card.html
+#: governance/roles/models.py
+#: governance/templates/meetings/agenda_tensions.html
+#: governance/templates/roles/_role_leads_card.html
 #: governance/templates/roles/assignments.html
 msgid "Nobody"
 msgstr "Niemand"

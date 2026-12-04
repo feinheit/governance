@@ -8,7 +8,7 @@ notes keep what matters.
 """
 
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -160,17 +160,20 @@ def item_outcome(request, pk):
     (``autosaving()``, the others see it), "Save and done" completes it"""
     item = running_item(request, pk)
     item.outcome = request.POST.get("outcome", "").strip()
-    link = request.POST.get("link", "").strip()
-    valid = not link or link.startswith(("https://", "http://"))
+    item.link = request.POST.get("link", "").strip()
+    # A link or nothing: the model's URLField, also its length
+    try:
+        AgendaItem._meta.get_field("link").clean(item.link, item)
+    except ValidationError:
+        valid = False
+    else:
+        valid = not item.link or item.link.startswith(("https://", "http://"))
     if autosaving(request):
-        fields = ["outcome", "link"] if valid else ["outcome"]
-        item.link = link[:1000]
-        item.save(update_fields=fields)
+        item.save(update_fields=["outcome", "link"] if valid else ["outcome"])
         return HttpResponse(status=204)
     if not valid:
-        messages.error(request, gettext("The link has to start with https://."))
+        messages.error(request, gettext("Enter a valid link starting with https://."))
         return redirect(item.meeting)
-    item.link = link[:1000]
     item.save(update_fields=["outcome", "link"])
     item.complete()
     return redirect(item.meeting)

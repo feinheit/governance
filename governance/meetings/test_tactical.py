@@ -128,7 +128,23 @@ class TacticalTest(TestCase):
             {"outcome": "Bob buys new knives", "link": "javascript:alert(1)"},
             follow=True,
         )
-        self.assertContains(response, "has to start with https://")
+        self.assertContains(response, "Enter a valid link starting with https://.")
+        # Links are links (the model's URLField), not cut to fit either
+        for link in ["https://", "https://tasks example", "https://x.com/" + "a" * 990]:
+            with self.subTest(link=link):
+                response = self.client.post(
+                    f"/agenda/{item.pk}/outcome/",
+                    {"outcome": "Bob buys new knives", "link": link},
+                    follow=True,
+                )
+                self.assertContains(response, "Enter a valid link")
+                self.client.post(
+                    f"/agenda/{item.pk}/outcome/",
+                    {"outcome": "Typing", "link": link},
+                    headers={"X-Autosave": "true"},
+                )
+                item.refresh_from_db()
+                self.assertEqual((item.link, item.is_completed), ("", False))
         self.client.post(
             f"/agenda/{item.pk}/outcome/",
             {
