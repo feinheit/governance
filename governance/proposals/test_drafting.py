@@ -753,6 +753,19 @@ class DraftingTest(TestCase):
         self.assertContains(response, "Bakery has no policies.")
         self.assertNotContains(response, "Bakery has no roles")
 
+    def test_remove_circle_escapes_name(self):
+        """The circle's name in the form's help texts is text, not HTML"""
+        bakery = Role.objects.create(
+            name="<b>Bakery</b>", is_circle=True, circle=self.kitchen
+        )
+        bakery.create_core_roles()
+        proposal = self.draft()
+        response = self.client.get(
+            f"/proposals/{proposal.pk}/roles/{bakery.pk}/remove-circle/"
+        )
+        self.assertNotContains(response, "<b>Bakery</b>")
+        self.assertContains(response, "&lt;b&gt;Bakery&lt;/b&gt; has no policies.")
+
     def test_remove_circle_keeps_moves(self):
         """The form starts with what the proposal moves out of the circle
         already: saving it again doesn't drop those moves"""

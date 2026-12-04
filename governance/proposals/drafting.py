@@ -16,7 +16,7 @@ from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.utils.html import format_html
+from django.utils.html import escape, format_html
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from django.views.decorators.http import require_POST
 
@@ -826,14 +826,15 @@ class CircleRemoveForm(Form):
             widget=forms.CheckboxSelectMultiple,
             required=False,
         )
-        # Nothing to choose: say so instead of an empty list
+        # Nothing to choose: say so instead of an empty list (help texts
+        # are HTML, forms/field.html)
         empty = {
             "roles": _("%(circle)s has no roles besides its core roles."),
             "policies": _("%(circle)s has no policies."),
         }
         for name, text in empty.items():
             if not self.fields[name].queryset.exists():
-                self.fields[name].help_text = text % {"circle": circle}
+                self.fields[name].help_text = text % {"circle": escape(circle)}
 
 
 def circle_remove(request, pk, key):
