@@ -60,12 +60,14 @@ class UserAdmin(admin.ReadWriteModelAdmin):
         return obj is not None and not has_traces(obj)
 
     def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
         if change and "is_active" in form.changed_data and not obj.is_active:
             # People leaving don't keep their roles, nor their API tokens
-            # (reactivated, an old script's token doesn't work again)
+            # (reactivated, an old script's token doesn't work again).
+            # Before saving: who led which circle before compares with them
+            # still active (inactive people don't lead, ``circle_leads()``)
             end_assignments_of(obj, timezone.localdate())
             APIToken.objects.filter(user=obj).delete()
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(APIToken)

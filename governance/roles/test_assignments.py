@@ -1,6 +1,7 @@
 import datetime as dt
 
 import time_machine
+from django.core import mail
 from django.test import TestCase
 
 from governance.accounts.models import User
@@ -272,8 +273,9 @@ class AssignmentsTest(TestCase):
         )
 
     def test_circle_rep_leading_after_a_deactivation(self):
-        """Nobody to warn: the Circle Rep's assignment ends right away"""
-        from governance.roles.assignments import end_assignments_of
+        """Nobody to warn: the Circle Rep's assignment ends right away, also
+        when deactivated in the admin (inactive people don't lead)"""
+        from django.urls import reverse
 
         bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
         bakery.create_core_roles()
@@ -286,7 +288,15 @@ class AssignmentsTest(TestCase):
             user=self.bob,  # The kitchen's Circle Lead
             starts_on=dt.date(2026, 1, 1),
         )
-        end_assignments_of(self.ada, dt.date(2026, 12, 1))
+        self.client.force_login(User.objects.create_superuser("root@example.com"))
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                reverse("admin:accounts_user_change", args=[self.ada.pk]),
+                {"email": self.ada.email, "full_name": self.ada.full_name},
+            )
+        self.assertEqual(response.status_code, 302)
+        # Mails only to people still there
+        self.assertNotIn(self.ada.email, [m.to[0] for m in mail.outbox])
         representing.refresh_from_db()
         self.assertEqual(representing.ends_on, dt.date(2026, 12, 1))
 
