@@ -276,6 +276,40 @@ class FocusTest(TestCase):
         self.assertContains(response, "Focus changed")
         self.assertContains(response, "Salads and soups")
 
+    def test_focus_changed_by_assigning_again(self):
+        """Removed and assigned again the same day with another focus: the
+        focus changed, nothing with the same one"""
+        from governance.accounts.models import User
+        from governance.history.audit import structure_from_database
+        from governance.roles.models import Assignment
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        cook = Role.objects.create(name="Cook")
+        start, day = dt.date(2026, 1, 1), dt.date(2026, 3, 1)
+        history((start, structure_from_database(start)))
+        for user, focus in [(ada, "Soup"), (bob, "Bread")]:
+            Assignment.objects.create(
+                role=cook, user=user, focus=focus, starts_on=start, ends_on=day
+            )
+        Assignment.objects.create(role=cook, user=ada, focus="Salad", starts_on=day)
+        Assignment.objects.create(role=cook, user=bob, focus="Bread", starts_on=day)
+        update_changes()
+        self.assertEqual(
+            list(
+                Change.objects.filter(role=cook, action="focus").values_list(
+                    "date", "old", "new"
+                )
+            ),
+            [
+                (
+                    day,
+                    {"user": ada.pk, "focus": "Soup"},
+                    {"user": ada.pk, "focus": "Salad"},
+                )
+            ],
+        )
+
 
 def history(*days):
     """GlassFrog's history: audit rows instead of the tests' own rows"""

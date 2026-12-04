@@ -165,7 +165,8 @@ def reelections(role_leads, since):
 def focus_changes(since, roles):
     """A Role Lead's focus changing: per assignment and day the first focus and
     the last (from the audit log, the assignment keeps only the last), not on
-    the day of assigning"""
+    the day of assigning, except when assigning the same person again with
+    another focus"""
     after = "AND created_at >= %s" if since else ""
     params = [day_end(since - dt.timedelta(days=1))] if since else []
     with connection.cursor() as cursor:
@@ -200,6 +201,35 @@ def focus_changes(since, roles):
             old={"user": user, "focus": first},
             new={"user": user, "focus": last},
         )
+    # Removed and assigned again the same day, a new assignment: the ended
+    # one's focus against the new one's at the day's end (the first focus
+    # changed on a later day, else its current one)
+    ended = Assignment.objects.filter(role__in=roles, ends_on__isnull=False)
+    if since:
+        ended = ended.filter(ends_on__gte=since)
+    ended = {(a.role_id, a.user_id, a.ends_on): a.focus for a in ended}
+    again = Assignment.objects.filter(
+        role__in=roles, starts_on__in={day for _role, _user, day in ended}
+    )
+    for assignment in again:
+        key = (assignment.role_id, assignment.user_id, assignment.starts_on)
+        if key not in ended:
+            continue
+        later = sorted(
+            (day, first)
+            for (day, pk), (_row, first, *_rest) in days.items()
+            if pk == assignment.pk and day > assignment.starts_on
+        )
+        focus = later[0][1] if later else assignment.focus
+        if focus != ended[key]:
+            user = assignment.user_id
+            yield Change(
+                date=assignment.starts_on,
+                role_id=assignment.role_id,
+                action="focus",
+                old={"user": user, "focus": ended[key]},
+                new={"user": user, "focus": focus},
+            )
 
 
 def update_today(*, since=None):

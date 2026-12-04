@@ -1506,9 +1506,10 @@ Deliberately not modelled:
   circle kept "elected until", the help on the proposals' sub-circles
   and on the mail about one's roles. Left: a person's earlier roles list
   a circle's role next to its Circle Lead or Rep role, like the current
-  ones; a focus changed by removing and assigning somebody again the same
-  day isn't in the history (minor); the circle browser shows a
-  sub-circle's assigned people only.
+  ones; the circle browser shows a sub-circle's assigned people only.
+  Done too: a focus changed by removing and assigning somebody again the
+  same day is in the history, nothing with the same focus (decided
+  2026-12-04).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
