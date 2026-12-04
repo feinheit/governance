@@ -45,7 +45,9 @@ def list_(circle, as_json):
         console.print(
             Text.assemble(
                 _title(tension),
-                f" – {tension['owner']['name']} ({tension['id']})",
+                # Without owner: left at a meeting's end, the secretary's
+                f" – {(tension['owner'] or {}).get('name', 'nobody')}"
+                f" ({tension['id']})",
                 " private" if tension["is_private"] else "",
             )
         )

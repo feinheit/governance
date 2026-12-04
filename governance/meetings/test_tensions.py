@@ -229,6 +229,36 @@ class TensionInboxTest(TestCase):
         # Only once: the returned tension isn't added again as typed
         self.assertEqual(Tension.objects.filter(title="Oven broken").count(), 1)
 
+    def test_back_without_owner(self):
+        """Items of guests and of people deactivated meanwhile go into the
+        inbox without owner, nobody else could use them; the secretary puts
+        them on the agenda or deletes them (decided 2026-12-04)"""
+        meeting = self.start()
+        for owner, label in [(self.eve, "Prices"), (self.bob, "Menu")]:
+            AgendaItem.objects.create(meeting=meeting, owner=owner, label=label)
+        self.bob.is_active = False
+        self.bob.save()
+        self.client.post(f"/meetings/{meeting.pk}/end/")
+        self.assertEqual(
+            sorted(Tension.objects.open().values_list("title", "owner")),
+            [("Menu", None), ("Prices", None)],
+        )
+        prices = Tension.objects.get(title="Prices")
+        response = self.client.get(self.kitchen.get_absolute_url())
+        self.assertContains(response, "Prices")
+        self.assertContains(response, f"/tensions/{prices.pk}/delete/")
+        self.assertNotContains(response, f'/tensions/{prices.pk}/"')
+        # The next meeting's secretary adds them
+        meeting = self.start()
+        response = self.client.get(f"/meetings/{meeting.pk}/agenda/tensions/")
+        self.assertContains(response, "Nobody")
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/tensions/", {"tensions": [prices.pk]}
+        )
+        self.assertEqual(meeting.agenda_items.get(tension=prices).owner, None)
+        self.client.post(f"/tensions/{Tension.objects.get(title='Menu').pk}/delete/")
+        self.assertEqual(Tension.objects.open().count(), 0)
+
     def test_capture_a_proposal(self):
         """In a governance meeting the secretary captures the proposal from
         it, with its description"""

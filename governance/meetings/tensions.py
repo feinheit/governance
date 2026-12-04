@@ -27,6 +27,7 @@ from governance.roles.permissions import (
     acting_secretaries,
     as_admin,
     is_member,
+    members,
 )
 
 
@@ -63,9 +64,8 @@ def can_delete(user, tension):
     ):
         circle = tension.circle
         if (
-            not is_member(tension.owner, circle)
-            and acting_secretaries(circle).filter(pk=user.pk).exists()
-        ):
+            tension.owner is None or not is_member(tension.owner, circle)
+        ) and acting_secretaries(circle).filter(pk=user.pk).exists():
             return ALLOWED
     return ""
 
@@ -77,7 +77,8 @@ def circles_for(tension):
     return [
         circle
         for circle in Role.objects.depth_first()
-        if circle.pk == tension.circle_id or is_member(tension.owner, circle)
+        if circle.pk == tension.circle_id
+        or (tension.owner is not None and is_member(tension.owner, circle))
     ]
 
 
@@ -108,9 +109,12 @@ def inbox(user, meeting):
         .order_by("owner__full_name", "owner__email", "created_at")
     )
     if can_run(user, meeting):
-        # Private ones only their owners
+        # Private ones only their owners, those without owner the
+        # secretary's (``return_to_inbox()``)
         return tensions.filter(
-            Q(owner=user) | Q(owner__in=meeting.attendees.all(), is_private=False)
+            Q(owner=user)
+            | Q(owner__in=meeting.attendees.all(), is_private=False)
+            | Q(owner=None)
         )
     return tensions.filter(owner=user)
 
@@ -129,9 +133,14 @@ def return_to_inbox(meeting):
         else []
     )
     Tension.objects.filter(agenda_item__in=items).update(agenda_item=None)
+    circle_members = set(members(meeting.circle)) if typed else set()
     for item in typed:
+        # Guests' and those deactivated meanwhile couldn't use them: the
+        # secretary's (decided 2026-12-04)
         Tension.objects.create(
-            circle=meeting.circle, owner=item.owner, title=item.label[:200]
+            circle=meeting.circle,
+            owner=item.owner if item.owner in circle_members else None,
+            title=item.label[:200],
         )
 
 

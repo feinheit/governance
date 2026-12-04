@@ -412,9 +412,13 @@ class Tension(models.Model):
         related_name="tensions",
         verbose_name=_("circle"),
     )
+    # None: left by a guest or somebody deactivated at a meeting's end
+    # (``return_to_inbox()``), for the secretary
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="+",
         verbose_name=_("owner"),
     )

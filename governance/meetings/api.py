@@ -308,7 +308,8 @@ class TensionOut(Schema):
     title: str
     # Markdown, mentions as @[Name](role:ID)
     description: str
-    owner: PersonOut
+    # None: left by a guest or somebody deactivated at a meeting's end
+    owner: PersonOut | None
     # Only its owner sees it
     is_private: bool
     created_at: str

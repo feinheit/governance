@@ -5,7 +5,7 @@
     <details class="wb-row-main wb-details">
       <summary>
         <span class="wb-row-title d-inline">{{ tension }}</span>
-        {% if show_circle %}<span class="wb-agenda-owner">– {{ tension.circle }}</span>{% else %}<span
+        {% if show_circle %}<span class="wb-agenda-owner">– {{ tension.circle }}</span>{% elif tension.owner %}<span
             class="wb-agenda-owner"
             title="{{ tension.owner }}"
           >– {{ tension.owner.get_short_name }}</span>{% endif %}
@@ -17,7 +17,7 @@
   {% else %}
     <div class="wb-row-main">
       <span class="wb-row-title">{{ tension }}</span>
-      {% if show_circle %}<span class="wb-agenda-owner">– {{ tension.circle }}</span>{% else %}<span
+      {% if show_circle %}<span class="wb-agenda-owner">– {{ tension.circle }}</span>{% elif tension.owner %}<span
           class="wb-agenda-owner"
           title="{{ tension.owner }}"
         >– {{ tension.owner.get_short_name }}</span>{% endif %}

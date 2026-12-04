@@ -625,6 +625,12 @@ class CLITest(TestCase):
             "Knives dull – Ada", self.gov("tensions", "list", self.kitchen.pk).output
         )
         self.assertIn("private", self.gov("tensions", "list", self.kitchen.pk).output)
+        # Left by a guest at a meeting's end
+        spoons = Tension.objects.create(circle=self.kitchen, title="Spoons")
+        self.assertIn(
+            "Spoons – nobody", self.gov("tensions", "list", self.kitchen.pk).output
+        )
+        spoons.delete()
         # Into another inbox of hers, not into others'
         bar = Role.objects.create(name="Bar", is_circle=True, circle=self.kitchen)
         sales = Role.objects.create(name="Sales", is_circle=True)

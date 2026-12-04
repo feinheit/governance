@@ -662,7 +662,10 @@ proposal from it ("Draft a proposal": "New proposal" filled in,
 it back. Removing the item puts it back, ending the meeting too, and
 turns the other unprocessed items without a proposal into tensions of
 their owners (`return_to_inbox()`; not elections, `AgendaItem.is_election`,
-added again while due; ad hoc tactical meetings have no inbox). A
+added again while due; ad hoc tactical meetings have no inbox). Owners
+who aren't active members (guests, deactivated meanwhile) couldn't use
+them: those tensions have no owner, the secretary adds them to an agenda
+or deletes them (decided 2026-12-04). A
 circle removed or turned back into a role passes its open tensions,
 also those of its meeting ending and of the proposals it withdraws, to the inbox of the circle above
 (`close_circles()`, decided 2026-11-28); a capture in the meeting links
