@@ -16,8 +16,8 @@ tensions.
   tokens", "Call a tactical meeting", **People** (everybody with their
   roles), **Mail addresses**, Help, for admins "Administration" (the
   Django admin) and signing out. On wide screens **People** is also in the navigation.
-- **Proposals**: all proposals, filtered by status, circle (with
-  its sub-circles) and the role they change.
+- **Proposals**: all proposals, filtered by status, circle ("With
+  sub-circles" also those inside it) and the role they change.
 - **History**: what changed when; for a circle with its roles ("With
   sub-circles" also what's inside them, also sub-circles removed since) or for a role, on request with
   the assignments and with links, notes, metrics and checklists. The pages of

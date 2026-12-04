@@ -16,8 +16,8 @@ und privaten Spannungen anderer.
   **Personen** (alle mit ihren Rollen), **Mailadressen**, Hilfe, für
   Admins "Verwaltung" (das Django-Admin) und Abmelden. Auf breiten Bildschirmen stehen **Personen** auch in der
   Navigation.
-- **Vorschläge**: alle Vorschläge, gefiltert nach Status, Kreis (mit
-  seinen Sub-Kreisen) und der Rolle, die sie ändern.
+- **Vorschläge**: alle Vorschläge, gefiltert nach Status, Kreis ("Mit
+  Sub-Kreisen" auch die darin) und der Rolle, die sie ändern.
 - **Geschichte**: was sich wann geändert hat; für einen Kreis mit seinen
   Rollen ("Mit Sub-Kreisen" auch, was darin ist, auch inzwischen entfernte Sub-Kreise) oder für eine Rolle, auf
   Wunsch mit den Zuweisungen und mit Links, Notizen, Metriken und Checklisten. Die
