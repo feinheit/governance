@@ -51,9 +51,10 @@ def governance_markdown(*, with_people=False):
         for role in [circle, *circle.export_roles]:
             role.export_role_leads = role_leads.get(role.pk, [])
             # The Circle Leads filling it without anybody assigned (1.4.2)
+            # A sub-circle's Circle Leads above also next to its Rep
             role.export_filled_by = (
                 filled_by(role, leads)
-                if with_people and not role.export_role_leads
+                if with_people and (role.is_circle or not role.export_role_leads)
                 else []
             )
             role.export_role_policies = (

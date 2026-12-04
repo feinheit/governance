@@ -225,7 +225,9 @@ def role_detail(request, pk):
         # Who fills the roles without anybody assigned
         leads = {}
         for r in roles:
-            r.filled_by = [] if r.current_assignments else filled_by(r, leads)
+            r.filled_by = (
+                filled_by(r, leads) if r.is_circle or not r.current_assignments else []
+            )
         context["core_roles"] = [r for r in roles if r.core_role]
         # Shared names from before they were unique in a circle (decided
         # 2026-11-29): those changing the circle's governance rename them
@@ -338,9 +340,10 @@ def circle_members(request, pk):
         role.can_assign = can_assign(request.user, role)
         role.can_end = can_end_assignment(request.user, role)
         assignments = {a.user_id: a for a in role.current_assignments}
-        # Nobody holds it: the Circle Leads do (1.4.2), see role_leads()
+        # Nobody holds it: the Circle Leads do (1.4.2), a sub-circle's
+        # Circle Leads above also next to its Rep, see role_leads()
         stand_ins = (
-            set() if assignments else set(role_leads(role).values_list("pk", flat=True))
+            set(role_leads(role).values_list("pk", flat=True)) - assignments.keys()
         )
         rows.append((
             role,

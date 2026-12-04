@@ -109,10 +109,23 @@ def filled_by(role, cache):
     """Who fills a role without anybody assigned (``role_leads()``): the
     Circle Leads (1.4.2), the super-circle's for a Circle Lead
     (``circle_leads()``), for the Secretary and the Facilitator the other
-    one first (5.3.6); nobody for the Circle Rep, circles and archived
-    roles. ``cache`` (a dict) keeps them per circle for lists of roles."""
-    if role.archived_on or role.is_circle or role.core_role == REP:
+    one first (5.3.6); nobody for the Circle Rep and archived roles. A
+    circle's role: the Circle Leads leading it from above while it has no
+    Circle Lead of its own, also next to its Circle Rep (assigned; decided
+    2026-12-04). ``cache`` (a dict) keeps them per circle for lists of
+    roles."""
+    if role.archived_on or role.core_role == REP:
         return FilledBy()
+    if role.is_circle:
+        if role.circle_id is None:
+            return FilledBy()
+        return FilledBy(
+            circle_leads(role)
+            .exclude(
+                pk__in=Assignment.objects.current().filter(role=role).values("user")
+            )
+            .order_by("full_name", "email")
+        )
     if role.circle_id is None:
         return FilledBy()
     others = OTHER_ELECTED.get(role.core_role, [])
@@ -124,12 +137,7 @@ def filled_by(role, cache):
 
 
 def filling_unassigned(role):
-    """``filled_by()`` for one role, for a circle's role the super-circle's
-    Circle Leads (its role page, the API)"""
-    if role.is_circle:
-        if role.circle_id is None or role.archived_on:
-            return FilledBy()
-        return FilledBy(circle_leads(role.circle).order_by("full_name", "email"))
+    """``filled_by()`` for one role (its role page, the API)"""
     return filled_by(role, {})
 
 

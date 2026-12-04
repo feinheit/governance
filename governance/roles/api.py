@@ -268,23 +268,23 @@ def roles(request):
 
 def role_leads_out(role):
     """The Role Leads, without anybody assigned who fills the role and as
-    what (1.4.2, 5.3.6), like the role's page"""
+    what (1.4.2, 5.3.6), like the role's page; a sub-circle's Circle Leads
+    above also next to its Circle Rep"""
     assignments = Assignment.objects.current().filter(role=role).select_related("user")
-    if assignments:
-        return [
-            {
-                "user_id": a.user_id,
-                "name": str(a.user),
-                "focus": a.focus,
-                "elected_until": a.elected_until.isoformat()
-                if a.elected_until
-                else None,
-                "url": absolute(a.user),
-            }
-            for a in assignments
-        ]
+    assigned = [
+        {
+            "user_id": a.user_id,
+            "name": str(a.user),
+            "focus": a.focus,
+            "elected_until": a.elected_until.isoformat() if a.elected_until else None,
+            "url": absolute(a.user),
+        }
+        for a in assignments
+    ]
+    if assigned and not role.is_circle:
+        return assigned
     filled = filling_unassigned(role)
-    return [
+    return assigned + [
         {
             "user_id": user.pk,
             "name": str(user),

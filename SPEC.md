@@ -504,7 +504,11 @@ rule.
   assignments of elected roles too ("Role Leads" on the role's page;
   `can_end_assignment()`, a Rep's hold of the circle's role ends with it). Without anybody assigned, the
   role's "Role Leads" are its Circle Leads (the super-circle's for a
-  Circle Lead), marked "As Circle Lead" like on their pages.
+  Circle Lead), marked "As Circle Lead" like on their pages. A
+  sub-circle with a Circle Rep but no Circle Lead of its own lists the
+  Circle Leads leading it from above next to the Rep (its role's rows,
+  page, the members, the API and the export, `filled_by()`, decided
+  2026-12-04).
 - **Circle Leads**: a circle may have several, each with all the rights
   (texts speak of Circle Leads). While nobody holds a circle's Circle
   Lead role (its role in the super-circle), the super-circle's Circle

@@ -1,18 +1,18 @@
 {% load i18n %}
+{# The assigned, then who fills the role without being assigned: without anybody assigned, or a sub-circle's Circle Leads above next to its Rep (``filled_by()``) #}
 {% for assignment in role.current_assignments %}
   <a href="{{ assignment.user.get_absolute_url }}">{{ assignment.user }}</a>{% if assignment.is_rep %}
     <span class="text-body-secondary">({% translate "Circle Rep" %})</span>{% endif %}{% if assignment.focus %}
     <span class="text-body-secondary">({{ assignment.focus }})</span>{% endif %}{% if assignment.elected_until %}
     <span
       class="text-body-secondary"
-    >{% blocktranslate with date=assignment.elected_until|date:"SHORT_DATE_FORMAT" %}elected until {{ date }}{% endblocktranslate %}</span>{% endif %}{% if not forloop.last %},
+    >{% blocktranslate with date=assignment.elected_until|date:"SHORT_DATE_FORMAT" %}elected until {{ date }}{% endblocktranslate %}</span>{% endif %}{% if not forloop.last or role.filled_by %},
   {% endif %}
+{% endfor %}
+{% for user in role.filled_by %}
+  <a href="{{ user.get_absolute_url }}">{{ user }}</a>{% if not forloop.last %},
+  {% endif %}{% if forloop.last %}
+    <span class="badge wb-tone-neutral">{{ role.filled_by.label }}</span>{% endif %}
 {% empty %}
-  {% for user in role.filled_by %}
-    <a href="{{ user.get_absolute_url }}">{{ user }}</a>{% if not forloop.last %},
-    {% endif %}{% if forloop.last %}
-      <span class="badge wb-tone-neutral">{{ role.filled_by.label }}</span>{% endif %}
-  {% empty %}
-    <span class="text-body-secondary">{{ role.unfilled }}</span>
-  {% endfor %}
+  {% if not role.current_assignments %}<span class="text-body-secondary">{{ role.unfilled }}</span>{% endif %}
 {% endfor %}
