@@ -3,7 +3,7 @@
 {% for circle in circles %}
 {{ circle.heading }} {{ circle.name }}
 
-{% if with_people and circle.export_role_leads %}*{% translate "Role Leads" %}: {% for assignment in circle.export_role_leads %}{{ assignment.user }}{% if not forloop.last %}, {% endif %}{% endfor %}{% for user in circle.export_filled_by %}, {{ user }}{% if forloop.last %} ({{ circle.export_filled_by.label }}){% endif %}{% endfor %}*
+{% if with_people and circle.export_role_leads or with_people and circle.export_filled_by %}*{% translate "Role Leads" %}: {% for assignment in circle.export_role_leads %}{{ assignment.user }}{% if not forloop.last %}, {% endif %}{% endfor %}{% for user in circle.export_filled_by %}{% if forloop.first and circle.export_role_leads %}, {% endif %}{{ user }}{% if not forloop.last %}, {% else %} ({{ circle.export_filled_by.label }}){% endif %}{% endfor %}*
 
 {% endif %}{% if circle.display_purpose %}**{% translate "Purpose" %}**
 

@@ -80,3 +80,18 @@ class ExportTest(TestCase):
         # Who holds the roles only when asked for: personal data
         text = self.client.get("/export/governance.md").content.decode()
         self.assertNotIn("Ada Example", text)
+
+    def test_circle_led_from_above(self):
+        """A sub-circle without Circle Lead or Rep lists the Circle Leads
+        above, like its page (1.4.2)"""
+        user = User.objects.create_user("ada@example.com", full_name="Ada Example")
+        self.client.force_login(user)
+        anchor = Role.objects.create(name="Example Ltd", is_circle=True)
+        anchor.create_core_roles()
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True, circle=anchor)
+        kitchen.create_core_roles()
+        Assignment.objects.create(role=anchor.roles.get(core_role="lead"), user=user)
+        text = self.client.get("/export/governance.md?people=1").content.decode()
+        self.assertIn(
+            "### Kitchen\n\n*Role Leads: Ada Example (As Circle Lead)*\n", text
+        )
