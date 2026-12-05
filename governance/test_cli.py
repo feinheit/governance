@@ -768,6 +768,17 @@ class CLITest(TestCase):
         self.gov("export", "--output", path)
         self.assertIn("Cooking soup", path.read_text())
 
+        # As data like the Markdown, each role like gov roles show --json
+        data = json.loads(self.gov("export", "--json").output)
+        (kitchen,) = data["roles"]
+        self.assertEqual(kitchen["name"], "Kitchen")
+        self.assertNotIn("role_leads", kitchen)
+        cook = next(role for role in kitchen["roles"] if role["name"] == "Cook")
+        self.assertIn("Cooking soup", [t["text"] for t in cook["accountabilities"]])
+        data = json.loads(self.gov("export", "--json", "--with-people").output)
+        cook = next(r for r in data["roles"][0]["roles"] if r["name"] == "Cook")
+        self.assertIn("Ada", [lead["name"] for lead in cook["role_leads"]])
+
     def test_role_context(self):
         """What affects a role from outside, per circle containing it"""
         Policy.objects.create(role=self.kitchen, title="Tea time", body="At four")

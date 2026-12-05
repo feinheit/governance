@@ -1024,7 +1024,12 @@ they had proven themselves (2026-11-15).
   (the people only with `?people=1`, `--with-people`: personal data
   is opt-in, decided 2026-11-08; the Circle Leads filling roles without
   anybody assigned "(As Circle Lead)", like the pages); no button, `gov export` (`GET
-  export/`) offers it.
+  export/`) offers it. `gov export --json` (`GET export/json/`,
+  `governance_data()`) is the same as data: a tree from the anchor circle
+  down (a circle's roles under `roles`, core roles first), each role with
+  the fields of `roles/{id}/` (texts with their mentions, `mentions` once
+  for all), `role_leads` only with `--with-people`. The current governance
+  only, not complete like the backup was (decided 2026-12-05).
 - **Help** (`/help/`, `governance/help.py`): the user documentation in
   `docs/` (Markdown, also readable on GitHub: `name.md` in English,
   `name.de.md` in German, shown in the page's language) and the
@@ -1086,7 +1091,7 @@ roles/{id}/context/` (the role's page's context, `roles/context.py`), `GET const
 circles, nearest deadline first; each with `my_response`) and
 `proposals/{id}/`, `POST proposals/` (a draft), `PATCH proposals/{id}/`,
 `POST proposals/{id}/publish/`, `POST proposals/{id}/responses/` (like
-the page's form: consent, meeting with the concern, comment), `GET policies/` and `policies/{id}/`, `GET domains/`, `GET roles/{id}/tensions/` (the circle's tension inbox, its members), `POST roles/{id}/tensions/`, `PATCH tensions/{id}/` (also `circle_id`, one of the owner's circles) and `DELETE tensions/{id}/` (the owner's, while in the inbox), `GET meetings/` (the newest 20, `?circle_id=` like the role's list of meetings, `?kind=` governance, tactical (regular ones, like the page) or ad_hoc) and `meetings/{id}/` (the agenda items with outcome and link, the roles an outcome mentions with their Role Leads and their email addresses, the links like the progress updates, the outputs; everybody, like the pages), `GET export/`, `GET me/`
+the page's form: consent, meeting with the concern, comment), `GET policies/` and `policies/{id}/`, `GET domains/`, `GET roles/{id}/tensions/` (the circle's tension inbox, its members), `POST roles/{id}/tensions/`, `PATCH tensions/{id}/` (also `circle_id`, one of the owner's circles) and `DELETE tensions/{id}/` (the owner's, while in the inbox), `GET meetings/` (the newest 20, `?circle_id=` like the role's list of meetings, `?kind=` governance, tactical (regular ones, like the page) or ad_hoc) and `meetings/{id}/` (the agenda items with outcome and link, the roles an outcome mentions with their Role Leads and their email addresses, the links like the progress updates, the outputs; everybody, like the pages), `GET export/` and `export/json/`, `GET me/`
 (the user, the token's access and their roles), `GET tokens/` (the user's
 unexpired tokens, `current` marking the one authenticating the request),
 `DELETE tokens/{id}/` and `DELETE tokens/current/` (revoking one's own
@@ -1103,8 +1108,9 @@ running meeting's page, not through scripts.
 
 The JSON backup (`GET backup/`, `gov backup`, `scripts/fetch_backup.py`)
 was removed (decided 2026-11-28): only what the token's user sees, never
-automated, the database has backups of its own. The current state for reading is the Markdown export, exact IDs come
-from `gov search --json` and `gov roles show --json`. Roles filled
+automated, the database has backups of its own. The current state for reading is the Markdown export, as data with
+IDs `gov export --json`, single ones from `gov search --json` and
+`gov roles show --json`. Roles filled
 without being assigned (1.4.2, 5.3.6) are in `/api/me/` and in the
 `role_leads` of roles and meetings with `filled_as` ("lead",
 "facilitator", "secretary"), like the pages' "As Circle Lead". Texts

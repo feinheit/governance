@@ -14,7 +14,7 @@ from ninja.errors import HttpError
 from governance.history.update import update_today
 from governance.roles.context import affecting
 from governance.roles.editing import MODELS, can_edit_items, next_position
-from governance.roles.export import governance_markdown
+from governance.roles.export import governance_data, governance_markdown
 from governance.roles.mentions import mentioned_names
 from governance.roles.models import (
     FREQUENCY_CHOICES,
@@ -161,7 +161,7 @@ class RoleOut(Schema):
     links: list[LinkOut]
     # What helps doing the role's work, in Markdown
     notes: list[NoteOut]
-    # Its own, not those of a circle's roles
+    # A circle's also those of its roles and those it reports above
     metrics: list[ItemOut]
     checklist_items: list[ItemOut]
     # The current names of the roles the texts mention, by ID
@@ -826,3 +826,11 @@ def export(request, *, people: bool = False):
         "date": timezone.localdate().isoformat(),
         "markdown": governance_markdown(with_people=people),
     }
+
+
+@router.get("export/json/")
+def export_json(request, *, people: bool = False):
+    """The Markdown export's content as data: a tree from the anchor circle
+    down, each role with the fields of ``roles/{id}/``, a circle's roles
+    under ``roles``; who holds the roles (people) only when asked for"""
+    return governance_data(with_people=people)
