@@ -194,7 +194,10 @@ adds or renames are linked when it's adopted, in the texts and the
 adopted proposal (`Applier.link_mentions()`); earlier names stay plain,
 they may be another role's by now, and the history shows mentions with
 today's names, the role's page has its earlier ones (decided
-2026-11-28). Names of roles
+2026-11-28). Roles and policies moved into another circle mention its
+core roles where they mentioned the old circle's
+(`instructions.follow_mentions()`), their notes, metrics and checklist
+items too (decided 2026-12-05). Names of roles
 can't contain "]" (a problem of the proposal), their mentions wouldn't
 render, and names and titles of policies are one line (line breaks
 from the API would break mails' subjects). Nor can two active roles of a circle share a name (ignoring

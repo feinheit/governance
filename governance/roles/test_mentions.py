@@ -127,10 +127,16 @@ class MovedMentionsTest(TestCase):
         from django.utils import timezone
 
         from governance.accounts.models import User
-        from governance.history.changes import diff_roles
+        from governance.history.changes import diff_items, diff_roles
         from governance.proposals.instructions import adopt
         from governance.proposals.models import Proposal
-        from governance.roles.models import Accountability, Policy
+        from governance.roles.models import (
+            Accountability,
+            ChecklistItem,
+            Metric,
+            Note,
+            Policy,
+        )
 
         kitchen = Role.objects.create(name="Kitchen", is_circle=True)
         kitchen.create_core_roles()
@@ -144,6 +150,15 @@ class MovedMentionsTest(TestCase):
         baker = Role.objects.create(name="Baker", circle=kitchen, purpose=text)
         accountability = Accountability.objects.create(role=baker, text=text)
         tea = Policy.objects.create(role=kitchen, title="Tea", body=text)
+        # The operational texts too, autocompleted like the others
+        operational = [
+            (Note.objects.create(role=baker, title="Ovens", body=text), "body"),
+            (Metric.objects.create(role=baker, description=text), "description"),
+            (
+                ChecklistItem.objects.create(role=baker, description=text),
+                "description",
+            ),
+        ]
         adopt(
             Proposal.objects.create(
                 circle=kitchen,
@@ -167,6 +182,9 @@ class MovedMentionsTest(TestCase):
         self.assertEqual(
             [baker.purpose, accountability.text, tea.body], [moved, moved, moved]
         )
+        for obj, field in operational:
+            obj.refresh_from_db()
+            self.assertEqual(getattr(obj, field), moved)
 
         def snapshot(text):
             return {
@@ -183,6 +201,11 @@ class MovedMentionsTest(TestCase):
             }
 
         self.assertEqual(list(diff_roles(snapshot(text), snapshot(moved))), [])
+
+        def items(text):
+            return {"items": {"note:1": {"kind": "note", "role": 1, "text": text}}}
+
+        self.assertEqual(list(diff_items(items(text), items(moved))), [])
 
 
 class AdHocMentionsTest(TestCase):

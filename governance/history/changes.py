@@ -105,7 +105,7 @@ def diff_items(old, new):
         yield item["role"], item["kind"], "removed", item["text"], ""
     for key in new_items.keys() & old_items.keys():
         a, b = old_items[key], new_items[key]
-        if a["text"] != b["text"]:
+        if not same(a["text"], b["text"]):
             yield b["role"], b["kind"], "changed", a["text"], b["text"]
         # Reported by another role or the whole circle (not recorded before
         # there were whole circles)

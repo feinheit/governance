@@ -530,6 +530,10 @@ class Applier:
                     *((text, "text") for text in obj.accountabilities.all()),
                     *((text, "text") for text in obj.domains.all()),
                     *((policy, "body") for policy in obj.policies.active()),
+                    # The operational texts too, autocompleted like these
+                    *((note, "body") for note in obj.notes.all()),
+                    *((item, "description") for item in obj.metrics.all()),
+                    *((item, "description") for item in obj.checklistitems.all()),
                 ],
                 old,
                 target,
