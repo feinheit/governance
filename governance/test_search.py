@@ -53,6 +53,20 @@ class SearchTest(TestCase):
         )
         self.assertNotContains(self.client.get("/search/"), "Nothing found")
 
+    def test_core_roles_purpose(self):
+        """Core roles found by their purpose show it, the constitution's or
+        the circle's"""
+        self.client.force_login(User.objects.create_user("ada@example.com"))
+        circle = Role.objects.create(name="Kitchen", is_circle=True, purpose="Soups")
+        circle.create_core_roles()
+        self.assertContains(
+            self.client.get("/search/", {"q": "operational practices"}),
+            "Circle governance and operational practices",
+        )
+        self.assertContains(
+            self.client.get("/search/", {"q": "soups"}), "Soups", count=2
+        )
+
     def test_checklists_and_metrics(self):
         """By description, leading to the role's page; not those of archived
         roles"""

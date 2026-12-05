@@ -62,7 +62,7 @@
               </div>
               <div class="wb-row-meta">
                 {% if role.circle %}<span>{{ role.circle }}</span>{% endif %}<span
-                >{{ role.purpose|plain|truncatechars:160 }}</span>
+                >{{ role.display_purpose|plain|truncatechars:160 }}</span>
               </div>
             </li>
           {% endfor %}
