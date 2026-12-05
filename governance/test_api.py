@@ -36,6 +36,23 @@ class APITest(TestCase):
             headers={"authorization": f"Bearer {secret or self.secret}"},
         )
 
+    def test_other_names(self):
+        """The earlier names like the role's page, renames in the tool too,
+        with GlassFrog's"""
+        from governance.history.models import Change
+
+        self.cook.other_names = ["Kok"]
+        self.cook.save()
+        Change.objects.create(
+            date=dt.date(2026, 1, 1),
+            role=self.cook,
+            action="name",
+            old="Chef",
+            new="Cook",
+        )
+        data = self.api("get", f"/api/roles/{self.cook.pk}/").json()
+        self.assertEqual(data["other_names"], ["Chef", "Kok"])
+
     def test_invalid_token_on_writes(self):
         """Invalid tokens are a 401 on writes too, not the CSRF failure of the
         session authentication, so that gov logs in again"""

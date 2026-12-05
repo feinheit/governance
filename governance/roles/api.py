@@ -28,6 +28,7 @@ from governance.roles.models import (
     Role,
 )
 from governance.roles.permissions import filling_unassigned
+from governance.roles.views import former_names
 from governance.search import search_results
 
 
@@ -323,7 +324,13 @@ def role(request, pk: int):
         "purpose": purpose,
         "strategy": role.strategy,
         "short_name": role.short_name,
-        "other_names": role.other_names,
+        # Renamed in the tool (the history, like the page), and GlassFrog's
+        "other_names": list(
+            dict.fromkeys(
+                [name for name, _day in former_names(role)]
+                + [name for name in role.other_names if name != role.name]
+            )
+        ),
         "accountabilities": accountabilities,
         "domains": domains,
         "policies": list(role.policies.active()),

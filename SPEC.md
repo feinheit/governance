@@ -114,7 +114,8 @@ accountability texts are known where proposals or `roles.json` have them.
   governance). `core_role` (lead, facilitator, secretary, rep): created
   and removed with their circle, governance adds no accountabilities or
   domains to them (see the constitution choices). `archived_on` instead of deleting, `other_names` (earlier
-  names, texts may mention them), `is_elected_by_policy`,
+  names from GlassFrog, texts may mention them; the API's `other_names`
+  adds the renames in the history, like the role's page), `is_elected_by_policy`,
   `async_acceptance_days` (inherited by sub-circles; the anchor's policy
   says 4 days, one circle uses 1; GlassFrog has no setting for it, the
   import set our anchor's 4 days on the anchor circle unless set here;
