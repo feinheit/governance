@@ -1,4 +1,4 @@
-{% load i18n %}{% autoescape off %}{% if role.core.domains or role.domains.all %}**{% translate "Domains" %}**
+{% load governance i18n %}{% autoescape off %}{% if role.core.domains or role.domains.all %}**{% translate "Domains" %}**
 
 {% for text in role.core.domains %}- {{ text }}
 {% endfor %}{% for domain in role.domains.all %}- {{ domain.text }}
@@ -22,6 +22,6 @@
 {% endfor %}
 {% endif %}{% for note in role.notes.all %}*{% translate "Note" %}: {{ note.title }}*
 
-{% if note.body %}{{ note.body }}
+{% if note.body %}{{ note.body|quote }}
 
 {% endif %}{% endfor %}{% endautoescape %}

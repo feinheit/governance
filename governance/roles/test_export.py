@@ -62,7 +62,7 @@ class ExportTest(TestCase):
         self.assertIn("**Metrics**\n\n- Soups sold (weekly)", text)
         self.assertIn("**Checklist items**\n\n- Fridge cleaned", text)
         self.assertIn("- [Recipes](https://example.com/): All", text)
-        self.assertIn("*Note: Pots*\n\n- In the cupboard\n", text)
+        self.assertIn("*Note: Pots*\n\n> - In the cupboard\n", text)
         self.assertIn("- All governance records of the Circle", text)
         self.assertLess(text.index("## Example Ltd"), text.index("### Kitchen"))
 
@@ -122,3 +122,19 @@ class ExportTest(TestCase):
         text = self.client.get("/export/governance.md").content.decode()
         self.assertIn("*Policy: Off* (domain: The stove)\n", text)
         self.assertIn("*Labels* (domain: The pantry)\n", text)
+
+    def test_texts_quoted(self):
+        """Policies' and notes' texts are block quotes: their headings stay
+        inside them, not among the export's"""
+        self.client.force_login(User.objects.create_user("ada@example.com"))
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Policy.objects.create(
+            role=kitchen, title="Tea", body="# Rules\n\nAlways\n\n```\n# Code\n```"
+        )
+        Note.objects.create(role=cook, title="Ovens", body="## Hot\n- Careful")
+        text = self.client.get("/export/governance.md").content.decode()
+        self.assertIn(
+            "*Tea*\n\n> # Rules\n>\n> Always\n>\n> ```\n> # Code\n> ```\n", text
+        )
+        self.assertIn("*Note: Ovens*\n\n> ## Hot\n> - Careful\n", text)

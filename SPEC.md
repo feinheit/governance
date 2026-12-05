@@ -1019,7 +1019,8 @@ they had proven themselves (2026-11-15).
   people, after the current ones (the limit of 50 counts them too),
   marked "archived on" or "inactive" (issue #6).
 - **Export**: the whole current governance as Markdown (circles, roles,
-  their texts, policies, metrics, checklist items, links and notes), `/export/governance.md`
+  their texts, policies, metrics, checklist items, links and notes;
+  policies' and notes' texts as block quotes), `/export/governance.md`
   (the people only with `?people=1`, `--with-people`: personal data
   is opt-in, decided 2026-11-08; the Circle Leads filling roles without
   anybody assigned "(As Circle Lead)", like the pages); no button, `gov export` (`GET
@@ -1531,8 +1532,9 @@ Deliberately not modelled:
   API's circle items are its page's; decided: the search finds roles by
   their current name only). Left: tactical meetings, ended ones too,
   show the current items of the invited roles; an item moved to another
-  role keeps its position there; Markdown headings in policies' bodies
-  break the export's headings.
+  role keeps its position there. Done: policies' and notes' texts are
+  block quotes in the export, their headings stay inside them (decided
+  2026-12-05).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

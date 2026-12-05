@@ -1,4 +1,4 @@
-{% load i18n %}{% autoescape off %}# {% translate "Governance" %}
+{% load governance i18n %}{% autoescape off %}# {% translate "Governance" %}
 
 {% for circle in circles %}
 {{ circle.heading }} {{ circle.name }}
@@ -17,7 +17,7 @@
 
 {% endif %}*{{ policy.title }}*{% if policy.domain %} ({% translate "domain" %}: {{ policy.domain }}){% endif %}
 
-{{ policy.body }}
+{{ policy.body|quote }}
 
 {% endfor %}{% for role in circle.export_roles %}{{ circle.subheading }} {{ role.name }}
 
@@ -27,6 +27,6 @@
 
 {% endif %}{% include "roles/_governance_lists.txt" %}{% for policy in role.export_role_policies %}*{% translate "Policy" %}: {{ policy.title }}*{% if policy.domain %} ({% translate "domain" %}: {{ policy.domain }}){% endif %}
 
-{{ policy.body }}
+{{ policy.body|quote }}
 
 {% endfor %}{% endfor %}{% endfor %}{% endautoescape %}

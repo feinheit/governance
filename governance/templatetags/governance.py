@@ -108,6 +108,16 @@ def mail_diff(old, new):
     return for_mail(diff_filter(old, new))
 
 
+@register.filter
+def quote(text):
+    """The Markdown text as a block quote, e.g. in the export: its headings
+    stay inside it"""
+    return "\n".join(
+        f"> {line}" if line.strip() else ">"
+        for line in str(text or "").strip().splitlines()
+    )
+
+
 @register.filter(name="plain_mentions")
 def plain_mentions_filter(text):
     """The mentions as "@" and the roles' current names, keeping the lines,
