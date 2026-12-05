@@ -33,7 +33,8 @@ def governance_markdown(*, with_people=False):
     for circle in circles:
         circle.heading = "#" * min(circle.depth + 2, 5)
         circle.subheading = "#" * min(circle.depth + 3, 6)
-        circle.export_roles = list(
+        # The core roles first, like the circle's page
+        circle.export_roles = sorted(
             circle.roles
             .active()
             .filter(is_circle=False)
@@ -45,7 +46,8 @@ def governance_markdown(*, with_people=False):
                 "links",
                 "notes",
             )
-            .order_by("position", "name", "pk")
+            .order_by("position", "name", "pk"),
+            key=lambda role: not role.core_role,
         )
         circle.export_policies = list(circle.policies.active())
         for role in [circle, *circle.export_roles]:

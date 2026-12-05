@@ -95,3 +95,13 @@ class ExportTest(TestCase):
         self.assertIn(
             "### Kitchen\n\n*Role Leads: Ada Example (As Circle Lead)*\n", text
         )
+
+    def test_core_roles_first(self):
+        """The core roles before the others, like the circle's page"""
+        self.client.force_login(User.objects.create_user("ada@example.com"))
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Role.objects.create(name="Baker", circle=kitchen)
+        text = self.client.get("/export/governance.md").content.decode()
+        for core in ["Circle Lead", "Facilitator", "Secretary"]:
+            self.assertLess(text.index(f"### {core}\n"), text.index("### Baker\n"))
