@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 
 from governance.forms import BLANK_CHOICE_LABEL, ModelForm
 from governance.history.update import update_today
+from governance.locking import locking_structure
 from governance.notifications import mails
 from governance.roles.models import (
     OPERATIONAL_MODELS,
@@ -337,7 +338,8 @@ def item_delete(request, kind, pk):
     )
 
 
-# Their order isn't governance: anybody changes it, the history doesn't
+# Their order isn't governance: anybody changes it (waiting for adoptions
+# running at the same moment, which may remove some), the history doesn't
 # count it as a change (decided 2026-11-09); links and notes are one list
 ORDERED_TEXTS = {"accountabilities", "domains", "references"}
 
@@ -362,6 +364,7 @@ def save_order(texts):
 
 @require_POST
 @transaction.atomic
+@locking_structure
 def texts_order(request, pk, kind):
     """The accountabilities, domains or references dragged into an order
     (frontend/sortable.js): their keys (``order_key``) in the new order,
@@ -376,6 +379,7 @@ def texts_order(request, pk, kind):
 
 @require_POST
 @transaction.atomic
+@locking_structure
 def text_move(request, pk, kind, key):
     """Moves an accountability, domain or reference up or down, without
     JavaScript"""

@@ -126,3 +126,32 @@ class ProposalLockingTest(TestCase):
         with self.adopted_meanwhile(self.cook):
             proposal.save()
         self.assertTrue(proposal.had_problems)
+
+
+class OrderLockingTest(TestCase):
+    """Ordering accountabilities waits for adoptions running at the same
+    moment too: one removing an accountability isn't a server error"""
+
+    setUp = LockingTest.setUp
+
+    def test_order(self):
+        from governance.roles.models import Accountability
+
+        first, second = (
+            Accountability.objects.create(role=self.cook, text=text, position=i)
+            for i, text in enumerate(["Soup", "Bread"])
+        )
+        with mock.patch(
+            "governance.locking.lock_structure",
+            side_effect=lambda: Accountability.objects.filter(pk=first.pk).delete(),
+        ):
+            response = self.client.post(
+                f"/roles/{self.cook.pk}/accountabilities/order/",
+                {"ids": [second.order_key, first.order_key]},
+            )
+        self.assertRedirects(
+            response, self.cook.get_absolute_url(), fetch_redirect_response=False
+        )
+        self.assertEqual(
+            list(self.cook.accountabilities.values_list("text", flat=True)), ["Bread"]
+        )
