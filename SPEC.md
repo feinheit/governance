@@ -1516,6 +1516,23 @@ Deliberately not modelled:
   a sub-circle (decided 2026-12-04); a focus changed by removing and assigning somebody again the
   same day is in the history, nothing with the same focus (decided
   2026-12-04).
+  Round of 2026-12-05 on metrics and checklist items, the exports, the
+  search, the anchor circle and ordering, over restructuring (its bugs
+  fixed: the Markdown export left out the Circle Leads leading a
+  sub-circle from above without Circle Lead or Rep, a core role's page
+  as of a day showed no purpose, items' descriptions showed the mention
+  syntax on the role's page, in the meeting and the search, notes and
+  items moved with their role kept mentioning the old circle's core
+  roles; decided and done: "@Name" typed in strategies, notes and items
+  becomes a mention too, the API's and `gov`'s earlier names include the
+  renames in the tool, the search shows the core roles' purpose, the
+  export lists core roles first and says which domain a policy
+  regulates, ordering waits for adoptions (the structure's lock), the
+  API's circle items are its page's; decided: the search finds roles by
+  their current name only). Left: tactical meetings, ended ones too,
+  show the current items of the invited roles; an item moved to another
+  role keeps its position there; Markdown headings in policies' bodies
+  break the export's headings.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
