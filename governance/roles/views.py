@@ -83,16 +83,21 @@ def mark_reps(circles):
             assignment.is_rep = assignment.user_id in reps[circle.pk]
 
 
-def role_items(user, role, model):
-    """The role's checklist items or metrics grouped by their frequency; for a
-    circle also those of its roles, like GlassFrog shows them, and those its
-    sub-circles report in it"""
+def items_of(role, model):
+    """The role's checklist items or metrics; for a circle also those of its
+    roles, like GlassFrog shows them, and those its sub-circles report in it
+    (the page and the API)"""
     query = Q(role=role)
     if role.is_circle:
         # Not the sub-circles' own items, they're on the sub-circles' pages
         roles = role.roles.active()
         query |= Q(role__in=roles, whole_circle=False)
-    items = list(model.objects.filter(query).select_related("role__circle"))
+    return model.objects.filter(query).select_related("role__circle")
+
+
+def role_items(user, role, model):
+    """``items_of()`` grouped by their frequency"""
+    items = list(items_of(role, model))
     for item in items:
         item.editable = can_edit_items(
             user, item.role, model, whole_circle=item.whole_circle

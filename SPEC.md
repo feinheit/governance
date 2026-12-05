@@ -1080,7 +1080,7 @@ django-ninja at `/api/` (docs at `/api/docs`), the same rules as the web
 interface, session or personal tokens (`APIToken`, read only or read and
 write, valid until 30 days after their last use, created on the API
 tokens page): `GET circles/`, `GET
-roles/{id}/` (core roles with the constitution's texts, without IDs; with its links, notes, metrics and checklist items), `POST roles/{id}/links/`, `PATCH links/{id}/` and `DELETE links/{id}/`, the same for `notes` (anybody, of active roles, like on the pages), `POST roles/{id}/metrics/` and `roles/{id}/checklist/`, `PATCH` and `DELETE items/metrics/{id}/` and `items/checklist/{id}/` (`role_id` and `whole_circle` move them; metrics need the Circle Leads of the circle reviewing them, before and after), `GET
+roles/{id}/` (core roles with the constitution's texts, without IDs; with its links, notes, metrics and checklist items, a circle's with its roles' and those it reports in the super-circle like its page), `POST roles/{id}/links/`, `PATCH links/{id}/` and `DELETE links/{id}/`, the same for `notes` (anybody, of active roles, like on the pages), `POST roles/{id}/metrics/` and `roles/{id}/checklist/`, `PATCH` and `DELETE items/metrics/{id}/` and `items/checklist/{id}/` (`role_id` and `whole_circle` move them; metrics need the Circle Leads of the circle reviewing them, before and after), `GET
 roles/{id}/context/` (the role's page's context, `roles/context.py`), `GET constitution/`, `GET search/`, `GET proposals/` (`?open=true`: the published ones of the user's
 circles, nearest deadline first; each with `my_response`) and
 `proposals/{id}/`, `POST proposals/` (a draft), `PATCH proposals/{id}/`,

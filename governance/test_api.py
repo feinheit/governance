@@ -53,6 +53,23 @@ class APITest(TestCase):
         data = self.api("get", f"/api/roles/{self.cook.pk}/").json()
         self.assertEqual(data["other_names"], ["Chef", "Kok"])
 
+    def test_circle_items(self):
+        """A circle's metrics and checklist items like its page: its own,
+        those of its roles and those it reports in its super-circle, not
+        its sub-circles' own"""
+        from governance.roles.models import Metric
+
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        Metric.objects.create(role=self.kitchen, description="Meals", whole_circle=True)
+        Metric.objects.create(role=self.cook, description="Soups")
+        Metric.objects.create(role=bakery, description="Loaves", whole_circle=True)
+        Metric.objects.create(role=bakery, description="Bread sold")
+        data = self.api("get", f"/api/roles/{self.kitchen.pk}/").json()
+        self.assertEqual(
+            sorted((item["description"], item["role"]) for item in data["metrics"]),
+            [("Bread sold", "Bakery"), ("Meals", "Kitchen"), ("Soups", "Cook")],
+        )
+
     def test_invalid_token_on_writes(self):
         """Invalid tokens are a 401 on writes too, not the CSRF failure of the
         session authentication, so that gov logs in again"""

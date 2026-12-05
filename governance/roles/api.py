@@ -28,7 +28,7 @@ from governance.roles.models import (
     Role,
 )
 from governance.roles.permissions import filling_unassigned
-from governance.roles.views import former_names
+from governance.roles.views import former_names, items_of
 from governance.search import search_results
 
 
@@ -314,6 +314,9 @@ def role(request, pk: int):
         {"id": d.pk, "text": d.text} for d in role.domains.all()
     ]
     purpose = str(role.display_purpose)
+    # A circle's also those of its roles, like its page
+    metrics = list(items_of(role, Metric))
+    checklist_items = list(items_of(role, ChecklistItem))
     return {
         "id": role.pk,
         "name": role.name,
@@ -340,16 +343,15 @@ def role(request, pk: int):
         else [],
         "links": list(role.links.all()),
         "notes": list(role.notes.select_related("role")),
-        "metrics": list(role.metrics.select_related("role__circle")),
-        "checklist_items": list(role.checklistitems.select_related("role__circle")),
+        "metrics": metrics,
+        "checklist_items": checklist_items,
         "mentions": mentioned_names(
             purpose,
             role.strategy,
             *(item["text"] for item in accountabilities + domains),
             *(link.description for link in role.links.all()),
             *(note.body for note in role.notes.all()),
-            *(item.description for item in role.metrics.all()),
-            *(item.description for item in role.checklistitems.all()),
+            *(item.description for item in metrics + checklist_items),
         ),
         "url": absolute(role),
     }
