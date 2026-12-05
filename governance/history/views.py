@@ -10,15 +10,15 @@ from django.db.models.functions import TruncDate
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, override
 
 from governance.accounts.models import User
 from governance.diff import similar, tokens
 from governance.filters import FilterForm, RoleField
-from governance.history.audit import structure_on
+from governance.history.audit import CONSTITUTION_5, structure_on
 from governance.history.models import Change
 from governance.proposals.models import Proposal
-from governance.roles.constitution import LEAD, REP
+from governance.roles.constitution import CORE_ROLES, LEAD, REP
 from governance.roles.models import OPERATIONAL_MODELS, Role
 
 
@@ -366,6 +366,20 @@ def history(request):
     )
 
 
+def display_purpose(entry, entries, day):
+    """The purpose shown like ``Role.display_purpose``: the circle's for its
+    Circle Lead, the constitution's for the other core roles (in English,
+    like their accountabilities in ``structure_on()``)"""
+    if entry["core_role"] == LEAD:
+        circle = entries.get(str(entry["circle"]))
+        return circle["purpose"] if circle else ""
+    core = CORE_ROLES.get(entry["core_role"])
+    if core and core.purpose and day >= CONSTITUTION_5:
+        with override("en"):
+            return str(core.purpose)
+    return entry["purpose"]
+
+
 def role_as_of(request, pk):
     role = get_object_or_404(Role, pk=pk)
     try:
@@ -400,7 +414,10 @@ def role_as_of(request, pk):
                 child["name"],
             )
         )
-        entry = entry | {"role_leads": role_leads(entry)}
+        entry = entry | {
+            "role_leads": role_leads(entry),
+            "purpose": display_purpose(entry, entries, day),
+        }
     policies = [
         {"pk": int(policy_pk)} | policy
         for policy_pk, policy in data["policies"].items()

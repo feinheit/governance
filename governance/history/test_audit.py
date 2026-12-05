@@ -415,3 +415,21 @@ class MovedOutAndBackTest(AuditTestCase):
             ]
         ]
         self.assertEqual(set(Meeting.objects.of_role(baker)), set(meetings))
+
+
+class AsOfCorePurposeTest(AuditTestCase):
+    def test_core_roles_purpose(self):
+        """The core roles' purpose as of a day like on their page: the
+        constitution's, the Circle Lead's the circle's"""
+        ada = User.objects.create_user("ada@example.com")
+        self.client.force_login(ada)
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True, purpose="Food")
+        kitchen.create_core_roles()
+        response = self.client.get(
+            f"/roles/{kitchen.roles.get(core_role='facilitator').pk}/as-of/"
+        )
+        self.assertContains(response, "Circle governance and operational practices")
+        response = self.client.get(
+            f"/roles/{kitchen.roles.get(core_role='lead').pk}/as-of/"
+        )
+        self.assertEqual(response.context["entry"]["purpose"], "Food")
