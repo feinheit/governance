@@ -236,3 +236,60 @@ class AdHocMentionsTest(TestCase):
             item.outcome,
             f"@[Cook](role:{cook.pk}) asks @[Facilitator](role:{facilitator.pk})",
         )
+
+
+class OperationalMentionsTest(TestCase):
+    def test_typed_names_linked(self):
+        """ "@Name" typed in strategies, notes, metrics and checklist items
+        becomes a mention like in the governance texts, "@Facilitator" the
+        circle's (a circle's own texts its own)"""
+        from governance.roles.models import ChecklistItem, Metric, Note
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        kitchen_facilitator, bakery_facilitator = (
+            circle.roles.get(core_role="facilitator") for circle in [kitchen, bakery]
+        )
+        text = "Ask @Cook and @Facilitator"
+        linked = (
+            f"Ask @[Cook](role:{cook.pk})"
+            f" and @[Facilitator](role:{kitchen_facilitator.pk})"
+        )
+        cook.strategy = text
+        cook.save()
+        cook.refresh_from_db()
+        self.assertEqual(cook.strategy, linked)
+        self.assertEqual(
+            Note.objects.create(role=cook, title="Pots", body=text).body, linked
+        )
+        self.assertEqual(
+            Metric.objects.create(role=cook, description=text).description, linked
+        )
+        self.assertEqual(
+            ChecklistItem.objects.create(role=cook, description=text).description,
+            linked,
+        )
+        # A sub-circle's items reported in its super-circle, the super-circle's
+        self.assertEqual(
+            Metric.objects.create(role=bakery, description=text).description, linked
+        )
+        # A circle's own texts: its own core roles
+        own = (
+            f"Ask @[Cook](role:{cook.pk})"
+            f" and @[Facilitator](role:{bakery_facilitator.pk})"
+        )
+        self.assertEqual(
+            Metric.objects.create(
+                role=bakery, description=text, whole_circle=True
+            ).description,
+            own,
+        )
+        self.assertEqual(
+            Note.objects.create(role=bakery, title="Ovens", body=text).body, own
+        )
+        bakery.strategy = text
+        bakery.save()
+        self.assertEqual(bakery.strategy, own)

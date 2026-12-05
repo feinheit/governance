@@ -184,9 +184,10 @@ as a link; textareas autocomplete "@" (`mentions.js`, `GET /api/roles/`).
 "@Name" typed without picking it (or through the API) becomes a mention
 when saved (`link_mentions()`: the tension and the texts of pending
 proposals' changes, tensions, outcomes, minutes, responses, the policies
-of domains) if exactly one active role has the name, else exactly one
+of domains, strategies, notes, metrics and checklist items) if exactly one active role has the name, else exactly one
 of the text's circle (the proposal's, tension's, meeting's, the domain's
-role's: "@Facilitator" is its circle's), ignoring case and the longest
+role's, the role's, a circle's own for its texts and items: "@Facilitator"
+is its circle's), ignoring case and the longest
 name first (also when ambiguous: "@Marketing Lead" of two circles stays
 plain, not "@Marketing" followed by "Lead"); others stay plain, as do
 "@" in code, links and URLs (decided 2026-11-26). Roles the proposal

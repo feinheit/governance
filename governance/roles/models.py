@@ -125,6 +125,15 @@ class Role(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        from governance.roles.mentions import link_mentions_of
+
+        # "@Facilitator" in a circle's strategy is its own
+        link_mentions_of(
+            self, ["strategy"], kwargs, self.pk if self.is_circle else self.circle_id
+        )
+        super().save(*args, **kwargs)
+
     def get_absolute_url(self):
         return reverse("role", kwargs={"pk": self.pk})
 
@@ -461,6 +470,14 @@ class RoleItem(models.Model):
     def __str__(self):
         return self.description
 
+    def save(self, *args, **kwargs):
+        from governance.roles.mentions import link_mentions_of
+
+        # "@Facilitator" is the circle's reviewing it
+        circle = self.reported_in
+        link_mentions_of(self, ["description"], kwargs, circle and circle.pk)
+        super().save(*args, **kwargs)
+
     @property
     def reported_in(self):
         """The circle whose tactical meetings review it"""
@@ -541,6 +558,18 @@ class Note(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        from governance.roles.mentions import link_mentions_of
+
+        # "@Facilitator" in a circle's note is its own
+        link_mentions_of(
+            self,
+            ["body"],
+            kwargs,
+            self.role_id if self.role.is_circle else self.role.circle_id,
+        )
+        super().save(*args, **kwargs)
 
     @property
     def order_key(self):

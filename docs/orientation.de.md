@@ -110,8 +110,9 @@ Texte sind einfaches Markdown (`**fett**`, Listen mit `-`, Links). Mit
 `@` erwähnst du eine Rolle: das Feld schlägt Namen vor, der Link zeigt
 immer den aktuellen Namen der Rolle. Der ganze Name einer Rolle nach `@`
 wird auch beim Speichern zum Link; heissen mehrere Rollen so (wie
-Facilitator), die des Kreises (des Vorschlags, der Spannung oder des
-Meetings). Rollen, die ein Vorschlag hinzufügt oder umbenennt, werden zu
+Facilitator), die des Kreises (des Vorschlags, der Spannung, des
+Meetings oder der Rolle; eines Kreises eigene für seine Strategie,
+Notizen und Punkte). Rollen, die ein Vorschlag hinzufügt oder umbenennt, werden zu
 Links, wenn er angenommen wird. Nicht in Code (`` `@Name` ``) und Links.
 
 Kurze Formulare (Strategie, Metriken, Checklisten-Punkte, Links, Notizen, Policies

@@ -110,7 +110,8 @@ Texts are simple Markdown (`**bold**`, lists with `-`, links). With `@`
 you mention a role: the field suggests names, the link always shows the
 role's current name. A role's whole name typed after `@` becomes a link
 when saving too; when several roles have the name (like Facilitator),
-the one of the circle (of the proposal, tension or meeting). Roles a
+the one of the circle (of the proposal, tension, meeting or role; a
+circle's own for its strategy, notes and items). Roles a
 proposal adds or renames become links when it's adopted. Not in code
 (`` `@Name` ``) and links.
 
