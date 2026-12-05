@@ -730,3 +730,23 @@ class TacticalTest(TestCase):
             self.client.post(f"/meetings/{meeting.pk}/elections/", {}).status_code,
             403,
         )
+
+    def test_items_mentions(self):
+        """Items' descriptions show mentions with the current names, on the
+        role's page, in the meeting's review and in the search"""
+        ChecklistItem.objects.create(
+            role=self.cook, description=f"Asked by @[Old](role:{self.sales.pk})"
+        )
+        self.client.force_login(self.ada)
+        self.client.post(
+            f"/roles/{self.kitchen.pk}/meetings/new/", {"kind": "tactical"}
+        )
+        meeting = Meeting.objects.get()
+        self.client.post(f"/meetings/{meeting.pk}/step/", {"step": "checklists"})
+        for response in [
+            self.client.get(self.cook.get_absolute_url()),
+            self.client.get(meeting.get_absolute_url()),
+            self.client.get("/search/", {"q": "asked"}),
+        ]:
+            self.assertContains(response, "Asked by @Sales")
+            self.assertNotContains(response, "(role:")

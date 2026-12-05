@@ -14,7 +14,7 @@
               href="{{ item.link }}"
               target="_blank"
               rel="noopener"
-            >{{ item }}</a>{% else %}{{ item }}{% endif %}
+            >{{ item.description|plain_mentions }}</a>{% else %}{{ item.description|plain_mentions }}{% endif %}
           <div class="wb-row-meta"><a href="{{ item.role.get_absolute_url }}">{{ item.role }}</a></div>
         </li>
       {% endfor %}
