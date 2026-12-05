@@ -105,3 +105,20 @@ class ExportTest(TestCase):
         text = self.client.get("/export/governance.md").content.decode()
         for core in ["Circle Lead", "Facilitator", "Secretary"]:
             self.assertLess(text.index(f"### {core}\n"), text.index("### Baker\n"))
+
+    def test_policies_domains(self):
+        """Policies for a domain say which"""
+        from governance.roles.models import Domain
+
+        self.client.force_login(User.objects.create_user("ada@example.com"))
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        stove = Domain.objects.create(role=cook, text="The stove")
+        pantry = Domain.objects.create(role=kitchen, text="The pantry")
+        Policy.objects.create(role=cook, title="Off", body="At night", domain=stove)
+        Policy.objects.create(
+            role=kitchen, title="Labels", body="Always", domain=pantry
+        )
+        text = self.client.get("/export/governance.md").content.decode()
+        self.assertIn("*Policy: Off* (domain: The stove)\n", text)
+        self.assertIn("*Labels* (domain: The pantry)\n", text)

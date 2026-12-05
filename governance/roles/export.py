@@ -49,7 +49,7 @@ def governance_markdown(*, with_people=False):
             .order_by("position", "name", "pk"),
             key=lambda role: not role.core_role,
         )
-        circle.export_policies = list(circle.policies.active())
+        circle.export_policies = list(circle.policies.active().select_related("domain"))
         for role in [circle, *circle.export_roles]:
             role.export_role_leads = role_leads.get(role.pk, [])
             # The Circle Leads filling it without anybody assigned (1.4.2)
@@ -60,7 +60,9 @@ def governance_markdown(*, with_people=False):
                 else []
             )
             role.export_role_policies = (
-                list(role.policies.active()) if role is not circle else []
+                list(role.policies.active().select_related("domain"))
+                if role is not circle
+                else []
             )
     text = render_to_string(
         "roles/governance.txt",
