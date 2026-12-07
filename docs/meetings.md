@@ -75,7 +75,7 @@ Removing the item from the agenda puts the tension back. When the
 meeting ends, the items left unprocessed go into the inbox, also those
 added in the meeting; not proposals (they wait for the next meeting) or
 elections. Those of guests and of people deactivated meanwhile have no
-owner there ("Nobody"): the secretary adds them to an agenda or deletes
+owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda or deletes
 them. Ad hoc tactical meetings have no inbox: their unprocessed
 items end with them. When a circle is removed or turns back into a role, its
 tensions go into the inbox of the circle above, also those of the proposals
@@ -170,7 +170,7 @@ circle.
 Lists of meetings show what they were about: the adopted proposals,
 else the agenda items.
 
-Steps: check-in, checklists, metrics, updates, agenda, closing. The
+Steps: check-in, checklists, metrics, updates, agenda building, triage issues, closing. The
 updates show the circle's links (e.g. to the task management tool; an
 ad hoc meeting's those of the invited roles' circles) and the outcomes of the last three tactical
 meetings, to check on them ("Show earlier meetings" for more). For each

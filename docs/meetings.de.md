@@ -74,7 +74,7 @@ Entfernen des Punkts von der Agenda legt die Spannung zurück. Endet das
 Meeting, kommen die unbearbeiteten Punkte in die Inbox, auch die im
 Meeting hinzugefügten; nicht Vorschläge (sie warten auf das nächste
 Meeting) und Wahlen. Die von Gästen und von inzwischen deaktivierten
-Personen gehören dort niemandem ("Niemand"): wer Secretary ist, setzt
+Personen gehören dort niemandem (unter "Niemand" in "Aus der Inbox"): wer Secretary ist, setzt
 sie auf eine Agenda oder löscht sie. Ad-hoc Tactical Meetings haben keine Inbox: ihre
 unbearbeiteten Punkte enden mit ihnen. Wird ein Kreis entfernt oder wieder zur Rolle,
 kommen seine Spannungen in die Inbox des übergeordneten Kreises, auch
@@ -170,7 +170,7 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
 Listen von Meetings zeigen, worum es ging: die angenommenen Vorschläge,
 sonst die Agendapunkte.
 
-Ablauf: Check-in, Checklisten, Metriken, Updates, Agenda, Check-out. Die
+Ablauf: Check-in, Checklisten, Metriken, Updates, Agenda erstellen, Spannungen bearbeiten, Check-out. Die
 Updates zeigen die Links des Kreises (z.B. zum Aufgaben-Tool, ad hoc
 die der Kreise der eingeladenen Rollen) und die Ergebnisse der letzten
 drei Tactical Meetings, um nachzufragen ("Frühere Meetings anzeigen" für mehr).

@@ -8,7 +8,7 @@ Some things change directly in the tool, without a proposal:
 | The circle's strategy | Circle Leads |
 | Metrics | Circle Leads |
 | Checklist items, links and notes | everybody |
-| Policies of a domain | whoever holds the role with the domain |
+| Policies of a domain | whoever holds the role with the domain (nobody: the Circle Leads or the Secretary) |
 | Settings (deadline for async proposals, roles elected by policy) | Secretary (else Facilitator, else Circle Leads) |
 
 - Checklist items and metrics are reported in tactical meetings, "Reported

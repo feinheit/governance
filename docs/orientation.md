@@ -55,7 +55,8 @@ policies, its core roles and meetings, open proposals, checklists and
 metrics, links, notes, the history and its roles with their Role Leads (who
 fills a role, constitution 1.1; a circle's Role Leads are the Circle
 Leads inside it, 1.4). Elected roles whose term ends within 14 days or
-which nobody holds are marked "election due", here and on the person
+which nobody holds (not the Circle Rep, which may stay unfilled) are
+marked "election due", here and on the person
 pages of who holds them.
 "Members" in the menu "…" shows who fills which of the circle's roles,
 a column per member (a hollow dot where the Circle Leads hold a role

@@ -8,7 +8,7 @@ Einiges ändert sich direkt im Tool, ohne Vorschlag:
 | Strategie des Kreises | Circle Leads |
 | Metriken | Circle Leads |
 | Checklisten-Punkte, Links und Notizen | alle |
-| Policies einer Domain | wer die Rolle mit der Domain hat |
+| Policies einer Domain | wer die Rolle mit der Domain hat (niemand: die Circle Leads oder wer Secretary ist) |
 | Einstellungen (Frist für asynchrone Vorschläge, durch Policy gewählte Rollen) | Secretary (sonst Facilitator, sonst Circle Leads) |
 
 - Checklisten-Punkte und Metriken werden in Tactical Meetings berichtet,

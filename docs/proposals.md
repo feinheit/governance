@@ -60,7 +60,7 @@ and Circle Leads.
 The core roles (Circle Lead, Facilitator, Secretary, Circle Rep) stay as
 the constitution defines them: proposals don't add accountabilities or
 domains to them. A policy may transfer authority of the Circle Leads to
-another role or process (e.g. how a role is assigned); the app doesn't
+another role or process (e.g. how a role is assigned); the tool doesn't
 enforce such policies, the Circle Leads (or the Secretary) still record
 the assignments.
 
@@ -125,7 +125,7 @@ When a proposal moves roles or policies into another circle (or out of a
 sub-circle), the open proposals changing only those follow them there,
 if their proposer may propose in that circle (from the same role if it's
 there; else you choose one of yours when publishing, with `gov`
-`gov proposals update ID --role ROLE`, one waiting for a
+`proposals update ID --role ROLE_ID`, one waiting for a
 meeting comes from one of them): a draft stays a draft, a
 published one becomes the proposer's draft again (the new circle's
 members respond once it's published again), one waiting for a meeting

@@ -139,8 +139,8 @@ Verschiebt ein Vorschlag Rollen oder Policies in einen anderen Kreis
 (oder aus einem Sub-Kreis heraus), folgen ihnen die offenen Vorschläge,
 die nur diese ändern, wenn wer sie vorschlägt in jenem Kreis vorschlagen
 darf (aus derselben Rolle, wenn sie dort ist; sonst wählst du beim
-Veröffentlichen eine deiner Rollen, mit `gov` `gov proposals update ID
---role ROLLE`, einer, der auf ein Meeting wartet,
+Veröffentlichen eine deiner Rollen, mit `gov proposals update ID
+--role ROLLEN_ID`, einer, der auf ein Meeting wartet,
 kommt aus einer davon): ein Entwurf bleibt Entwurf, ein veröffentlichter wird wieder
 ein Entwurf (die Mitglieder des neuen Kreises antworten, sobald er wieder
 veröffentlicht ist), einer, der auf ein Meeting wartet, wartet auf das

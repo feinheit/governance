@@ -57,8 +57,8 @@ Policies, seine Kernrollen und Meetings, offene Vorschläge, Checklisten
 und Metriken, Links, Notizen, die Geschichte und seine Rollen mit ihren Role
 Leads (wer eine Rolle ausfüllt, Verfassung 1.1; die Role Leads eines
 Kreises sind die Circle Leads darin, 1.4). Gewählte Rollen, deren
-Amtszeit innert 14 Tagen endet oder die niemand hat, sind mit "Wahl
-fällig" markiert, hier und auf der Seite der Person, die sie hat.
+Amtszeit innert 14 Tagen endet oder die niemand hat (nicht Circle Rep,
+die Rolle darf unbesetzt bleiben), sind mit "Wahl fällig" markiert, hier und auf der Seite der Person, die sie hat.
 "Mitglieder" im Menü "…" zeigt, wer welche Rollen des Kreises ausfüllt,
 eine Spalte pro Mitglied (ein leerer Kreis, wo die Circle Leads eine
 Rolle haben, die niemand hat), dann rechts in Grau unter "Andere" alle,
