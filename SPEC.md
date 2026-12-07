@@ -239,11 +239,11 @@ not in `TRANSITIONS` raises, it's a bug. The table:
 | published | draft | taken back, a conflict, followed its roles into another circle, its copy adopted amended in a meeting |
 | published | waiting | a meeting requested, a failed async adoption, brought into a meeting by its proposer |
 | published | adopted | everybody consented, the deadline |
-| published | withdrawn | withdrawn, with its circle or role |
+| published | withdrawn | withdrawn, with its circle or role, a conflict or its copy adopted amended without a proposer signing in (`nobody_sees_draft()`) |
 | waiting | draft | three months without a meeting, removed from the agenda (a draft, or published and processed), its copy adopted amended in a meeting |
 | waiting | published | the requests taken back, removed from the agenda unprocessed |
 | waiting | adopted | adopted in the meeting |
-| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role, a copy whose original was adopted or withdrawn |
+| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role, a copy whose original was adopted or withdrawn, three months without a meeting or its copy adopted amended without a proposer signing in |
 | draft | withdrawn | with its circle or role (not drawn) |
 | draft | adopted | `adopt()` directly, scripts and tests (not drawn; the app publishes or brings into a meeting first) |
 

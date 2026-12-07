@@ -367,6 +367,14 @@ def return_original(original, copy):
     running meeting's agenda itself (the meeting sees both)"""
     if original.meeting_id and original.meeting.is_running:
         return
+    if nobody_sees_draft(original):
+        transition(
+            original,
+            Proposal.WITHDRAWN,
+            from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
+            skip_locked=True,
+        )
+        return
     if transition(
         original,
         Proposal.DRAFT,
@@ -396,6 +404,12 @@ def withdraw_copies(original):
             copy, Proposal.WITHDRAWN, from_={Proposal.IN_MEETING}, skip_locked=True
         ):
             transaction.on_commit(partial(mails.copy_withdrawn, copy, original))
+
+
+def nobody_sees_draft(proposal):
+    """Without a proposer (from GlassFrog) or one not signing in anymore:
+    instead of going back to their draft, open proposals are withdrawn"""
+    return proposal.proposer is None or not proposal.proposer.is_active
 
 
 def can_draft_again(proposal):
@@ -564,7 +578,7 @@ def recheck_conflicts(adopted=None, only=None):
     like this anymore, but could when last saved (``had_problems``), are marked as conflicting (lists and pages show it,
     decided 2026-11-13), published ones go back to their proposer's draft
     right away (their consents were to a proposal which can't pass) and
-    the circle learns why; saving them merged with the current structure
+    the circle learns why, withdrawn without anybody to see the draft; saving them merged with the current structure
     clears it (``Proposal.save()``); ``only`` the given proposals, e.g.
     one back in the async process after leaving a meeting's agenda"""
     open_proposals = (
@@ -582,7 +596,14 @@ def recheck_conflicts(adopted=None, only=None):
         if found and proposal.status == Proposal.PUBLISHED:
             # Only while it's published: not one adopted meanwhile (the
             # daily run doesn't lock the structure)
-            if transition(
+            if nobody_sees_draft(proposal):
+                transition(
+                    proposal,
+                    Proposal.WITHDRAWN,
+                    from_={Proposal.PUBLISHED},
+                    conflicting=True,
+                )
+            elif transition(
                 proposal, Proposal.DRAFT, from_={Proposal.PUBLISHED}, conflicting=True
             ):
                 transaction.on_commit(
@@ -607,7 +628,7 @@ def expire_waiting(now=None):
     """Proposals waiting for a meeting for three months without being on a
     running meeting's agenda go back to their proposer's draft, so that the
     list of waiting ones doesn't only grow; those without a proposer still
-    signing in are withdrawn (nobody would see the draft)"""
+    signing in are withdrawn (``nobody_sees_draft()``)"""
     expired = (
         Proposal.objects
         .filter(
@@ -621,7 +642,7 @@ def expire_waiting(now=None):
     result = []
     for proposal in expired:
         with transaction.atomic():
-            if proposal.proposer is None or not proposal.proposer.is_active:
+            if nobody_sees_draft(proposal):
                 withdraw(proposal)
                 continue
             if not transition(proposal, Proposal.DRAFT, from_={Proposal.IN_MEETING}):

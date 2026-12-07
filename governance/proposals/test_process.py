@@ -229,6 +229,27 @@ class ProcessTest(TestCase):
             {m.subject for m in mail.outbox}, {"Conflict in Kitchen: Better name"}
         )
 
+    def test_conflict_without_proposer(self):
+        """A published proposal without a proposer signing in (from
+        GlassFrog, or who left) which conflicts is withdrawn: nobody would
+        see its draft"""
+        from governance.proposals.instructions import adopt
+
+        imported = publish(self.proposal())
+        Proposal.objects.filter(pk=imported.pk).update(proposer=None)
+        left = publish(self.proposal())
+        Proposal.objects.filter(pk=left.pk).update(proposer=self.bob)
+        User.objects.filter(pk=self.bob.pk).update(is_active=False)
+        other = self.proposal()
+        other.instructions[1]["value"] = "Head cook"
+        other.save()
+        adopt(other)
+        for proposal in [imported, left]:
+            proposal.refresh_from_db()
+            self.assertEqual(
+                (proposal.status, proposal.conflicting), (Proposal.WITHDRAWN, True)
+            )
+
     def test_comment_after_adoption(self):
         """A comment sent while the last consent adopts the proposal (the
         view checked before): refused, not on the adopted proposal"""

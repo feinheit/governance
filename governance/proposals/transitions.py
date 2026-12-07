@@ -30,7 +30,10 @@ TRANSITIONS = {
         " meeting by its proposer"
     ),
     (PUBLISHED, ADOPTED): "everybody consented, the deadline",
-    (PUBLISHED, WITHDRAWN): "withdrawn, with its circle or role",
+    (PUBLISHED, WITHDRAWN): (
+        "withdrawn, with its circle or role, a conflict or its copy adopted"
+        " amended without a proposer signing in"
+    ),
     (WAITING, DRAFT): (
         "three months without a meeting, removed from the agenda (a draft,"
         " or published and processed), its copy adopted amended"
@@ -41,7 +44,8 @@ TRANSITIONS = {
     (WAITING, ADOPTED): "adopted in the meeting",
     (WAITING, WITHDRAWN): (
         "discarded in the meeting, withdrawn, with its circle, a copy whose"
-        " original was decided"
+        " original was decided, three months or its copy adopted amended"
+        " without a proposer signing in"
     ),
     (DRAFT, WITHDRAWN): "with its circle or role",
     (DRAFT, ADOPTED): "adopt() directly: scripts and tests",

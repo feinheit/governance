@@ -111,7 +111,9 @@ right away, and the circle's members get a mail: open the role or policy
 in the proposal, the form shows both versions to merge, and publish it
 again (the circle starts over). One waiting for a meeting stays there,
 the secretary merges it in the meeting; when the requests for the
-meeting are taken back, it's your draft again like a published one. A role's own changes of the
+meeting are taken back, it's your draft again like a published one.
+When whoever proposed it can't sign in anymore, or one from GlassFrog
+has no proposer, it's withdrawn instead: nobody would see the draft. A role's own changes of the
 policies for its domains are found the next night.
 
 A form open while a change is adopted doesn't undo it when saved: what

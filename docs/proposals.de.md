@@ -123,7 +123,9 @@ beide Fassungen zum Zusammenführen, und veröffentliche ihn wieder (der
 Kreis beginnt von vorne). Einer, der auf ein Meeting wartet, wartet
 weiter, wer Secretary ist, führt ihn im Meeting zusammen; werden die
 Meeting-Wünsche zurückgenommen, ist er wie ein veröffentlichter wieder
-dein Entwurf. Änderungen
+dein Entwurf. Kann sich, wer ihn vorgeschlagen hat, nicht mehr anmelden,
+oder hat einer aus GlassFrog keine vorschlagende Person, wird er
+stattdessen zurückgezogen: den Entwurf sähe niemand. Änderungen
 einer Rolle an den Policies ihrer Domains werden in der folgenden Nacht
 gefunden.
 
