@@ -174,8 +174,11 @@
                       <optgroup label="{% translate "Others' proposals" %}">
                         {% for proposal in others_proposals %}
                           <option value="{{ proposal.pk }}">
-                            {{ proposal }} ({{ proposal.get_status_display }}{% if proposal.proposer %},
-                              {{ proposal.proposer }}{% endif %})
+                            {% if proposal.proposer %}
+                              {{ proposal }} ({{ proposal.get_status_display }}, {{ proposal.proposer }})
+                            {% else %}
+                              {{ proposal }} ({{ proposal.get_status_display }})
+                            {% endif %}
                           </option>
                         {% endfor %}
                       </optgroup>
