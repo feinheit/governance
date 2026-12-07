@@ -651,8 +651,10 @@ class Applier:
         role.archived_policies = list(policies)
         self.policies.update(role.archived_policies)
         policies.update(archived_on=self.day)
+        # Roles have no strategy, it doesn't come back with a circle again
         role.is_circle = False
-        role.save(update_fields=["is_circle"])
+        role.strategy = ""
+        role.save(update_fields=["is_circle", "strategy"])
         # The whole circle's items are the role's, reported in its circle
         for model in [Metric, ChecklistItem]:
             model.objects.filter(role=role, whole_circle=True).update(

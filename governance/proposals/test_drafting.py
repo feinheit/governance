@@ -1146,6 +1146,25 @@ class DraftingTest(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.reported_in, self.kitchen)
 
+    def test_turned_back_circles_strategy(self):
+        """A circle turning back into a role loses its strategy: roles have
+        none, it doesn't come back with the circle"""
+        bakery = Role.objects.create(
+            name="Bakery",
+            is_circle=True,
+            circle=self.kitchen,
+            strategy="Sourdough over speed",
+        )
+        bakery.create_core_roles()
+        proposal = self.draft()
+        proposal.instructions = [
+            {"op": "remove", "path": f"/roles/{bakery.pk}/supporting_circle"}
+        ]
+        proposal.save()
+        adopt(proposal)
+        bakery.refresh_from_db()
+        self.assertEqual((bakery.is_circle, bakery.strategy), (False, ""))
+
     def test_circle_turned_back_explicitly(self):
         """Turning a circle back into a role on purpose closes it like
         losing its last roles does: its proposals are withdrawn, its meeting

@@ -38,7 +38,7 @@
           <div class="card-body">
             <h2 class="h6 text-body-secondary">{% translate "Purpose" %}</h2>
             <div class="wb-markdown wb-description">{{ entry.purpose|markdown|default:"–" }}</div>
-            {% if entry.strategy %}
+            {% if entry.is_circle and entry.strategy %}
               <h2 class="h6 text-body-secondary mt-3">{% translate "Strategy" %}</h2>
               <div class="wb-markdown wb-description">{{ entry.strategy|markdown }}</div>
             {% endif %}

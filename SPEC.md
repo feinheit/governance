@@ -171,7 +171,9 @@ accountability texts are known where proposals or `roles.json` have them.
   `position`, new ones last: `editing.references()`).
   A circle turning back into a role archives its core roles with their
   metrics and checklist items: they were reported inside the circle
-  (decided 2026-11-28).
+  (decided 2026-11-28), and clears its strategy: roles have none, it
+  doesn't come back with a circle again (decided 2026-12-07, roles
+  migration 0009 clears the roles' strategies left before).
 - **Users**: everybody named in GlassFrog's data, matched by email,
   people who left as inactive users. Afterwards admins add people, and
   deactivate those who leave in the Django admin, which ends their

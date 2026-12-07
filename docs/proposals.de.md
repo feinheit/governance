@@ -48,7 +48,8 @@ Policies für ihre Domains auf ihrer Seite fest. Ein Kreis ohne eigene Rollen wi
 wieder zur Rolle, oder, wenn das eigene Meeting des Kreises seine letzten
 Rollen entfernt hat, wenn dieses Meeting endet (nach dem
 Check-out); seine Policies werden archiviert, ausser derselbe
-Vorschlag verschiebt sie nach oben (der Entwurf zeigt das). Wird ein
+Vorschlag verschiebt sie nach oben (der Entwurf zeigt das), seine
+Strategie entfällt (die Geschichte behält sie). Wird ein
 Kreis entfernt oder wieder zur Rolle, werden seine offenen Vorschläge
 zurückgezogen, das laufende Meeting eines entfernten Kreises endet;
 ebenso bei einer entfernten Rolle die Vorschläge für ihr Inneres.

@@ -46,7 +46,7 @@ its domains on its page. A circle without roles of its own turns back into a rol
 the proposal is adopted, or, when the circle's own meeting removed its
 last roles, when that meeting ends (after its closing round); its
 policies are archived unless the same proposal moves them up (the draft
-says so). A circle removed or turned back into a role takes its open
+says so), its strategy goes (the history keeps it). A circle removed or turned back into a role takes its open
 proposals with it (they're withdrawn), a removed circle's running
 meeting ends; so does a removed role with the proposals for inside it.
 Removing a domain, a role or a circle archives their policies, the
