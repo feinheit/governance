@@ -87,7 +87,7 @@ def meeting_list(request, pk):
     meetings = Meeting.objects.of_role(circle)
     kind = filters.get("kind")
     if kind == "ad_hoc":
-        meetings = meetings.filter(kind=Meeting.TACTICAL, circle=None)
+        meetings = meetings.ad_hoc()
     elif kind == Meeting.TACTICAL:
         meetings = meetings.filter(kind=kind).exclude(circle=None)
     elif kind:

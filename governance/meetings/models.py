@@ -36,6 +36,10 @@ class MeetingQuerySet(models.QuerySet):
     def running(self):
         return self.filter(ended_at=None, started_at__isnull=False)
 
+    def ad_hoc(self):
+        """Tactical meetings called with any roles (``Meeting.is_ad_hoc``)"""
+        return self.filter(kind=Meeting.TACTICAL, circle=None, glassfrog_id=None)
+
     def of_role(self, role):
         """Its own (a circle's, or a role's for its inside), the ad hoc
         tactical meetings it was invited to, and a role's (not a circle's)
@@ -201,8 +205,13 @@ class Meeting(models.Model):
 
     @property
     def is_ad_hoc(self):
-        """A tactical meeting called with any roles, not a circle's (3.1)"""
-        return self.kind == self.TACTICAL and self.circle_id is None
+        """A tactical meeting called with any roles, not a circle's (3.1);
+        not GlassFrog's without a circle (it wasn't exported)"""
+        return (
+            self.kind == self.TACTICAL
+            and self.circle_id is None
+            and self.glassfrog_id is None
+        )
 
     def progress_links(self):
         """Where the projects are: the circle's links, an ad hoc meeting's

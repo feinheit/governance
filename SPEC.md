@@ -84,7 +84,8 @@ meetings (2018–2022) and 617 tactical meetings (2018–2023) have no circle
 (`links.circle` is null, without proposals to infer it from): imported
 without one, they belong to no list. GlassFrog's tactical meetings have
 no invited roles, so tactical meetings without a circle in the app are
-the ad hoc ones called here.
+the ad hoc ones called here, not GlassFrog's (`glassfrog_id`,
+`Meeting.is_ad_hoc`, the API's `ad_hoc`).
 
 **Proposal instructions** are JSON-patch-like with old values:
 

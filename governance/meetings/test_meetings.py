@@ -26,6 +26,21 @@ class MeetingsTest(TestCase):
         )
         Assignment.objects.create(role=self.cook, user=self.eve)
 
+    def test_glassfrog_tactical_meetings_not_ad_hoc(self):
+        """GlassFrog's tactical meetings without a circle (it wasn't
+        exported) aren't ad hoc tactical meetings, they belong to no list"""
+        long_ago = timezone.now() - dt.timedelta(days=2000)
+        imported = Meeting.objects.create(
+            kind=Meeting.TACTICAL,
+            glassfrog_id=7,
+            started_at=long_ago,
+            ended_at=long_ago,
+        )
+        self.assertFalse(imported.is_ad_hoc)
+        self.assertEqual(str(imported), "tactical meeting")
+        self.client.force_login(self.ada)
+        self.assertEqual(self.client.get("/api/meetings/?kind=ad_hoc").json(), [])
+
     def test_role_invited_to_ad_hoc_meetings(self):
         """A role's meetings include the ad hoc tactical meetings it was
         invited to, its menu links them"""
