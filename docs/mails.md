@@ -17,13 +17,13 @@ same content as text.
 | The proposer withdraws it | The same |
 | It can't be adopted async at the deadline and waits for a meeting | The same |
 | Somebody else's copy of it is adopted unchanged in a meeting: it's adopted too | The same |
-| A change adopted meanwhile conflicts with it, or a copy of it was adopted amended in a meeting: back to the proposer's draft | The same (the link to the draft only the proposer) |
+| A change adopted meanwhile conflicts with it, or a copy of it was adopted amended in a meeting: back to the proposer's draft (see "No mails") | The same (the link to the draft only the proposer) |
 | It's adopted async (by the last consent or at the deadline) | The same, and the Role Leads of roles it removes or moves away, and the Secretaries (else the Facilitators) and Circle Leads of sub-circles it moves roles or policies into or out of |
 | A question or comment | The proposer |
 | The proposer answers | The circle's members, "everything" |
 | Somebody asks for a meeting | The proposer and the circle's Secretary (else the Facilitator, else the Circle Leads) |
 | The requests are taken back ("no objection" after all), it's async again | The circle's members, "everything", the proposer, the circle's Secretary (else the Facilitator, else the Circle Leads) |
-| The circle or role it belongs to is removed (also drafts) | The proposer |
+| The circle or role it belongs to is removed or turns back into a role (also drafts) | The proposer |
 | It waited three months for a meeting and is the proposer's draft again | The proposer |
 | A copy waiting for a meeting is withdrawn because its original was adopted or withdrawn meanwhile | Who made the copy |
 | It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The members of the circle it left, "everything", the proposer; waiting for a meeting also the new circle's Secretary (else the Facilitator, else the Circle Leads) |
@@ -39,9 +39,9 @@ adopts it right away: only the mail about adopting.
 | When | Who gets a mail |
 |---|---|
 | A role's policy for its domains is added, changed or removed | The members of the circle and of its sub-circles, "everything", who changed it |
-| The Circle Leads change the circle's strategy (each time it's saved) | The same |
-| You get or lose a role (assigning, removing, an election, a deactivation, a circle turning back into a role) | You, about all your changes at once |
-| People join or leave a circle (through roles they get or lose) | The circle's Secretary (else the Facilitator, else the Circle Leads) |
+| The Circle Leads change the circle's strategy | The same |
+| You get or lose a role (assigning, removing, an election, a circle turning back into a role) | You, about all your changes at once |
+| People join or leave a circle through assigning, removing, an election or a circle turning back into a role (adopted proposals have their own mails) | The circle's Secretary (else the Facilitator, else the Circle Leads) |
 | Your focus in a role changes | You |
 
 These mails and those about policies for domains name who changed them, unless it was you.
@@ -62,6 +62,9 @@ its mail at once.
 
 - Drafts, until published, and tensions.
 - People who left the company (inactive) get nothing, also as proposers.
+- Proposals withdrawn instead of going back to the draft of nobody who
+  can still sign in (a conflict, three months waiting, removed from an
+  agenda; also those from GlassFrog without proposer).
 
 ## How
 

@@ -18,13 +18,13 @@ Text.
 | Er wird zurückgezogen | Dieselben |
 | Er kann an der Frist nicht asynchron angenommen werden und wartet auf ein Meeting | Dieselben |
 | Die Kopie einer anderen Person wird unverändert im Meeting angenommen: er ist es auch | Dieselben |
-| Eine inzwischen angenommene Änderung steht im Konflikt damit, oder eine Kopie davon wurde in einem Meeting angepasst angenommen: wieder ein Entwurf | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
+| Eine inzwischen angenommene Änderung steht im Konflikt damit, oder eine Kopie davon wurde in einem Meeting angepasst angenommen: wieder ein Entwurf (siehe "Keine Mails") | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
 | Er wird asynchron angenommen (mit der letzten Zustimmung oder an der Frist) | Dieselben, dazu wer Rollen hat, die er entfernt oder wegschiebt, und wer in den Sub-Kreisen Secretary ist (sonst Facilitator) und ihre Circle Leads, in die oder aus denen er Rollen oder Policies verschiebt |
 | Eine Frage oder ein Kommentar | Wer ihn vorschlägt |
-| Die Antwort darauf | Die Mitglieder des Kreises, "Alles" |
+| Wer ihn vorschlägt, antwortet | Die Mitglieder des Kreises, "Alles" |
 | Jemand wünscht ein Meeting | Wer ihn vorschlägt und wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 | Die Wünsche werden zurückgenommen (doch "kein Einwand"), er ist wieder asynchron | Die Mitglieder des Kreises, "Alles", wer ihn vorschlägt, wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
-| Der Kreis oder die Rolle, zu der er gehört, wird entfernt (auch Entwürfe) | Wer ihn vorschlägt |
+| Der Kreis oder die Rolle, zu der er gehört, wird entfernt oder wieder zur Rolle (auch Entwürfe) | Wer ihn vorschlägt |
 | Er hat drei Monate auf ein Meeting gewartet und ist wieder ein Entwurf | Wer ihn vorschlägt |
 | Eine Kopie, die auf ein Meeting wartet, ist zurückgezogen, weil ihr Original inzwischen angenommen oder zurückgezogen wurde | Wer die Kopie gemacht hat |
 | Er ist den Rollen oder Policies, die er ändert, in einen anderen Kreis gefolgt (veröffentlicht oder wartend auf ein Meeting) | Die Mitglieder des Kreises, den er verlassen hat, "Alles", wer ihn vorschlägt; wartet er auf ein Meeting, auch wer im neuen Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
@@ -40,9 +40,9 @@ das Veröffentlichen ihn gleich an: nur die Mail zum Annehmen.
 | Wann | Wer eine Mail erhält |
 |---|---|
 | Eine Policy einer Rolle für ihre Domains kommt dazu, ändert sich oder wird entfernt | Die Mitglieder des Kreises und seiner Sub-Kreise, "Alles", wer sie geändert hat |
-| Die Circle Leads ändern die Strategie des Kreises (bei jedem Speichern) | Dieselben |
-| Du erhältst eine Rolle oder gibst sie ab (Zuweisen, Entfernen, eine Wahl, eine Deaktivierung, ein Kreis wird wieder zur Rolle) | Du, alle deine Änderungen in einer Mail |
-| Jemand kommt in einen Kreis oder verlässt ihn (über Rollen) | Wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
+| Die Circle Leads ändern die Strategie des Kreises | Dieselben |
+| Du erhältst eine Rolle oder gibst sie ab (Zuweisen, Entfernen, eine Wahl, ein Kreis wird wieder zur Rolle) | Du, alle deine Änderungen in einer Mail |
+| Jemand kommt in einen Kreis oder verlässt ihn durch Zuweisen, Entfernen, eine Wahl oder einen Kreis, der wieder zur Rolle wird (angenommene Vorschläge haben eigene Mails) | Wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 | Dein Fokus in einer Rolle ändert sich | Du |
 
 Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht hat, ausser du selbst.
@@ -64,6 +64,10 @@ angenommenen Kopie erhält seine Mail sofort.
 - Entwürfe, bis sie veröffentlicht sind, und Spannungen.
 - Wer nicht mehr in der Firma ist (inaktiv), erhält nichts, auch nicht
   als vorschlagende Person.
+- Vorschläge, die zurückgezogen werden, statt Entwurf von niemandem zu
+  werden, der sich noch anmelden kann (ein Konflikt, drei Monate Warten,
+  von einer Agenda entfernt; auch solche aus GlassFrog ohne vorschlagende
+  Person).
 
 ## Wie
 
