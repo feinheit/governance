@@ -860,12 +860,20 @@ def agenda_remove(request, pk):
         fields = {}
         if proposal.taken_on_from_id:
             # Somebody took it on in the meeting: it goes back to its
-            # proposer, who chooses a role (decided 2026-11-29)
-            fields = {
-                "proposer": proposal.taken_on_from,
-                "taken_on_from": None,
-                "role": None,
-            }
+            # proposer, who chooses a role (decided 2026-11-29), unless they
+            # can't sign in anymore: then it stays with whoever took it on
+            # (decided 2026-12-07)
+            original = proposal.taken_on_from
+            fields = (
+                {"proposer": original, "taken_on_from": None, "role": None}
+                if original.is_active
+                else {"taken_on_from": None}
+            )
+        owner = fields.get("proposer", proposal.proposer)
+        if to == Proposal.DRAFT and (owner is None or not owner.is_active):
+            # Nobody would see the draft (decided 2026-12-07)
+            to = Proposal.WITHDRAWN
+            fields = {}
         if to == Proposal.IN_MEETING:
             fields["meeting"] = None
             for field, value in fields.items():
@@ -875,7 +883,7 @@ def agenda_remove(request, pk):
             # Published again, it follows its roles moved to another circle
             # meanwhile or has its conflicts checked (transition())
             transition(proposal, to, from_={Proposal.IN_MEETING}, **fields)
-        if to != Proposal.PUBLISHED:
+        if to in {Proposal.DRAFT, Proposal.IN_MEETING}:
             # Its roles moved to another circle meanwhile, it follows them
             follow(proposal)
     item.delete()

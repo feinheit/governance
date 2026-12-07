@@ -378,6 +378,41 @@ class ProcessingTest(TestCase):
         response = self.client.get(original.get_absolute_url())
         self.assertNotContains(response, "A copy waits for a meeting")
 
+    def test_removed_without_proposer_signing_in(self):
+        """Removed from the agenda, a proposal going back to the draft of
+        somebody who can't sign in anymore is withdrawn: nobody would see
+        it; one taken on in the meeting stays with whoever took it on"""
+        self.item.proposal_status = Proposal.DRAFT
+        self.item.save()
+        User.objects.filter(pk=self.eve.pk).update(is_active=False)
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{self.item.pk}/remove/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.WITHDRAWN)
+
+        taken_on = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            taken_on_from=self.eve,
+            role=self.kitchen.roles.get(core_role="facilitator"),
+            tension="Taken on",
+            status=Proposal.IN_MEETING,
+            meeting=self.meeting,
+            created_at=timezone.now(),
+        )
+        item = AgendaItem.objects.create(
+            meeting=self.meeting,
+            proposal=taken_on,
+            label="Taken on",
+            proposal_status=Proposal.DRAFT,
+        )
+        self.client.post(f"/agenda/{item.pk}/remove/")
+        taken_on.refresh_from_db()
+        self.assertEqual(
+            (taken_on.status, taken_on.proposer, taken_on.taken_on_from),
+            (Proposal.DRAFT, self.ada, None),
+        )
+
     def test_others_async_proposal_copied(self):
         """The secretary bringing somebody else's async proposal into the
         meeting works on a copy of their own: the published proposal goes

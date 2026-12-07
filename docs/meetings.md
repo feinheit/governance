@@ -135,7 +135,9 @@ circle.
   "Edit the tension"; if they hold none anymore (e.g. it waited for the
   meeting since), somebody takes it on from one of their roles ("Taken on
   by") and becomes its proposer. Removed from the agenda, it goes back to
-  whoever proposed it before.
+  whoever proposed it before, or stays with whoever took it on when that
+  person can't sign in anymore. A draft of nobody who can still sign in
+  is withdrawn instead.
 - **Elections**: the facilitator runs the election, the secretary's
   "Record the election" saves the person and the end of the term (Facilitator,
   Secretary, Circle Rep and roles elected by policy). The Circle Rep may
