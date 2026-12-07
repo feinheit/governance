@@ -56,6 +56,27 @@ class LeadingFromAboveTest(TestCase):
         text = self.client.get("/export/governance.md?people=1").content.decode()
         self.assertIn("### Bakery\n\n*Role Leads: Bob, Ada (As Circle Lead)*", text)
 
+    def test_meetings_api(self):
+        """The roles an outcome mentions list them too (gov meetings show)"""
+        from django.utils import timezone
+
+        from governance.meetings.models import AgendaItem, Meeting
+
+        meeting = Meeting.objects.create(
+            circle=self.kitchen, kind=Meeting.TACTICAL, started_at=timezone.now()
+        )
+        AgendaItem.objects.create(
+            meeting=meeting,
+            label="Bread",
+            outcome=f"@[Bakery](role:{self.bakery.pk}): more bread",
+        )
+        data = self.client.get(f"/api/meetings/{meeting.pk}/").json()
+        [mentioned] = data["items"][0]["roles"]
+        self.assertEqual(
+            [(lead["name"], lead.get("filled_as")) for lead in mentioned["role_leads"]],
+            [("Bob", None), ("Ada", "lead")],
+        )
+
     def test_circle_browser(self):
         from governance.roles.browser import circle_tree
 

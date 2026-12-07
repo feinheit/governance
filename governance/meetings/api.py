@@ -211,12 +211,14 @@ def meeting(request, pk: int):
     ):
         leads.setdefault(assignment.role_id, []).append(person(assignment.user))
     for role in mentioned.values():
-        if role.pk not in leads:
-            # Nobody assigned: who fills it (1.4.2, 5.3.6)
+        if role.is_circle or role.pk not in leads:
+            # Nobody assigned: who fills it (1.4.2, 5.3.6); a sub-circle
+            # without Circle Lead: those leading it from above, also next to
+            # its Circle Rep (decided 2026-12-04)
             filled = filling_unassigned(role)
-            leads[role.pk] = [
+            leads.setdefault(role.pk, []).extend(
                 person(user) | {"filled_as": filled.core_role} for user in filled
-            ]
+            )
 
     def roles(item):
         ids = dict.fromkeys(int(match[2]) for match in MENTION.finditer(item.outcome))
