@@ -827,6 +827,13 @@ class CLITest(TestCase):
         mine = {role["id"]: role["filled_as"] for role in me["roles"]}
         self.assertEqual((mine[self.cook.pk], mine[waiter.pk]), (None, "lead"))
         self.assertRegex(self.gov("me").output, r"Waiter\s+as Circle Lead")
+        # A sub-circle nobody leads: its Circle Leads propose from it in the
+        # circle (proposer_roles())
+        pantry = Role.objects.create(name="Pantry", circle=self.kitchen, is_circle=True)
+        pantry.create_core_roles()
+        me = json.loads(self.gov("me", "--json").output)
+        mine = {role["id"]: role["filled_as"] for role in me["roles"]}
+        self.assertEqual(mine.get(pantry.pk), "lead")
 
         role = json.loads(self.gov("roles", "show", waiter.pk, "--json").output)
         self.assertEqual(

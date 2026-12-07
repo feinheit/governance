@@ -14,7 +14,7 @@ from ninja.errors import HttpError
 from governance.accounts.api_auth import user_auth
 from governance.accounts.models import APIToken
 from governance.roles.models import Assignment, Role
-from governance.roles.permissions import held_as_circle_lead
+from governance.roles.permissions import held_as_circle_lead, is_circle_lead
 
 
 router = Router(tags=["accounts"])
@@ -45,7 +45,8 @@ class MeOut(Schema):
 @router.get("me/", response=MeOut)
 def me(request):
     """The authenticated user, the access of the token and their roles in
-    the organization's order (depth-first through the circles)"""
+    the organization's order (depth-first through the circles), those
+    filled without being assigned too: every role one proposes from"""
     user = request.user
     circles = {
         circle.pk: index for index, circle in enumerate(Role.objects.depth_first())
@@ -57,6 +58,17 @@ def me(request):
         .filter(user=user, role__archived_on=None)
         .select_related("role__circle")
     ] + [(role, "", role.filled_by.core_role) for role in held_as_circle_lead(user)]
+    # Sub-circles nobody leads: their circle's Circle Leads propose from
+    # them there (``proposer_roles()``)
+    roles += [
+        (circle, "", "lead")
+        for circle in Role.objects
+        .active()
+        .filter(is_circle=True, circle__isnull=False)
+        .exclude(pk__in=Assignment.objects.current().values("role"))
+        .select_related("circle")
+        if is_circle_lead(user, circle.circle)
+    ]
     roles.sort(
         key=lambda r: (circles.get(r[0].circle_id, -1), r[0].position, r[0].name)
     )
