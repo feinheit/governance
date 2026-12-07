@@ -1703,3 +1703,52 @@ class ConcurrentEditTest(TransactionTestCase):
         self.assertEqual(
             (proposal.status, proposal.tension), (Proposal.WITHDRAWN, "No bread")
         )
+
+    def test_api_status_changed_meanwhile(self):
+        """Changing a draft through the API while another request changes
+        its status waits for it and doesn't undo the change, like the forms"""
+        import threading
+
+        from django.db import connection, transaction
+
+        from governance.accounts.models import APIToken
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Assignment.objects.create(role=cook, user=ada)
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            role=cook,
+            tension="No bread",
+            created_at=timezone.now(),
+        )
+        _token, secret = APIToken.create_for(user=ada, title="Script", access="write")
+        locked, done = threading.Event(), threading.Event()
+
+        def other():
+            with transaction.atomic():
+                Proposal.objects.select_for_update().filter(pk=proposal.pk).update(
+                    status=Proposal.WITHDRAWN
+                )
+                locked.set()
+                done.wait(1)  # The request saves meanwhile, or waits
+            connection.close()
+
+        thread = threading.Thread(target=other)
+        thread.start()
+        locked.wait(5)
+        self.client.patch(
+            f"/api/proposals/{proposal.pk}/",
+            {"tension": "No tea"},
+            content_type="application/json",
+            headers={"authorization": f"Bearer {secret}"},
+        )
+        done.set()
+        thread.join()
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, proposal.tension), (Proposal.WITHDRAWN, "No bread")
+        )

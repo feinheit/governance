@@ -307,7 +307,13 @@ def proposal_create(request, data: ProposalIn):
 
 @router.patch("proposals/{int:pk}/", response=ProposalOut)
 def proposal_update(request, pk: int, data: ProposalPatch):
-    proposal = get_object_or_404(Proposal.objects.visible_to(request.user), pk=pk)
+    # Read after a request changing it at the same moment (e.g. bringing it
+    # into a meeting): saving doesn't undo its status, like the forms
+    # (``drafting.editable_proposal()``)
+    proposal = get_object_or_404(
+        Proposal.objects.visible_to(request.user).select_for_update(of=("self",)),
+        pk=pk,
+    )
     if not own_draft(request.user, proposal):
         raise HttpError(403, "Only the proposer changes a draft.")
     if data.role_id is not None:
