@@ -16,7 +16,7 @@ confirmed the list.
 
 If `gov` isn't installed or configured, tell the user to run
 `uv tool install "git+https://github.com/feinheit/governance#subdirectory=cli"`
-and `gov login URL`. Reading is enough, the skill changes nothing in
+and `gov login URL --read`: reading is enough, the skill changes nothing in
 Governance. `gov meetings` needs `gov` 0.26.0 or later:
 `uv tool upgrade governance-cli`.
 

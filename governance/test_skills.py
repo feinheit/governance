@@ -51,6 +51,15 @@ class SkillTest(TestCase):
                             self.assertIn(word, command.commands)
                             command = command.commands[word]
 
+    def test_login_chooses_the_access(self):
+        """`gov login` refuses without --read or --write: the skills and the
+        help say which"""
+        paths = [*SKILLS.glob("*/SKILL.md"), *(settings.BASE_DIR / "docs").glob("*.md")]
+        for path in paths:
+            for login in re.findall(r"`gov login[^`]*`", path.read_text()):
+                with self.subTest(path=path.name, login=login):
+                    self.assertRegex(login, r"--read|--write|--token")
+
     def test_proposal_examples(self):
         """The skill's examples of instructions are what the server takes"""
         text = SKILL.read_text()

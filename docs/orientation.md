@@ -142,7 +142,7 @@ manages tensions in the inboxes and the links, notes, metrics and
 checklist items of roles and circles; its documentation is at `/api/docs`.
 
 The command line tool `gov` uses the API and gets its token by itself
-(`gov login`, confirmed in the browser). It shows circles, roles,
+(`gov login --read` or `--write`, confirmed in the browser). It shows circles, roles,
 proposals and meetings, searches, prepares, publishes and answers
 proposals (`gov proposals publish`, `consent`, `request-meeting`,
 `comment`) and manages tensions, links, notes, metrics and checklist

@@ -11,7 +11,7 @@ rewordings; the user decides which ones become proposals (with the
 
 If `gov` isn't installed or configured, tell the user to run
 `uv tool install "git+https://github.com/feinheit/governance#subdirectory=cli"`
-and `gov login URL`. Reading is enough for the review. `gov constitution`
+and `gov login URL --read`: reading is enough for the review. `gov constitution`
 and `gov roles context` need `gov` 0.10.0 or later: `uv tool upgrade governance-cli`.
 
 ## 1. Read the governance

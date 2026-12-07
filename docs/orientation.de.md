@@ -143,7 +143,7 @@ Links, Notizen, Metriken und Checklisten-Punkte von Rollen und Kreisen; ihre Dok
 unter `/api/docs`.
 
 Das Kommandozeilen-Tool `gov` nutzt die API und holt sich sein Token
-selbst (`gov login`, im Browser bestätigen). Es zeigt Kreise, Rollen,
+selbst (`gov login --read` oder `--write`, im Browser bestätigen). Es zeigt Kreise, Rollen,
 Vorschläge und Meetings, sucht, bereitet Vorschläge vor, veröffentlicht
 und beantwortet sie (`gov proposals publish`, `consent`,
 `request-meeting`, `comment`) und verwaltet Spannungen, Links, Notizen,
