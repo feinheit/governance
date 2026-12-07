@@ -1548,6 +1548,23 @@ Deliberately not modelled:
   role keeps its position there. Done: policies' and notes' texts are
   block quotes in the export, their headings stay inside them (decided
   2026-12-05).
+  Round of 2026-12-07 on GlassFrog's data over time and the exports (its
+  bugs fixed: imported proposals without proposer showed "None" in the
+  meeting's list of others' proposals; decided and done: GlassFrog's
+  links, notes, metrics and checklist items get audit rows (history
+  migration 0006), so changing or deleting them is a change, not an
+  addition; a circle turning back into a role loses its strategy (roles
+  migration 0009); GlassFrog's tactical meetings without a circle aren't
+  ad hoc ones; the API and `gov` say which proposals were adopted in
+  GlassFrog; conflicting proposals without a proposer signing in are
+  withdrawn, not nobody's draft). Checked fine: GlassFrog's proposals'
+  pages and lists after moves, the backfill's IDs into the app's audit
+  rows, the JSON and Markdown exports agree. Its risks, open: saving a
+  role's settings links "@Name" in an imported strategy left unresolved
+  to a role created since; adopted proposals without `decided_at` among
+  the history's days (fine alone, untested mixed); other ways back to a
+  draft (removed from an agenda, following roles) don't check for a
+  proposer signing in yet.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
