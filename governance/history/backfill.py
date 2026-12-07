@@ -198,3 +198,53 @@ def backfill(days):
     for day, data in days:
         backfill.day(day, data)
     return backfill.save()
+
+
+def seed_items():
+    """Insert rows for the links, notes, metrics and checklist items the
+    GlassFrog import created: the import deleted its audit rows and
+    ``backfill()`` writes none for them, so they seemed added when first
+    changed and deleting them wasn't a change. Dated just before GlassFrog's
+    last day (their past before is unknown), with the row before the first
+    change or the current one. Returns GlassFrog's last day, from which on
+    the changes need recomputing, ``None`` without rows from GlassFrog."""
+    from governance.roles.models import OPERATIONAL_MODELS
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT max(created_at) FROM audit_logged_actions WHERE user_name = %s",
+            [USER_NAME],
+        )
+        (at,) = cursor.fetchone()
+        if at is None:
+            return None
+        last_day = timezone.localdate(at)
+        # The end of the day before (the backfill's rows start their day)
+        at = timezone.make_aware(dt.datetime.combine(last_day, dt.time()))
+        at -= dt.timedelta(microseconds=1)
+        for model in OPERATIONAL_MODELS:
+            table = model._meta.db_table
+            cursor.execute(
+                f"""
+                INSERT INTO audit_logged_actions
+                    (table_name, user_name, created_at, action, row_data)
+                SELECT %(table)s, %(user)s, %(at)s, 'I', first.row_data
+                FROM (
+                    SELECT DISTINCT ON (row_data -> 'id') action, row_data
+                    FROM audit_logged_actions
+                    WHERE table_name = %(table)s AND row_data IS NOT NULL
+                    ORDER BY row_data -> 'id', created_at, event_id
+                ) first
+                WHERE first.action <> 'I'
+                UNION ALL
+                SELECT %(table)s, %(user)s, %(at)s, 'I', hstore(item.*)
+                FROM {connection.ops.quote_name(table)} item
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM audit_logged_actions audit
+                    WHERE audit.table_name = %(table)s
+                        AND audit.row_data -> 'id' = item.id::text
+                )
+                """,
+                {"table": table, "user": USER_NAME, "at": at},
+            )
+    return last_day

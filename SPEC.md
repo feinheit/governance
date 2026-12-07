@@ -903,7 +903,11 @@ they had proven themselves (2026-11-15).
 - **Links, notes, metrics and checklist items** are changes too (subject `link`
   etc., `diff_items()`), operational: the history shows them on request
   (right away, `update_today()` on the pages and in the API), the role's
-  page not.
+  page not. Those from GlassFrog have no past: the import deleted its
+  audit rows, so history migration 0006 inserted a row for each just
+  before GlassFrog's last day (`backfill.seed_items()`, the row before
+  its first change in the app), else changing one seemed an addition
+  and deleting it no change (decided 2026-12-07).
 - **Filters** like Workbench's (`governance/filters.py`,
   `generic/_filters.html`, `frontend/filters.js`: GET forms submitting when
   changed). The history is one page (`/history/`, `?role=`): a circle

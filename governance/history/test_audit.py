@@ -433,3 +433,45 @@ class AsOfCorePurposeTest(AuditTestCase):
             f"/roles/{kitchen.roles.get(core_role='lead').pk}/as-of/"
         )
         self.assertEqual(response.context["entry"]["purpose"], "Food")
+
+
+class ImportedItemsTest(AuditTestCase):
+    def test_imported_items_changed_and_removed(self):
+        """Links, notes, metrics and checklist items imported from GlassFrog
+        had no audit rows (the import deleted its own): seeded at the
+        import, changing or deleting them is a change, not an addition"""
+        from governance.history.backfill import backfill, seed_items
+        from governance.history.models import Change
+        from governance.history.update import update_changes
+        from governance.roles.models import Metric
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        soups = Metric.objects.create(role=cook, description="Soups")
+        salads = Metric.objects.create(role=cook, description="Salads")
+        Metric.objects.create(role=cook, description="Desserts")
+        yesterday = timezone.localdate() - dt.timedelta(days=1)
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM audit_logged_actions")  # The import's rows
+        backfill([(yesterday, structure_from_database(yesterday))])
+
+        soups.description = "Soups per day"
+        soups.save()
+        salads.delete()
+        self.assertEqual(seed_items(), yesterday)
+        update_changes()
+        # Not on GlassFrog's last day either, the import (the migration
+        # recomputes from it)
+        update_changes(since=yesterday)
+        self.assertEqual(
+            sorted(
+                Change.objects.filter(subject="metric").values_list(
+                    "action", "old", "new"
+                )
+            ),
+            [("changed", "Soups", "Soups per day"), ("removed", "Salads", "")],
+        )
+        self.assertEqual(
+            sorted(item["text"] for item in structure_on(yesterday)["items"].values()),
+            ["Desserts", "Salads", "Soups"],
+        )
