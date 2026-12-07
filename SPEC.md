@@ -1567,7 +1567,28 @@ Deliberately not modelled:
   to a role created since; adopted proposals without `decided_at` among
   the history's days (fine alone, untested mixed); other ways back to a
   draft (removed from an agenda, following roles) don't check for a
-  proposer signing in yet.
+  proposer signing in yet (checked in the next round: removal didn't,
+  fixed; following needs the proposer's roles, fine).
+  Round of 2026-12-07 on `gov`, its skills and the help (its bugs fixed:
+  the history was a server error with an adopted proposal without
+  `decided_at` next to others, the review and tactical skills and the
+  help said `gov login` without the access it requires, changing a draft
+  through the API could undo a status changed at the same moment (now
+  locked like the forms), the mails' help listed wrong triggers and
+  recipients, the tactical meeting's steps and smaller claims; decided
+  and done: a proposal removed from an agenda isn't the draft of somebody
+  who can't sign in anymore, it's withdrawn or stays with whoever took it
+  on, without a mail, like the other proposals withdrawn for that; the
+  API's roles mentioned in outcomes list those leading a sub-circle from
+  above next to its Rep; `gov me` lists the sub-circles nobody leads,
+  which the Circle Leads propose from; decided: saving a circle's
+  settings or an item links "@Name" in its texts against today's roles,
+  also when the text didn't change). Left: the members' overview calls
+  its hollow dot "Circle Leads" also for the Facilitator or Secretary
+  standing in (5.3.6); `gov proposals consent` says "Responded" when
+  taking a request back withdrew the proposal; publishing or updating a
+  draft changed meanwhile answers a plain 404 or "Only the proposer
+  changes a draft".
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
