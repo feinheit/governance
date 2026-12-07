@@ -1257,3 +1257,30 @@ class ProcessingTest(TestCase):
         response = self.client.get(self.meeting.get_absolute_url())
         self.assertContains(response, "Concerns from the async process")
         self.assertContains(response, "Too bossy")
+
+
+class ProposalWithoutProposerTest(TestCase):
+    def test_others_proposals_without_proposer(self):
+        """Proposals imported from GlassFrog may have no proposer: the
+        meeting's list of others' proposals doesn't say "None" """
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=kitchen.roles.get(core_role="secretary"), user=bob
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=bob,
+        )
+        Proposal.objects.create(
+            circle=kitchen,
+            tension="Imported tension",
+            status=Proposal.IN_MEETING,
+            created_at=timezone.now(),
+        )
+        self.client.force_login(bob)
+        response = self.client.get(meeting.get_absolute_url())
+        self.assertContains(response, "Imported tension (waiting for a meeting)")
