@@ -1001,3 +1001,31 @@ class FormerCircleTest(TestCase):
         self.assertContains(response, baker.get_absolute_url())
         self.assertContains(response, oven.get_absolute_url())
         self.assertNotContains(response, "Becker")
+
+
+class WithoutDecidedAtTest(TestCase):
+    def test_adopted_without_decided_at(self):
+        """Proposals adopted (in GlassFrog) without the moment, next to
+        others: the history lists the others, no server error"""
+        from django.utils import timezone
+
+        from governance.accounts.models import User
+        from governance.proposals.models import Proposal
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        for tension, decided_at in [
+            ("Old one", None),
+            ("New one", dt.datetime(2026, 1, 2, 10, tzinfo=dt.UTC)),
+        ]:
+            Proposal.objects.create(
+                circle=kitchen,
+                tension=tension,
+                status=Proposal.ADOPTED,
+                created_at=timezone.now(),
+                decided_at=decided_at,
+            )
+        self.client.force_login(ada)
+        for url in ["/history/", f"/history/?role={kitchen.pk}"]:
+            with self.subTest(url=url):
+                self.assertContains(self.client.get(url), "New one")

@@ -292,9 +292,10 @@ def history(request):
     changes = filtered(Change.objects.select_related("role", "policy"), filters)
     # The days of changes and of adopted proposals (local days), e.g. one
     # with elections only, whose changes are hidden
-    adopted = Proposal.objects.filter(status=Proposal.ADOPTED).annotate(
-        day=TruncDate("decided_at", tzinfo=timezone.get_current_timezone())
-    )
+    # (GlassFrog's adopted without the moment have no day)
+    adopted = Proposal.objects.filter(
+        status=Proposal.ADOPTED, decided_at__isnull=False
+    ).annotate(day=TruncDate("decided_at", tzinfo=timezone.get_current_timezone()))
     subject = None
     if role_id := filters.get("role"):
         subject = role = get_object_or_404(Role, pk=role_id)
