@@ -227,6 +227,24 @@ class CLITest(TestCase):
             "No proposals.", self.gov("proposals", "--status", "adopted").output
         )
 
+    def test_adopted_in_glassfrog(self):
+        """Proposals adopted in GlassFrog say so: their instructions use
+        GlassFrog's IDs, not the tool's"""
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            tension="Old times",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+            decided_at=timezone.now(),
+            glassfrog_id=42,
+            adopted_in_glassfrog=True,
+            instructions=[{"op": "remove", "path": "/roles/123456"}],
+        )
+        result = self.gov("proposals", "show", proposal.pk, "--json")
+        self.assertTrue(json.loads(result.output)["adopted_in_glassfrog"])
+        result = self.gov("proposals", "show", proposal.pk)
+        self.assertIn("Adopted in GlassFrog", result.output)
+
     def test_plain_mentions(self):
         """ "@Name" without the autocomplete becomes a mention, in the tension
         and in the texts of the changes, not in names"""

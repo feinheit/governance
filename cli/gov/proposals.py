@@ -65,6 +65,13 @@ def echo_proposal(proposal):
                 _adopted_on(proposal) if proposal["status"] == "published" else "",
             ),
             ("Decided", _day(proposal["decided_at"])),
+            # Its instructions use GlassFrog's IDs (older servers don't say)
+            (
+                "Adopted in GlassFrog",
+                "yes, the instructions use GlassFrog's IDs"
+                if proposal.get("adopted_in_glassfrog")
+                else "",
+            ),
             ("URL", proposal["url"]),
         ],
         url=proposal["url"],

@@ -107,6 +107,8 @@ class ProposalOut(Schema):
     # The day the hourly task adopts it, like the pages show it
     adopted_on: str | None
     decided_at: str | None
+    # Adopted in GlassFrog: its instructions and names use GlassFrog's IDs
+    adopted_in_glassfrog: bool
     # Its copy adopted unchanged in a meeting (status withdrawn, shown as
     # adopted): the proposal adopted
     adopted_as: int | None
@@ -172,6 +174,7 @@ def out(request, proposal):
         "deadline": _iso(proposal.deadline),
         "adopted_on": proposal.adopted_on and proposal.adopted_on.isoformat(),
         "decided_at": _iso(proposal.decided_at),
+        "adopted_in_glassfrog": proposal.adopted_in_glassfrog,
         "adopted_as": getattr(proposal.adopted_as, "pk", None),
         "copied_from": proposal.copied_from_id,
         "copies": list(

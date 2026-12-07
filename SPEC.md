@@ -221,7 +221,7 @@ the tension; GlassFrog's have none), `tension`, `instructions`
 when adopting, decided 2026-11-29), `status`, `published_at`,
 `deadline`, `decided_at`, `meeting`, `glassfrog_id`,
 `adopted_in_glassfrog` (its instructions keep GlassFrog's IDs, set when
-imported). No kind: the
+imported; the API and `gov proposals show` say so). No kind: the
 policies of domains are recorded as adopted proposals (titled by what
 they change), spelling goes through governance (decided 2026-11-08).
 
