@@ -769,7 +769,9 @@ with), and are
 on the agenda of a governance meeting when it starts (like GlassFrog: one
 plain item per role, "Election: Secretary", owned by the Facilitator or who
 stands in, `AgendaItem.role`; processing it shows the election's form
-beside the agenda, recording completes it; those running the meeting
+beside the agenda, recording completes it, not "Done" (decided
+2026-12-08: an election not held is removed from the agenda or left
+open, a due one is on the next meeting's agenda again); those running the meeting
 add other elections with "Add election", also one recorded already to
 correct it (its form starts from the result recorded), decided
 2026-12-08: an election can always be held again, whatever the earlier
@@ -1628,8 +1630,8 @@ Deliberately not modelled:
   reopening its item (elections can always be held again), its form
   starts from the result recorded; the API's agenda items have
   `is_election` and `role_id`, `gov`'s text shows the label like
-  before). Left: "Done" on an election item records nothing (the
-  election wasn't held); an election item of a role archived in the
+  before; "Done" on an election item recorded nothing and looked held,
+  now it isn't offered, decided). Left: an election item of a role archived in the
   meeting reads "Election: Name" without saying so; a role elected by
   policy which the meeting moves away or turns into a circle isn't
   elected in it anymore (like before).

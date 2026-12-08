@@ -150,7 +150,10 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Secretary", in der Sprache aller, die sie lesen, mit dem aktuellen
   Namen der Rolle), eingebracht von Facilitator. Beim Bearbeiten des
   Agendapunkts steht das Formular der Wahl neben der Agenda, "Wahl
-  festhalten" schliesst ihn ab (er wird kein Vorschlag). "Wahl
+  festhalten" schliesst ihn ab (er wird kein Vorschlag und ist nicht
+  "Erledigt"; eine Wahl, die nicht stattfindet, wird von der Agenda
+  entfernt oder bleibt offen, fällige sind auf der Agenda des nächsten
+  Meetings wieder dabei). "Wahl
   hinzufügen" unter der Agenda setzt weitere darauf, z.B. vor dem Ende
   einer Amtszeit (wer das Meeting leitet), auch eine schon festgehaltene,
   um sie zu korrigieren (ihr Formular beginnt mit dem Ergebnis). Die Karte "Wahlen" listet die festgehaltenen.

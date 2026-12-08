@@ -25,7 +25,12 @@ from governance.meetings.access import (
     can_take_over,
 )
 from governance.meetings.activity import end_inactive_meetings, end_meeting
-from governance.meetings.elections import ElectionForm, due_elections, elected_roles
+from governance.meetings.elections import (
+    ElectionForm,
+    due_elections,
+    elected_roles,
+    records_election,
+)
 from governance.meetings.models import (
     STEP_CHOICES,
     TACTICAL_STEP_CHOICES,
@@ -235,17 +240,15 @@ def current_context(request, meeting):
         "current_tension": Tension.objects.filter(agenda_item=item).first(),
     }
     if (
-        item.is_election
-        and item.role
-        and meeting.kind == Meeting.GOVERNANCE
-        and meeting.is_running
+        meeting.is_running
         and can_run(request.user, meeting)
+        and records_election(meeting, item)
     ):
         # Recorded right there, which completes the item; not a role moved,
         # removed or turned into a circle meanwhile, "Done" closes it
-        form = ElectionForm(meeting=meeting, role=item.role, auto_id="current_%s")
-        if form.fields["role"].queryset.filter(pk=item.role_id).exists():
-            context["current_election_form"] = form
+        context["current_election_form"] = ElectionForm(
+            meeting=meeting, role=item.role, auto_id="current_%s"
+        )
     if proposal := item.proposal:
         changes = annotate_changes(proposal)
         context |= {

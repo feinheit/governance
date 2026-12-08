@@ -152,7 +152,9 @@ circle.
   Secretary", in each reader's language with the role's current name),
   owned by the facilitator. Processing the item shows the election's
   form beside the agenda, "Record the election" completes the item (it
-  doesn't become a proposal). "Add election" below the agenda puts
+  doesn't become a proposal, nor is it "Done"; an election not held is
+  removed from the agenda or left open, due ones are on the next
+  meeting's agenda again). "Add election" below the agenda puts
   others on it, e.g. before a term ends (those running the meeting),
   also one recorded already to correct it (its form starts from the
   result). The Elections card lists

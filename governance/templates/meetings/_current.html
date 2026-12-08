@@ -6,7 +6,8 @@
       {# Attendees read the proposal themselves #}
       <a class="small" href="{{ current.proposal.get_absolute_url }}">{% translate "Open the proposal" %}</a>
     {% endif %}
-    {% if can_run %}
+    {% if can_run and not current_election_form %}
+      {# An election is completed by recording it; skipped, it's removed from the agenda or left open #}
       <form method="post" action="{% url 'item_complete' current.pk %}">
         {% csrf_token %}
         <button type="submit" class="btn btn-sm btn-quiet">

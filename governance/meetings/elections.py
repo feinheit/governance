@@ -47,6 +47,18 @@ def elected_roles(circles):
     )
 
 
+def records_election(meeting, item):
+    """Whether the meeting records the item's election beside the agenda,
+    which completes it ("Done" doesn't, decided 2026-12-08): not when its
+    role was moved, removed or turned into a circle meanwhile"""
+    return (
+        item.is_election
+        and item.role_id is not None
+        and meeting.kind == Meeting.GOVERNANCE
+        and elected_roles([meeting.circle]).filter(pk=item.role_id).exists()
+    )
+
+
 @transaction.atomic
 def record_election(meeting, role, user, term_ends_on):
     """The elected person holds the role until the term ends, nobody (the

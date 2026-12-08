@@ -170,6 +170,12 @@ class ElectionsTest(TestCase):
             f'<input type="hidden" name="role" value="{self.secretary.pk}"',
         )
         self.assertContains(response, 'id="current_user"')
+        # Recorded, not just done (skipped: removed from the agenda)
+        self.assertNotContains(response, f"/agenda/{item.pk}/complete/")
+        self.assertContains(response, f"/agenda/{item.pk}/remove/")
+        self.client.post(f"/agenda/{item.pk}/complete/")
+        item.refresh_from_db()
+        self.assertFalse(item.is_completed)
         self.client.post(
             f"/meetings/{self.meeting.pk}/elections/",
             {
@@ -206,6 +212,9 @@ class ElectionsTest(TestCase):
         self.assertNotContains(response, 'id="current_user"')
         self.assertNotContains(response, "Record the election")
         self.assertContains(response, "elected in this meeting anymore")
+        self.client.post(f"/agenda/{item.pk}/complete/")
+        item.refresh_from_db()
+        self.assertTrue(item.is_completed)
 
     def test_election_added_to_the_agenda(self):
         """Those running the meeting put an election on the agenda which

@@ -17,6 +17,7 @@ from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from governance.meetings.access import autosaving, can_run
+from governance.meetings.elections import records_election
 from governance.meetings.models import STEP_CHOICES, AgendaItem, Meeting, Tension
 from governance.proposals.instructions import ProposalError, adopt, problems
 from governance.proposals.models import Proposal
@@ -81,7 +82,10 @@ def item_reopen(request, pk):
 @require_POST
 def item_complete(request, pk):
     item = running_item(request, pk)
-    item.complete()
+    if not records_election(item.meeting, item):
+        # An election is recorded, or skipped: removed from the agenda or
+        # left open, the next item processed (decided 2026-12-08)
+        item.complete()
     return redirect(item.meeting)
 
 
