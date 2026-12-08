@@ -1599,7 +1599,8 @@ Deliberately not modelled:
   `AgendaItem.role`, meetings migration 0012); decided and done: election
   items don't offer capturing a proposal, show the election's form beside
   the agenda while processed and are completed by recording it (the
-  meeting's updates wait for a changed election form), a proposal discarded after
+  meeting's updates wait for a changed election form), those running
+  the meeting add elections not due (yet) to the agenda, a proposal discarded after
   somebody took it on is drafted again by who proposed it before too,
   adopting failing in the meeting lists the proposal's conflicts next to
   the proposer's missing role; decided: tensions left in a role's own

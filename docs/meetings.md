@@ -152,8 +152,9 @@ circle.
   Secretary", in each reader's language with the role's current name),
   owned by the facilitator. Processing the item shows the election's
   form beside the agenda, "Record the election" completes the item (it
-  doesn't become a proposal). Other elections, e.g. of roles elected by
-  policy, go through the Elections card.
+  doesn't become a proposal). "Add election" below the agenda puts
+  others on it, e.g. before a term ends (those running the meeting); the
+  Elections card records any election too.
 
 ## Tactical meeting
 

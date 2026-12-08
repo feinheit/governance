@@ -193,6 +193,24 @@
                   </button>
                 </form>
               {% endif %}
+              {% if electable_roles %}
+                {# Elections not due yet, those running the meeting #}
+                <form method="post" action="{% url 'agenda_add' meeting.pk %}" class="d-flex gap-1 mt-2">
+                  {% csrf_token %}
+                  <select
+                    name="election"
+                    class="form-select form-select-sm"
+                    aria-label="{% translate 'Election' %}"
+                    required
+                  >
+                    <option value="">{% translate "Election" %} …</option>
+                    {% for role in electable_roles %}<option value="{{ role.pk }}">{{ role }}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-quiet text-nowrap">
+                    {% translate "Add election" %}
+                  </button>
+                </form>
+              {% endif %}
             </div>
           {% endif %}
         </section>

@@ -181,6 +181,36 @@ class ElectionsTest(TestCase):
             (True, False, None),
         )
 
+    def test_election_added_to_the_agenda(self):
+        """Those running the meeting put an election on the agenda which
+        isn't due (yet), e.g. before the term ends; the Facilitator's"""
+        self.client.force_login(self.ada)  # The secretary
+        url = f"/meetings/{self.meeting.pk}/agenda/add/"
+        response = self.client.get(self.meeting.get_absolute_url())
+        self.assertContains(response, "Add election")
+        self.client.post(url, {"election": self.facilitator.pk})
+        item = self.meeting.agenda_items.get()
+        self.assertEqual(
+            (str(item), item.role, item.is_election, item.owner),
+            ("Election: Facilitator", self.facilitator, True, self.bob),
+        )
+        # Not twice
+        response = self.client.post(url, {"election": self.facilitator.pk}, follow=True)
+        self.assertContains(response, "The election can&#x27;t be added anymore.")
+        self.assertEqual(self.meeting.agenda_items.count(), 1)
+        # Other members add tensions and their proposals, not elections
+        eve = User.objects.create_user("eve@example.com", full_name="Eve")
+        Assignment.objects.create(
+            role=Role.objects.create(name="Cook", circle=self.kitchen), user=eve
+        )
+        self.client.force_login(eve)
+        self.assertNotContains(
+            self.client.get(self.meeting.get_absolute_url()), "Add election"
+        )
+        self.assertEqual(
+            self.client.post(url, {"election": self.secretary.pk}).status_code, 403
+        )
+
     def test_nobody_as_circle_rep(self):
         """The circle decides to go without a Circle Rep: the Rep's assignment
         ends, nothing is due anymore; other elected roles need somebody"""

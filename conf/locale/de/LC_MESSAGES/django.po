@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:02+0100\n"
+"POT-Creation-Date: 2026-12-08 16:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -850,6 +850,10 @@ msgstr "Meeting beenden"
 msgid "The proposal has changed meanwhile."
 msgstr "Der Vorschlag hat sich inzwischen geändert."
 
+#: governance/meetings/views.py
+msgid "The election can't be added anymore."
+msgstr "Die Wahl lässt sich nicht mehr hinzufügen."
+
 #: governance/notifications/apps.py
 msgid "notifications"
 msgstr "Benachrichtigungen"
@@ -1057,6 +1061,7 @@ msgid "Domain"
 msgstr "Domain"
 
 #: governance/proposals/describe.py governance/templates/meetings/_outputs.html
+#: governance/templates/meetings/meeting_detail.html
 msgid "Election"
 msgstr "Wahl"
 
@@ -2693,6 +2698,11 @@ msgid "Adopt"
 msgstr "Annehmen"
 
 #: governance/templates/meetings/_current.html
+#: governance/templates/meetings/meeting_detail.html
+msgid "Record the election"
+msgstr "Wahl festhalten"
+
+#: governance/templates/meetings/_current.html
 msgid "An election: “Record the election” records it and completes the item."
 msgstr "Eine Wahl: „Wahl festhalten“ hält sie fest und schliesst den Agendapunkt ab."
 
@@ -2977,6 +2987,10 @@ msgid "Add proposal"
 msgstr "Vorschlag hinzufügen"
 
 #: governance/templates/meetings/meeting_detail.html
+msgid "Add election"
+msgstr "Wahl hinzufügen"
+
+#: governance/templates/meetings/meeting_detail.html
 msgid "Invited roles"
 msgstr "Eingeladene Rollen"
 
@@ -2989,10 +3003,6 @@ msgstr "Nicht erfasst."
 #: governance/templates/notifications/meeting_ended.txt
 msgid "Elections"
 msgstr "Wahlen"
-
-#: governance/templates/meetings/meeting_detail.html
-msgid "Record the election"
-msgstr "Wahl festhalten"
 
 #: governance/templates/meetings/meeting_detail.html
 msgid "Paused: the meeting doesn't update while you type or have something open. It continues when you're done."

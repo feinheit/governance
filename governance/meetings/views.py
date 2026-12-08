@@ -25,7 +25,7 @@ from governance.meetings.access import (
     can_take_over,
 )
 from governance.meetings.activity import end_inactive_meetings, end_meeting
-from governance.meetings.elections import ElectionForm, due_elections
+from governance.meetings.elections import ElectionForm, due_elections, elected_roles
 from governance.meetings.models import (
     STEP_CHOICES,
     TACTICAL_STEP_CHOICES,
@@ -360,17 +360,24 @@ def meeting_create(request, pk):
         # (or who stands in), who holds them; the election itself is recorded
         # in the Elections card
         roles = dict.fromkeys(role for role, _assignment in due_elections([circle]))
-        owner = stand_ins(circle, [FACILITATOR, SECRETARY]).order_by("pk").first()
         for position, role in enumerate(roles, start=1):
-            AgendaItem.objects.create(
-                meeting=meeting,
-                position=position,
-                owner=owner,
-                label=gettext("Election: %(role)s") % {"role": role.name},
-                is_election=True,
-                role=role,
-            )
+            add_election(meeting, role, position)
     return redirect(meeting)
+
+
+def add_election(meeting, role, position):
+    """An election on the agenda, owned by the Facilitator (or who stands
+    in), who holds it; recorded beside the agenda when processed"""
+    return AgendaItem.objects.create(
+        meeting=meeting,
+        position=position,
+        owner=stand_ins(meeting.circle, [FACILITATOR, SECRETARY])
+        .order_by("pk")
+        .first(),
+        label=gettext("Election: %(role)s") % {"role": role.name},
+        is_election=True,
+        role=role,
+    )
 
 
 def callable_roles():
@@ -722,6 +729,16 @@ def agenda_context(request, meeting):
         context["others_proposals"] = [
             p for p in addable if p.proposer_id != request.user.pk
         ]
+        if runs:
+            # Elections not due yet, e.g. before a term ends, or roles
+            # elected by policy: those running it put them on the agenda
+            context["electable_roles"] = elected_roles([circle]).exclude(
+                pk__in=[
+                    item.role_id
+                    for item in items
+                    if item.is_election and not item.is_completed
+                ]
+            )
     return context
 
 
@@ -799,6 +816,14 @@ def agenda_add(request, pk):
             proposal_status=status,
             label=Truncator(str(proposal)).chars(500),
         )
+    elif role_id := request.POST.get("election"):
+        if "electable_roles" not in context:
+            raise PermissionDenied
+        if role := context["electable_roles"].filter(pk=role_id).first():
+            add_election(meeting, role, position)
+        else:
+            # On the agenda or archived since the page offered it
+            messages.error(request, gettext("The election can't be added anymore."))
     elif label := request.POST.get("label", "").strip():
         label, owner = owner_from_label(meeting, label)
         AgendaItem.objects.create(
