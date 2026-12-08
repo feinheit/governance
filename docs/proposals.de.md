@@ -45,10 +45,12 @@ entfernt sie.
 
 Rollen in einer Rolle hinzuzufügen macht sie zum Kreis; wer sie hat, schlägt das selbst vor. Policies kommen erst danach: Eine Rolle legt die
 Policies für ihre Domains auf ihrer Seite fest. Ein Kreis ohne eigene Rollen wird beim Annehmen
-wieder zur Rolle, oder, wenn das eigene Meeting des Kreises seine letzten
-Rollen entfernt hat, wenn dieses Meeting endet (nach dem
-Check-out); seine Policies werden archiviert, ausser derselbe
-Vorschlag verschiebt sie nach oben (der Entwurf zeigt das), seine
+wieder zur Rolle, oder, wenn er seine letzten Rollen verloren hat,
+während sein eigenes Meeting läuft, wenn dieses Meeting endet (nach dem
+Check-out), ausser es fügt eine Rolle hinzu; seine Policies werden
+archiviert, ausser derselbe Vorschlag verschiebt sie nach oben (der
+Entwurf zeigt das, wie Vorschläge, die ihm vor dem Ende seines Meetings
+Policies hinzufügen), seine
 Strategie entfällt (die Geschichte behält sie). Wird ein
 Kreis entfernt oder wieder zur Rolle, werden seine offenen Vorschläge
 zurückgezogen, das laufende Meeting eines entfernten Kreises endet;

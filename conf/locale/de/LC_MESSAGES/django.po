@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:23+0100\n"
+"POT-Creation-Date: 2026-12-08 22:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3388,8 +3388,8 @@ msgstr "Vorher"
 
 #: governance/templates/proposals/_consequences.html
 #, python-format
-msgid "%(circle)s loses its last roles: it turns back into a role when the meeting ends, its Facilitator, Secretary and Circle Rep and their terms end."
-msgstr "%(circle)s verliert seine letzten Rollen: Der Kreis wird wieder zu einer Rolle, wenn das Meeting endet, seine Rollen Facilitator, Secretary und Circle Rep und ihre Amtszeiten enden."
+msgid "%(circle)s loses its last roles: it turns back into a role when its meeting ends, its Facilitator, Secretary and Circle Rep and their terms end."
+msgstr "%(circle)s verliert seine letzten Rollen: Der Kreis wird wieder zu einer Rolle, wenn sein Meeting endet, seine Rollen Facilitator, Secretary und Circle Rep und ihre Amtszeiten enden."
 
 #: governance/templates/proposals/_consequences.html
 #, python-format
@@ -3400,6 +3400,11 @@ msgstr "%(circle)s verliert seine letzten Rollen: Wird der Vorschlag angenommen,
 #, python-format
 msgid "Its policies are archived: %(policies)s."
 msgstr "Seine Policies werden archiviert: %(policies)s."
+
+#: governance/templates/proposals/_consequences.html
+#, python-format
+msgid "%(circle)s has no roles of its own anymore: it turns back into a role when its meeting ends, unless that meeting adds a role, and its policies are archived then: %(policies)s."
+msgstr "%(circle)s hat keine eigenen Rollen mehr: Der Kreis wird wieder zu einer Rolle, wenn sein Meeting endet, ausser es fügt eine Rolle hinzu, und seine Policies werden dann archiviert: %(policies)s."
 
 #: governance/templates/proposals/_consequences.html
 #, python-format

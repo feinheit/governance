@@ -383,7 +383,10 @@ accountabilities and domains through its own governance (1.3.3).
   policies without a domain are archived (a role only has policies for
   its domains, 1.3.2; the same proposal may move them up), those for its
   domains stay the role's, its Role Leads change them again. Drafts say so beforehand, the
-  adopted proposal records the steps. A role made a circle on purpose
+  adopted proposal records the steps. Proposals adding or moving
+  policies into a circle waiting for its meeting's end to turn back say
+  that they're archived then (`Applier.turning_back`, decided
+  2026-12-08: a warning, the meeting may still add a role). A role made a circle on purpose
   (without roles yet) stays one, also when its first meetings end
   without adding any: only a proposal emptying it turns it back.
 

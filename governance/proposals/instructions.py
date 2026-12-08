@@ -115,6 +115,10 @@ class Applier:
         # Those with a meeting of their own running turn back when it ends
         # (revert_after_meeting()), after its closing round
         self.deferred = []
+        # Circles getting policies: turning back when their meeting ends
+        # (emptied before), they're archived then (``turning_back``)
+        self.grown = set()
+        self.turning_back = []
         # Roles and circles removed, also those inside removed circles
         self.removed = []
         self.removed_directly = []  # By the proposal's instructions
@@ -313,6 +317,7 @@ class Applier:
                     return
                 obj = Policy.objects.create(role=self.circle, title="")
                 self.policies.add(obj)
+                self.grown.add(self.circle)
             self.created[f"{kind}/{key}"] = obj
         elif op == "remove":
             if (obj := self.get(kind, key)) is not None:
@@ -551,6 +556,7 @@ class Applier:
             old = obj.role
             obj.role = target
             obj.save(update_fields=["role"])
+            self.grown.add(target)
             follow_mentions([(obj, "body")], old, target)
 
     def unsupported(self, path):
@@ -682,6 +688,18 @@ class Applier:
                 continue
             self.convert(circle, to_circle=False)
             self.reverted.append(circle)
+        for circle in self.grown - self.shrunk:
+            # Emptied by an earlier proposal while its meeting runs: the
+            # policies are archived when it ends, unless it adds a role
+            circle.refresh_from_db()
+            if (
+                is_empty_circle(circle)
+                and Meeting.objects.filter(circle=circle).running().exists()
+            ):
+                circle.archived_policies = list(
+                    circle.policies.active().filter(domain=None).order_by("title")
+                )
+                self.turning_back.append(circle)
         for role in self.converted:
             sync_circle_role_leads(role, self.day)
         # E.g. a circle without a Circle Lead of its own moved under one its
@@ -977,6 +995,7 @@ def consequences(proposal):
     except Rollback:
         return {
             "reverting": [*applier.reverted, *applier.deferred],
+            "turning_back": applier.turning_back,
             "reps": applier.ended_reps,
             "policies": policies,
             "roles": sorted(

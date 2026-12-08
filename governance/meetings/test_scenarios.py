@@ -368,7 +368,7 @@ class CircleEndsItselfScenarioTest(TestCase):
         self.client.force_login(ada)
         response = self.client.get(meeting.get_absolute_url())
         self.assertContains(response, "Bakery loses its last roles")
-        self.assertContains(response, "when the meeting ends")
+        self.assertContains(response, "when its meeting ends")
         self.client.force_login(bob)
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.post(f"/agenda/{item.pk}/adopt/", follow=True)
@@ -571,6 +571,85 @@ class RoleMeetingScenarioTest(TestCase):
 
 
 class CircleEmptiedFromAboveScenarioTest(TestCase):
+    def test_policies_into_a_circle_turning_back(self):
+        """The kitchen moved the bakery's last role out while the bakery's
+        meeting runs: proposals adding policies there before it ends say
+        that they're archived when the bakery turns back"""
+        from governance.proposals.instructions import consequences
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        baker = Role.objects.create(name="Baker", circle=bakery)
+        meeting = Meeting.objects.create(
+            circle=bakery, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        adopt(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=ada,
+                tension="Bread",
+                status=Proposal.PUBLISHED,
+                instructions=[
+                    {
+                        "op": "move",
+                        "from": f"/circles/{bakery.pk}/roles/{baker.pk}",
+                        "path": f"/roles/{baker.pk}",
+                    }
+                ],
+                created_at=timezone.now(),
+            )
+        )
+        flour = Policy.objects.create(role=kitchen, title="Flour", body="Dry")
+        into_bakery = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Flour",
+            status=Proposal.PUBLISHED,
+            instructions=[
+                {
+                    "op": "move",
+                    "path": f"/roles/{bakery.pk}/supporting_circle/policies/{flour.pk}",
+                    "from": f"/policies/{flour.pk}",
+                }
+            ],
+            created_at=timezone.now(),
+        )
+        self.assertEqual(
+            [
+                (circle, circle.archived_policies)
+                for circle in consequences(into_bakery)["turning_back"]
+            ],
+            [(bakery, [flour])],
+        )
+        # The bakery's own meeting adding one, also on the page
+        noise = Proposal.objects.create(
+            circle=bakery,
+            proposer=ada,
+            tension="Noise",
+            status=Proposal.IN_MEETING,
+            meeting=meeting,
+            instructions=[
+                {"op": "add", "path": "/policies/n1"},
+                {"op": "add", "path": "/policies/n1/title", "value": "Noise"},
+            ],
+            created_at=timezone.now(),
+        )
+        meeting.current_item = AgendaItem.objects.create(
+            meeting=meeting, proposal=noise, label="Noise"
+        )
+        meeting.step = meeting.processing_step
+        meeting.save()
+        self.client.force_login(ada)
+        self.assertContains(
+            self.client.get(meeting.get_absolute_url()),
+            "Bakery has no roles of its own anymore: it turns back into a role"
+            " when its meeting ends, unless that meeting adds a role, and its"
+            " policies are archived then: Noise.",
+        )
+
     def test_super_circle_moves_the_last_role_out(self):
         """The kitchen moves the bakery's last role out while the bakery's
         meeting runs: the bakery turns back into a role when its meeting

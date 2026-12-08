@@ -43,10 +43,11 @@ domain has a field of its own, "Add another accountability" adds one;
 Adding roles inside a role makes it a circle; its Role Leads propose that
 themselves. Policies come only after that: a role sets the policies for
 its domains on its page. A circle without roles of its own turns back into a role when
-the proposal is adopted, or, when the circle's own meeting removed its
-last roles, when that meeting ends (after its closing round); its
-policies are archived unless the same proposal moves them up (the draft
-says so), its strategy goes (the history keeps it). A circle removed or turned back into a role takes its open
+the proposal is adopted, or, when it lost its last roles while its own
+meeting runs, when that meeting ends (after its closing round), unless
+the meeting adds a role; its policies are archived unless the same
+proposal moves them up (the draft says so, like proposals adding
+policies to it before its meeting ends), its strategy goes (the history keeps it). A circle removed or turned back into a role takes its open
 proposals with it (they're withdrawn), a removed circle's running
 meeting ends; so does a removed role with the proposals for inside it.
 Removing a domain, a role or a circle archives their policies, the
