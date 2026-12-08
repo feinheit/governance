@@ -112,7 +112,8 @@ circle.
   it, in the meeting: while it runs, the proposal's page points there,
   and the agenda leads to the proposals' pages only for the others.
   "Discard" withdraws it (e.g. it isn't valid, or its proposer is
-  gone); its proposer may "Draft again" on the proposal's page. "Done"
+  gone); its proposer may "Draft again" on the proposal's page, after
+  somebody took it on in the meeting also who proposed it before. "Done"
   without adopting or discarding keeps it waiting for the next meeting
   (three months, then it's its proposer's draft again).
 - **Objections** aren't recorded: the facilitator asks for them in the

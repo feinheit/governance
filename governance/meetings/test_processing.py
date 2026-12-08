@@ -1131,6 +1131,40 @@ class ProcessingTest(TestCase):
             403,
         )
 
+    def test_discarded_after_somebody_took_it_on(self):
+        """Discarded after somebody took it on in the meeting: both draft it
+        again, each a draft of their own (decided 2026-12-08); the earlier
+        proposer without role, they choose one when publishing"""
+        Assignment.objects.filter(user=self.eve).update(ends_on=timezone.localdate())
+        self.client.force_login(self.bob)  # The secretary
+        facilitator = self.kitchen.roles.get(core_role="facilitator")
+        self.client.post(
+            f"/proposals/{self.proposal.pk}/tension/",
+            {"sponsor": f"{facilitator.pk}-{self.ada.pk}", "tension": "Better name"},
+        )
+        self.client.post(f"/agenda/{self.item.pk}/process/")
+        self.client.post(f"/agenda/{self.item.pk}/discard/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, self.proposal.proposer, self.proposal.taken_on_from),
+            (Proposal.WITHDRAWN, self.ada, self.eve),
+        )
+        for user, role in [(self.eve, None), (self.ada, facilitator)]:
+            self.client.force_login(user)
+            response = self.client.get(self.proposal.get_absolute_url())
+            self.assertContains(response, "Draft again")
+            self.client.post(f"/proposals/{self.proposal.pk}/draft-again/")
+            draft = Proposal.objects.latest("pk")
+            self.assertEqual(
+                (draft.status, draft.proposer, draft.role, draft.taken_on_from),
+                (Proposal.DRAFT, user, role, None),
+            )
+        self.client.force_login(self.bob)
+        self.assertEqual(
+            self.client.post(f"/proposals/{self.proposal.pk}/draft-again/").status_code,
+            403,
+        )
+
     def test_tension(self):
         item = AgendaItem.objects.create(
             meeting=self.meeting, label="Noise", owner=self.eve, position=2

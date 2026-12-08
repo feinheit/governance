@@ -423,14 +423,23 @@ def can_draft_again(proposal):
     )
 
 
-def draft_again(proposal):
-    """A new draft of a withdrawn proposal for its proposer, e.g. one the
-    meeting discarded"""
+def may_draft_again(proposal, user):
+    """Its proposer, also who proposed it before somebody took it on in a
+    meeting (decided 2026-12-08)"""
+    return can_draft_again(proposal) and user.pk in {
+        proposal.proposer_id,
+        proposal.taken_on_from_id,
+    }
+
+
+def draft_again(proposal, proposer=None):
+    """A new draft of a withdrawn proposal for its proposer (or ``proposer``,
+    ``may_draft_again()``), e.g. one the meeting discarded"""
     if not can_draft_again(proposal):
         raise ProposalError([_("Only withdrawn proposals are drafted again.")])
     draft = Proposal.objects.create(
         circle=proposal.circle,
-        proposer=proposal.proposer,
+        proposer=proposer or proposal.proposer,
         role=proposal.role,
         tension=proposal.tension,
         instructions=proposal.instructions,

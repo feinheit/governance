@@ -233,9 +233,7 @@ def proposal_detail(request, pk):
     context["copies_in_meetings"] = proposal.copies.filter(
         status=Proposal.IN_MEETING
     ).select_related("meeting")
-    context["can_draft_again"] = (
-        process.can_draft_again(proposal) and proposal.proposer_id == request.user.pk
-    )
+    context["can_draft_again"] = process.may_draft_again(proposal, request.user)
     return render(request, "proposals/proposal_detail.html", context)
 
 
@@ -294,9 +292,13 @@ def proposal_back_to_draft(request, pk):
 
 @require_POST
 def proposal_draft_again(request, pk):
-    proposal = own_proposal(request, pk, [Proposal.WITHDRAWN])
+    proposal = get_object_or_404(
+        Proposal.objects.visible_to(request.user), pk=pk, status=Proposal.WITHDRAWN
+    )
+    if request.user.pk not in {proposal.proposer_id, proposal.taken_on_from_id}:
+        raise PermissionDenied
     try:
-        draft = process.draft_again(proposal)
+        draft = process.draft_again(proposal, request.user)
     except ProposalError as exc:
         for problem in exc.problems:
             messages.error(request, problem)
