@@ -608,7 +608,11 @@ class APITest(TestCase):
     def test_adopted_on_only_while_published(self):
         """The day the hourly task adopts a published proposal, not the old
         deadline's of one adopted in a meeting or by everybody consenting"""
-        deadline = timezone.now() + dt.timedelta(days=2)
+        # At noon: the hourly run after a deadline late in the evening is
+        # the next day's
+        deadline = timezone.localtime().replace(hour=12, minute=0) + dt.timedelta(
+            days=2
+        )
         for status, adopted_on in [
             (Proposal.PUBLISHED, timezone.localdate(deadline).isoformat()),
             (Proposal.IN_MEETING, None),
