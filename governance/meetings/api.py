@@ -21,6 +21,7 @@ from governance.meetings.tensions import (
     can_delete as can_delete_tension,
     can_use_inbox,
     circles_for,
+    locked as locked_tensions,
 )
 from governance.roles.mentions import MENTION, mentioned_names, plain_mentions
 from governance.roles.models import Assignment, Role
@@ -377,9 +378,7 @@ def _save_tension(tension, data):
 
 
 def _own_tension(request, pk):
-    tension = get_object_or_404(
-        Tension.objects.select_related("circle", "owner"), pk=pk
-    )
+    tension = get_object_or_404(locked_tensions(request, Tension.objects), pk=pk)
     if not can_change_tension(request.user, tension):
         raise HttpError(
             403, "Only its owner changes a tension, while it's in the inbox."
@@ -422,9 +421,7 @@ def tension_update(request, pk: int, data: TensionPatch):
 def tension_delete(request, pk: int):
     """Returns the deleted tension; the circle's acting Secretary deletes
     those of former members"""
-    tension = get_object_or_404(
-        Tension.objects.select_related("circle", "owner"), pk=pk
-    )
+    tension = get_object_or_404(locked_tensions(request, Tension.objects), pk=pk)
     if not can_delete_tension(request.user, tension):
         raise HttpError(403, "Only its owner deletes a tension in the inbox.")
     out = copy.copy(tension)

@@ -44,6 +44,17 @@ def can_use_inbox(user, circle):
     return as_admin(user)
 
 
+def locked(request, tensions):
+    """Changed or deleted: waits for a request adding it to an agenda or
+    drafting it at the same moment and sees the result, instead of putting
+    it back into the inbox (ATOMIC_REQUESTS holds the lock until the request
+    ends)"""
+    tensions = tensions.select_related("circle", "owner")
+    if request.method in {"POST", "PATCH", "DELETE"}:
+        tensions = tensions.select_for_update(of=("self",))
+    return tensions
+
+
 def can_change(user, tension):
     """Its owner changes or deletes it while it's in the inbox (not admins,
     like drafts)"""
@@ -168,7 +179,7 @@ def _done(request, circle):
 
 def tension_form(request, pk=None, circle_pk=None):
     if pk:
-        tension = get_object_or_404(Tension.objects.select_related("circle"), pk=pk)
+        tension = get_object_or_404(locked(request, Tension.objects), pk=pk)
         circle = tension.circle
         right = can_change(request.user, tension)
     elif circle_pk:
@@ -207,9 +218,7 @@ def tension_form(request, pk=None, circle_pk=None):
 
 
 def tension_delete(request, pk):
-    tension = get_object_or_404(
-        Tension.objects.select_related("circle", "owner"), pk=pk
-    )
+    tension = get_object_or_404(locked(request, Tension.objects), pk=pk)
     if not (right := can_delete(request.user, tension)):
         raise PermissionDenied
     if request.method == "POST":

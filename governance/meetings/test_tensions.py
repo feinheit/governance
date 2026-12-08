@@ -613,3 +613,61 @@ class ConcurrentTensionTest(TransactionTestCase):
         for thread in threads:
             thread.join()
         self.assertEqual(meeting.agenda_items.count(), 1)
+
+
+class ConcurrentTensionChangeTest(TransactionTestCase):
+    def test_changed_while_added(self):
+        """The owner changing a tension while the secretary adds it to the
+        agenda doesn't put it back into the inbox"""
+        import threading
+
+        from django.db import connection, transaction
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=kitchen.roles.get(core_role="secretary"), user=ada
+        )
+        Assignment.objects.create(
+            role=Role.objects.create(name="Cook", circle=kitchen), user=bob
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.TACTICAL,
+            started_at=timezone.now(),
+            secretary=ada,
+        )
+        tension = Tension.objects.create(circle=kitchen, owner=bob, title="Knives")
+        added, done = threading.Event(), threading.Event()
+
+        def secretary():
+            # Like the secretary's request, its transaction still open
+            with transaction.atomic():
+                Tension.objects.select_for_update().get(pk=tension.pk)
+                item = AgendaItem.objects.create(
+                    meeting=meeting, position=1, owner=bob, label="Knives"
+                )
+                Tension.objects.filter(pk=tension.pk).update(agenda_item=item)
+                added.set()
+                done.wait(1)  # The owner saves meanwhile, or waits
+            connection.close()
+
+        def owner():
+            self.client.force_login(bob)
+            self.client.post(
+                f"/tensions/{tension.pk}/",
+                {"circle": kitchen.pk, "title": "Blunt knives", "description": ""},
+            )
+            done.set()
+            connection.close()
+
+        threads = [threading.Thread(target=secretary), threading.Thread(target=owner)]
+        threads[0].start()
+        added.wait(5)
+        threads[1].start()
+        for thread in threads:
+            thread.join()
+        tension.refresh_from_db()
+        self.assertIsNotNone(tension.agenda_item_id)
