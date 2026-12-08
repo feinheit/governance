@@ -1617,6 +1617,22 @@ Deliberately not modelled:
   locked); open: every viewer's update of the
   meeting page every 5 seconds tries the current proposal twice
   (`problems()`, `consequences()`), not measured.
+  Round of 2026-12-08 on the elections beside the agenda over time (its
+  bugs fixed: an election item whose role was moved, removed or turned
+  into a circle meanwhile pointed to a "Record the election" button
+  which isn't there (now it says so, "Done" closes it), migration 0012
+  took a role archived before the meeting over the one with that name
+  then (0013 corrects it), capturing a proposal or adding to the agenda
+  twice at the same moment did it twice (now locked); decided and done:
+  a recorded election is corrected by adding it again, not by
+  reopening its item (elections can always be held again), its form
+  starts from the result recorded; the API's agenda items have
+  `is_election` and `role_id`, `gov`'s text shows the label like
+  before). Left: "Done" on an election item records nothing (the
+  election wasn't held); an election item of a role archived in the
+  meeting reads "Election: Name" without saying so; a role elected by
+  policy which the meeting moves away or turns into a circle isn't
+  elected in it anymore (like before).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
