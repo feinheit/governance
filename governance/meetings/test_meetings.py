@@ -1,7 +1,7 @@
 import datetime as dt
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
 from governance.accounts.models import User
@@ -927,3 +927,59 @@ class EndTwiceTest(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             adopt(stale)
         self.assertTrue(any("Baker" in m.body for m in mail.outbox))
+
+
+class ConcurrentCaptureTest(TransactionTestCase):
+    def test_captured_once(self):
+        """ "Capture a proposal" sent twice at the same moment captures one"""
+        import threading
+
+        from django.db import connection, transaction
+
+        from governance.proposals.models import Proposal
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=kitchen.roles.get(core_role="secretary"), user=ada
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=ada,
+        )
+        item = AgendaItem.objects.create(meeting=meeting, owner=ada, label="Knives")
+        captured, done = threading.Event(), threading.Event()
+
+        def first():
+            # Like the first request, its transaction still open
+            with transaction.atomic():
+                AgendaItem.objects.select_for_update().get(pk=item.pk)
+                proposal = Proposal.objects.create(
+                    circle=kitchen,
+                    proposer=ada,
+                    tension="Knives",
+                    status=Proposal.IN_MEETING,
+                    meeting=meeting,
+                    created_at=timezone.now(),
+                )
+                AgendaItem.objects.filter(pk=item.pk).update(proposal=proposal)
+                captured.set()
+                done.wait(1)  # The second one captures meanwhile, or waits
+            connection.close()
+
+        def second():
+            self.client.force_login(ada)
+            self.client.post(f"/agenda/{item.pk}/proposal/")
+            done.set()
+            connection.close()
+
+        threads = [threading.Thread(target=first), threading.Thread(target=second)]
+        threads[0].start()
+        captured.wait(5)
+        threads[1].start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(Proposal.objects.count(), 1)

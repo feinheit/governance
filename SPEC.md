@@ -1612,9 +1612,9 @@ Deliberately not modelled:
   the proposer's missing role; decided: tensions left in a role's own
   tactical meeting stay the role's, seen by their owner and its next
   meeting, not by the API). Checked fine: the catalog has no untranslated
-  texts but the constitution's. Its risks, open: "Capture a proposal"
-  sent twice at the same moment may create two proposals (the item isn't
-  locked; one after the other is fine); every viewer's update of the
+  texts but the constitution's. Its risks: "Capture a proposal"
+  sent twice at the same moment created two proposals (now the item is
+  locked); open: every viewer's update of the
   meeting page every 5 seconds tries the current proposal twice
   (`problems()`, `consequences()`), not measured.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding

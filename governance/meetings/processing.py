@@ -89,7 +89,15 @@ def item_complete(request, pk):
 def item_to_proposal(request, pk):
     """An agenda item's tension becomes a proposal, amended by the secretary"""
     item = running_item(request, pk, governance=True)
-    if item.proposal or item.is_election:
+    # Locked: sent twice at the same moment, the second one sees the first's
+    # proposal (ATOMIC_REQUESTS holds the lock until the request ends)
+    item.proposal_id = (
+        AgendaItem.objects
+        .select_for_update()
+        .values_list("proposal", flat=True)
+        .get(pk=item.pk)
+    )
+    if item.proposal_id or item.is_election:
         # Elections are recorded beside the agenda (decided 2026-12-08)
         return redirect(item.meeting)
     tension = Tension.objects.filter(agenda_item=item).first()
