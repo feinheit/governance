@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 
 from governance.meetings.access import autosaving, can_run
 from governance.meetings.models import STEP_CHOICES, AgendaItem, Meeting, Tension
-from governance.proposals.instructions import ProposalError, adopt
+from governance.proposals.instructions import ProposalError, adopt, problems
 from governance.proposals.models import Proposal
 from governance.proposals.process import check_role, withdraw
 from governance.roles.permissions import proposer_roles
@@ -119,6 +119,16 @@ def item_to_proposal(request, pk):
     return redirect(item.meeting)
 
 
+def check_proposer(proposal):
+    """Proposals come from roles, also those of guests (5.3.1); failing,
+    with the conflicts the panel shows first: the role may be missing
+    because of them, e.g. moved away (decided 2026-12-08)"""
+    try:
+        check_role(proposal)
+    except ProposalError as exc:
+        raise ProposalError([*problems(proposal), *exc.problems]) from None
+
+
 @require_POST
 def item_adopt(request, pk):
     item = running_item(request, pk, governance=True)
@@ -127,8 +137,7 @@ def item_adopt(request, pk):
         raise PermissionDenied
     try:
         with transaction.atomic():
-            # Proposals come from roles, also those of guests (5.3.1)
-            check_role(proposal)
+            check_proposer(proposal)
             proposal.meeting = item.meeting
             adopt(proposal)
             item.complete()

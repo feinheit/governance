@@ -1165,6 +1165,17 @@ class ProcessingTest(TestCase):
             403,
         )
 
+    def test_adopting_fails_with_every_problem(self):
+        """Adopting fails: the message lists the proposal's conflicts too, not
+        only the proposer's role (decided 2026-12-08)"""
+        Assignment.objects.filter(user=self.eve).update(ends_on=timezone.localdate())
+        Role.objects.filter(pk=self.cook.pk).update(name="Baker")
+        self.client.force_login(self.bob)  # The secretary
+        response = self.client.post(f"/agenda/{self.item.pk}/adopt/", follow=True)
+        problems = [str(m) for m in response.context["messages"]]
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("doesn't hold Baker in Kitchen anymore", problems[1])
+
     def test_tension(self):
         item = AgendaItem.objects.create(
             meeting=self.meeting, label="Noise", owner=self.eve, position=2
