@@ -158,6 +158,20 @@ class ProcessTest(TestCase):
         with time_machine.travel(NOW + dt.timedelta(days=5, minutes=1), tick=False):
             self.assertEqual(adopt_due_proposals(), [proposal])
 
+    def test_meeting_request_taken_back_by_the_last(self):
+        """Taking back the only request for a meeting, with everybody else
+        having consented before: adopted at once, not at the deadline"""
+        Assignment.objects.create(role=self.cook, user=self.eve)
+        proposal = publish(self.proposal())
+        respond(proposal, self.eve, Response.CONSENT)
+        respond(proposal, self.bob, Response.MEETING)
+        self.assertEqual(proposal.status, Proposal.IN_MEETING)
+        respond(proposal, self.bob, Response.CONSENT)
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.ADOPTED)
+        self.cook.refresh_from_db()
+        self.assertEqual(self.cook.name, "Chef")
+
     def test_no_take_back_after_an_agenda(self):
         """Requests and taking them back only until the proposal was on an
         agenda (a meeting may have processed and amended it, consents were
