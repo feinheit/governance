@@ -197,7 +197,7 @@ def meeting(request, pk: int):
     meeting = get_object_or_404(
         Meeting.objects.select_related("circle", "secretary"), pk=pk
     )
-    items = list(meeting.agenda_items.select_related("owner"))
+    items = list(meeting.agenda_items.select_related("owner", "role"))
     mentioned = Role.objects.in_bulk({
         int(match[2]) for item in items for match in MENTION.finditer(item.outcome)
     })
@@ -249,7 +249,7 @@ def meeting(request, pk: int):
         "items": [
             {
                 "id": item.pk,
-                "label": item.label or str(item),
+                "label": str(item),
                 "owner": person(item.owner),
                 "outcome": item.outcome,
                 "outcome_plain": plain_mentions(item.outcome),

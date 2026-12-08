@@ -355,6 +355,7 @@ def meeting_create(request, pk):
                 owner=owner,
                 label=gettext("Election: %(role)s") % {"role": role.name},
                 is_election=True,
+                role=role,
             )
     return redirect(meeting)
 

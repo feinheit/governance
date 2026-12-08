@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.urls import reverse
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext, gettext_lazy as _
 
 from governance.roles.models import Link
 
@@ -306,6 +306,16 @@ class AgendaItem(models.Model):
     is_completed = models.BooleanField(_("is completed"), default=False)
     # Due when the meeting started (meeting_create()), not a tension
     is_election = models.BooleanField(_("is election"), default=False)
+    # The election's role: the item reads "Election: Name" in the reader's
+    # language, with the role's current name (the label only without it)
+    role = models.ForeignKey(
+        "roles.Role",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("role"),
+    )
     step = models.CharField(_("step"), max_length=20, choices=STEP_CHOICES, blank=True)
     outcome = models.TextField(
         _("outcome"),
@@ -326,6 +336,8 @@ class AgendaItem(models.Model):
         verbose_name_plural = _("agenda items")
 
     def __str__(self):
+        if self.is_election and self.role:
+            return gettext("Election: %(role)s") % {"role": self.role.name}
         return self.label or str(self.proposal or "")
 
     def save(self, *args, **kwargs):

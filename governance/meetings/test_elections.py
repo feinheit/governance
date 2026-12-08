@@ -106,6 +106,25 @@ class ElectionsTest(TestCase):
             [("Election: Secretary", self.bob)],  # The Facilitator
         )
 
+    def test_on_the_agenda_in_the_readers_language(self):
+        """The election's item is shown in the reader's language, with the
+        role's current name, not as whoever started the meeting saw it"""
+        self.meeting.ended_at = timezone.now()
+        self.meeting.save()
+        self.ada.language = "de"
+        self.ada.save()
+        self.client.force_login(self.ada)
+        self.client.post(f"/roles/{self.kitchen.pk}/meetings/new/")
+        meeting = self.kitchen.meetings.running().get()
+        self.client.force_login(self.bob)
+        self.assertContains(
+            self.client.get(meeting.get_absolute_url()), "Election: Secretary"
+        )
+        data = self.client.get(f"/api/meetings/{meeting.pk}/").json()
+        self.assertEqual(
+            [item["label"] for item in data["items"]], ["Election: Secretary"]
+        )
+
     def test_nobody_as_circle_rep(self):
         """The circle decides to go without a Circle Rep: the Rep's assignment
         ends, nothing is due anymore; other elected roles need somebody"""
