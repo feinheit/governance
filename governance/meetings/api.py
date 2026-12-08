@@ -78,6 +78,9 @@ class ItemOut(Schema):
     # E.g. the task created for it
     link: str
     proposal_id: int | None
+    # An election, of this role (not a tension with that label)
+    is_election: bool
+    role_id: int | None
     is_completed: bool
 
 
@@ -256,6 +259,8 @@ def meeting(request, pk: int):
                 "roles": roles(item),
                 "link": item.link,
                 "proposal_id": item.proposal_id,
+                "is_election": item.is_election,
+                "role_id": item.role_id,
                 "is_completed": item.is_completed,
             }
             for item in items

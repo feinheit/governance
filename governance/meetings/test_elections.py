@@ -120,14 +120,19 @@ class ElectionsTest(TestCase):
         self.assertContains(
             self.client.get(meeting.get_absolute_url()), "Election: Secretary"
         )
+        # The API says which items are elections, of which role
         data = self.client.get(f"/api/meetings/{meeting.pk}/").json()
         self.assertEqual(
-            [item["label"] for item in data["items"]], ["Election: Secretary"]
+            [
+                (item["label"], item["is_election"], item["role_id"])
+                for item in data["items"]
+            ],
+            [("Election: Secretary", True, self.secretary.pk)],
         )
 
     def test_no_proposal_from_an_election(self):
-        """An election's item is recorded in the Elections card and then
-        done, it doesn't become a proposal (decided 2026-12-08)"""
+        """An election's item is completed by recording the election, it
+        doesn't become a proposal (decided 2026-12-08)"""
         from governance.meetings.models import AgendaItem
         from governance.proposals.models import Proposal
 
