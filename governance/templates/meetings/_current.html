@@ -241,7 +241,7 @@
   {% elif can_run and current.is_election %}
     <div class="card-body">
       {% if current_election_form %}
-        <form method="post" action="{% url 'election_add' meeting.pk %}">
+        <form method="post" action="{% url 'election_add' meeting.pk %}" data-keep>
           {% csrf_token %}
           {% for field in current_election_form.hidden_fields %}{{ field }}{% endfor %}
           {% for field in current_election_form.visible_fields %}{{ field.as_field_group }}{% endfor %}

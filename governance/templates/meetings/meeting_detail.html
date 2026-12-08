@@ -230,7 +230,7 @@
               {% endfor %}
               {% if election_form %}
                 <li class="list-group-item">
-                  <form method="post" action="{% url 'election_add' meeting.pk %}">
+                  <form method="post" action="{% url 'election_add' meeting.pk %}" data-keep>
                     {% csrf_token %}
                     {% for field in election_form.visible_fields %}{{ field.as_field_group }}{% endfor %}
                     <button type="submit" class="btn btn-sm btn-primary">{% translate "Record the election" %}</button>

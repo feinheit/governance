@@ -502,6 +502,37 @@ class MeetingE2ETest(LiveServerTestCase):
         self.assertFalse(notice.is_visible())
         self.assertEqual(self.errors, [])
 
+    def test_election_form_kept(self):
+        """A person chosen in the election form beside the agenda isn't lost
+        to the meeting's updates when the focus moves elsewhere; recording
+        it completes the item"""
+        page = self.page
+        secretary = self.kitchen.roles.get(core_role="secretary")
+        item = AgendaItem.objects.create(
+            meeting=self.meeting,
+            label="Election: Secretary",
+            is_election=True,
+            role=secretary,
+        )
+        Meeting.objects.filter(pk=self.meeting.pk).update(
+            current_item=item, step=self.meeting.processing_step
+        )
+        page.goto(f"{self.live_server_url}{self.meeting.get_absolute_url()}")
+        form = page.locator("#current form[data-keep]")
+        self.assertTrue(page.evaluate("meetingIsIdle()"))
+        form.locator("select[name=user]").select_option(str(self.ada.pk))
+        page.locator("h1").click()
+        self.assertFalse(page.evaluate("meetingIsIdle()"))
+        form.get_by_role("button", name="Record the election").click()
+        page.wait_for_selector("#current", state="detached")
+        item.refresh_from_db()
+        self.assertTrue(item.is_completed)
+        self.assertTrue(
+            Assignment.objects.current().filter(role=secretary, user=self.ada).exists()
+        )
+        self.assertTrue(page.evaluate("meetingIsIdle()"))
+        self.assertEqual(self.errors, [])
+
     def test_remove_circle(self):
         """Moving out of a circle and removing it, in the meeting's panel"""
         bakery = Role.objects.create(name="Bakery", circle=self.kitchen, is_circle=True)

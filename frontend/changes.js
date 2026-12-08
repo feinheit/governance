@@ -2,10 +2,15 @@
 // asking (decided 2026-12-02): leaving the page (links, the shortcuts,
 // reloading) asks the browser's question, other actions in the meeting
 // (a step, "Done", "Adopt") ask first. Saving the form doesn't ask.
-const CHANGED = "#modal form[data-changed], #amend form[data-changed]"
+// Forms in the meeting marked data-keep (the elections') too: the
+// meeting's updates wait for them (meeting.js).
+const CHANGED =
+  "#modal form[data-changed], #amend form[data-changed], form[data-keep][data-changed]"
 
 document.addEventListener("input", (event) => {
-  const form = event.target.closest?.("#modal form, #amend form")
+  const form = event.target.closest?.(
+    "#modal form, #amend form, form[data-keep]",
+  )
   if (form) form.dataset.changed = ""
 })
 

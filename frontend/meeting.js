@@ -27,8 +27,9 @@ document.addEventListener("click", (event) => {
 })
 
 // The meeting's region is merged with the server's every few seconds,
-// except while somebody types, has a form in the panel or a collapsible
-// section open (merging would close it). Paused for more than one check,
+// except while somebody types, has a form in the panel, a changed form
+// marked data-keep (changes.js: the elections', a person chosen and the
+// focus elsewhere) or a collapsible section open (merging would close it). Paused for more than one check,
 // a notice says so (#meeting-paused, not while typing a moment).
 let busyChecks = 0
 window.meetingIsIdle = () => {
@@ -36,7 +37,7 @@ window.meetingIsIdle = () => {
   const form = document.activeElement?.closest("#meeting form")
   const busy = Boolean(
     document.querySelector(
-      "#meeting details[open], #amend > *, .sortable-chosen",
+      "#meeting details[open], #amend > *, #meeting form[data-keep][data-changed], .sortable-chosen",
     ) || form,
   )
   busyChecks = busy ? busyChecks + 1 : 0
