@@ -241,9 +241,8 @@ def current_context(request, meeting):
         and meeting.is_running
         and can_run(request.user, meeting)
     ):
-        # Recorded right there, which completes the item (a role elected
-        # meanwhile moved or removed: in the Elections card's form, which
-        # doesn't offer it anymore either)
+        # Recorded right there, which completes the item; not a role moved,
+        # removed or turned into a circle meanwhile, "Done" closes it
         form = ElectionForm(meeting=meeting, role=item.role, auto_id="current_%s")
         if form.fields["role"].queryset.filter(pk=item.role_id).exists():
             context["current_election_form"] = form

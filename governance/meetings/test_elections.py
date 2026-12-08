@@ -181,6 +181,27 @@ class ElectionsTest(TestCase):
             (True, False, None),
         )
 
+    def test_election_item_of_a_role_not_elected_anymore(self):
+        """An election item whose role was turned into a circle (or moved,
+        removed) meanwhile, e.g. by a proposal adopted earlier in the
+        meeting: no form, "Done" closes it"""
+        from governance.meetings.models import AgendaItem
+
+        cook = Role.objects.create(
+            name="Cook", circle=self.kitchen, is_elected_by_policy=True
+        )
+        item = AgendaItem.objects.create(
+            meeting=self.meeting, label="Election: Cook", is_election=True, role=cook
+        )
+        self.client.force_login(self.ada)
+        self.client.post(f"/agenda/{item.pk}/process/")
+        cook.is_circle = True
+        cook.save()
+        response = self.client.get(self.meeting.get_absolute_url())
+        self.assertNotContains(response, 'id="current_user"')
+        self.assertNotContains(response, "Record the election")
+        self.assertContains(response, "elected in this meeting anymore")
+
     def test_election_added_to_the_agenda(self):
         """Those running the meeting put an election on the agenda which
         isn't due (yet), e.g. before the term ends; the Facilitator's"""

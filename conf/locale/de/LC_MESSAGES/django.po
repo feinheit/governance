@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:42+0100\n"
+"POT-Creation-Date: 2026-12-08 21:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -2702,8 +2702,8 @@ msgid "Record the election"
 msgstr "Wahl festhalten"
 
 #: governance/templates/meetings/_current.html
-msgid "An election: “Record the election” records it and completes the item."
-msgstr "Eine Wahl: „Wahl festhalten“ hält sie fest und schliesst den Agendapunkt ab."
+msgid "The role isn't elected in this meeting anymore (moved, removed or not an elected role anymore): “Done” closes the item."
+msgstr "Die Rolle wird in diesem Meeting nicht mehr gewählt (verschoben, entfernt oder keine gewählte Rolle mehr): „Erledigt“ schliesst den Agendapunkt."
 
 #: governance/templates/meetings/_current.html
 msgid "A tension without a proposal yet: the secretary captures the proposal, or the item is done."
