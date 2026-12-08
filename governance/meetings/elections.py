@@ -221,10 +221,14 @@ class ElectionForm(ModelForm):
             "term_ends_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
         }
 
-    def __init__(self, *args, meeting, **kwargs):
+    def __init__(self, *args, meeting, role=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.circle = meeting.circle
         self.fields["role"].queryset = elected_roles([meeting.circle])
+        if role is not None:
+            # The election on the agenda being processed: its role is given
+            self.fields["role"].initial = role.pk
+            self.fields["role"].widget = forms.HiddenInput()
         # Only the circle's members may be elected (constitution 5.1.1, 5.1.2);
         # the Circle Rep may stay unfilled
         self.fields["user"].queryset = members(meeting.circle)

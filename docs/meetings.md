@@ -149,10 +149,11 @@ circle.
   when the meeting ends. Due elections are
   marked "election due" in the circle's roles, facilitators get a reminder on Mondays.
   Starting a governance meeting puts them on its agenda ("Election:
-  Secretary"), owned by the facilitator; record the election with
-  "Record the election", which completes the item (it doesn't become a
-  proposal). It reads in each reader's language with the role's
-  current name.
+  Secretary", in each reader's language with the role's current name),
+  owned by the facilitator. Processing the item shows the election's
+  form beside the agenda, "Record the election" completes the item (it
+  doesn't become a proposal). Other elections, e.g. of roles elected by
+  policy, go through the Elections card.
 
 ## Tactical meeting
 

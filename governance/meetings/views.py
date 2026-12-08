@@ -239,6 +239,19 @@ def current_context(request, meeting):
         # From the circle's inbox, with what it's about
         "current_tension": Tension.objects.filter(agenda_item=item).first(),
     }
+    if (
+        item.is_election
+        and item.role
+        and meeting.kind == Meeting.GOVERNANCE
+        and meeting.is_running
+        and can_run(request.user, meeting)
+    ):
+        # Recorded right there, which completes the item (a role elected
+        # meanwhile moved or removed: in the Elections card's form, which
+        # doesn't offer it anymore either)
+        form = ElectionForm(meeting=meeting, role=item.role, auto_id="current_%s")
+        if form.fields["role"].queryset.filter(pk=item.role_id).exists():
+            context["current_election_form"] = form
     if proposal := item.proposal:
         changes = annotate_changes(proposal)
         context |= {

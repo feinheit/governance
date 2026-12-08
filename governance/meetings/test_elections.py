@@ -158,6 +158,13 @@ class ElectionsTest(TestCase):
         other = AgendaItem.objects.create(meeting=self.meeting, label="Noise")
         self.client.force_login(self.ada)
         self.client.post(f"/agenda/{item.pk}/process/")
+        # The form beside the agenda, for the item's role
+        response = self.client.get(self.meeting.get_absolute_url())
+        self.assertContains(
+            response,
+            f'<input type="hidden" name="role" value="{self.secretary.pk}"',
+        )
+        self.assertContains(response, 'id="current_user"')
         self.client.post(
             f"/meetings/{self.meeting.pk}/elections/",
             {

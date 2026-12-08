@@ -147,10 +147,11 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   das Meeting endet. Anstehende Wahlen sind in den
   Rollen des Kreises mit "Wahl fällig" markiert, Facilitators erhalten montags eine Erinnerung.
   Beim Start eines Governance Meetings kommen sie auf die Agenda ("Wahl:
-  Secretary"), eingebracht von Facilitator; die Wahl mit "Wahl
-  festhalten" festhalten, das schliesst den Agendapunkt ab (er wird kein
-  Vorschlag). Er steht in der Sprache aller, die ihn lesen,
-  mit dem aktuellen Namen der Rolle.
+  Secretary", in der Sprache aller, die sie lesen, mit dem aktuellen
+  Namen der Rolle), eingebracht von Facilitator. Beim Bearbeiten des
+  Agendapunkts steht das Formular der Wahl neben der Agenda, "Wahl
+  festhalten" schliesst ihn ab (er wird kein Vorschlag). Andere Wahlen,
+  z.B. durch Policy gewählter Rollen, gehen über die Karte "Wahlen".
 
 ## Tactical Meeting
 
