@@ -983,3 +983,54 @@ class ConcurrentCaptureTest(TransactionTestCase):
         for thread in threads:
             thread.join()
         self.assertEqual(Proposal.objects.count(), 1)
+
+
+class ConcurrentElectionTest(TransactionTestCase):
+    def test_added_once(self):
+        """ "Add election" sent twice at the same moment adds one item"""
+        import threading
+
+        from django.db import connection, transaction
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        secretary = kitchen.roles.get(core_role="secretary")
+        Assignment.objects.create(role=secretary, user=ada)
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=ada,
+        )
+        added, done = threading.Event(), threading.Event()
+
+        def first():
+            # Like the first request, its transaction still open
+            with transaction.atomic():
+                Meeting.objects.select_for_update(no_key=True).get(pk=meeting.pk)
+                AgendaItem.objects.create(
+                    meeting=meeting,
+                    label="Election: Secretary",
+                    is_election=True,
+                    role=secretary,
+                )
+                added.set()
+                done.wait(1)  # The second one adds it meanwhile, or waits
+            connection.close()
+
+        def second():
+            self.client.force_login(ada)
+            self.client.post(
+                f"/meetings/{meeting.pk}/agenda/add/", {"election": secretary.pk}
+            )
+            done.set()
+            connection.close()
+
+        threads = [threading.Thread(target=first), threading.Thread(target=second)]
+        threads[0].start()
+        added.wait(5)
+        threads[1].start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(meeting.agenda_items.count(), 1)

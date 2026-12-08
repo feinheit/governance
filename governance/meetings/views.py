@@ -738,7 +738,15 @@ def agenda_context(request, meeting):
 
 @require_POST
 def agenda_add(request, pk):
-    meeting = get_object_or_404(Meeting.objects.select_related("circle"), pk=pk)
+    # Locked: added twice at the same moment, the second one sees the first's
+    # item, e.g. an election (ATOMIC_REQUESTS holds the lock until the
+    # request ends)
+    meeting = get_object_or_404(
+        Meeting.objects.select_related("circle").select_for_update(
+            of=("self",), no_key=True
+        ),
+        pk=pk,
+    )
     context = agenda_context(request, meeting)
     if not context["can_add_items"]:
         raise PermissionDenied
