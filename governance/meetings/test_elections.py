@@ -884,3 +884,47 @@ class ElectionsDueTest(TestCase):
             "Kitchen has neither Facilitator nor Secretary, so as Circle Lead",
             mail.outbox[0].body,
         )
+
+
+class ElectionItemsRoleMigrationTest(TestCase):
+    def test_migrations(self):
+        """Election items stored before they knew their role get the role
+        of the meeting's circle with their label's name which existed when
+        the meeting started, not one archived before (0012 took those,
+        0013 corrects them)"""
+        from importlib import import_module
+
+        from django.apps import apps
+
+        from governance.meetings.models import AgendaItem
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        old = Role.objects.create(
+            name="Cook",
+            circle=kitchen,
+            is_elected_by_policy=True,
+            archived_on=dt.date(2025, 5, 1),
+        )
+        cook = Role.objects.create(
+            name="Cook", circle=kitchen, is_elected_by_policy=True
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=dt.datetime(2026, 3, 1, 9, tzinfo=dt.UTC),
+        )
+        item = AgendaItem.objects.create(
+            meeting=meeting, label="Election: Cook", is_election=True
+        )
+        import_module(
+            "governance.meetings.migrations.0012_election_items_role"
+        ).election_roles(apps, None)
+        item.refresh_from_db()
+        self.assertEqual(item.role, cook)
+        # Corrected where 0012 took the archived one
+        AgendaItem.objects.filter(pk=item.pk).update(role=old)
+        import_module(
+            "governance.meetings.migrations.0013_election_items_role_then"
+        ).election_roles_then(apps, None)
+        item.refresh_from_db()
+        self.assertEqual(item.role, cook)

@@ -1,16 +1,21 @@
 import django.db.models.deletion
 from django.db import migrations, models
+from django.utils import timezone
 
 
 def election_roles(apps, schema_editor):
     """The role of the election items stored before, from their label in
     the language of whoever started the meeting ("Election: Secretary",
-    "Wahl: Secretary"), among the roles of the meeting's circle then; the
-    label stays where no role has that name (renamed since)"""
+    "Wahl: Secretary"), among the roles of the meeting's circle then (not
+    archived before it started, corrected in 0013); the label stays where
+    no role has that name (renamed since)"""
     AgendaItem = apps.get_model("meetings", "AgendaItem")
     Role = apps.get_model("roles", "Role")
     for item in AgendaItem.objects.filter(
-        is_election=True, role=None, meeting__circle__isnull=False
+        is_election=True,
+        role=None,
+        meeting__circle__isnull=False,
+        meeting__started_at__isnull=False,
     ).select_related("meeting"):
         for prefix in ("Election: ", "Wahl: "):
             if item.label.startswith(prefix):
@@ -19,6 +24,9 @@ def election_roles(apps, schema_editor):
                     .filter(
                         circle=item.meeting.circle_id,
                         name=item.label.removeprefix(prefix),
+                    )
+                    .exclude(
+                        archived_on__lt=timezone.localdate(item.meeting.started_at)
                     )
                     .order_by("archived_on", "-pk")
                     .first()
