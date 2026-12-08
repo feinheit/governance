@@ -188,6 +188,8 @@ class ElectionsTest(TestCase):
         url = f"/meetings/{self.meeting.pk}/agenda/add/"
         response = self.client.get(self.meeting.get_absolute_url())
         self.assertContains(response, "Add election")
+        # Recorded beside the agenda only, while its item is processed
+        self.assertNotContains(response, "Record the election")
         self.client.post(url, {"election": self.facilitator.pk})
         item = self.meeting.agenda_items.get()
         self.assertEqual(
@@ -255,8 +257,6 @@ class ElectionsTest(TestCase):
 
     def test_record(self):
         self.client.force_login(self.ada)
-        response = self.client.get(self.meeting.get_absolute_url())
-        self.assertContains(response, "Record the election")
         url = f"/meetings/{self.meeting.pk}/elections/"
         # Re-elected: the term changes
         self.client.post(

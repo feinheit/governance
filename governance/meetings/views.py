@@ -148,11 +148,6 @@ def meeting_detail(request, pk):
             "shown_step": shown_step,
             # The circle's tension inbox, beside adding items
             "inbox_count": inbox(request.user, meeting).count(),
-            "election_form": ElectionForm(meeting=meeting)
-            if meeting.kind == Meeting.GOVERNANCE
-            and meeting.is_running
-            and can_run(request.user, meeting)
-            else None,
         }
         | current_context(request, meeting)
         | tactical_context(

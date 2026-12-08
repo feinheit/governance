@@ -232,7 +232,7 @@
             </ul>
           </section>
         {% endif %}
-        {% if elections or election_form %}
+        {% if elections %}
           <section class="card mb-4">
             <div class="card-header"><h2 class="h6 mb-0">{% translate "Elections" %}</h2></div>
             <ul class="list-group list-group-flush">
@@ -246,15 +246,6 @@
                     </div>{% else %}{% translate "nobody, the role stays unfilled" %}{% endif %}
                 </li>
               {% endfor %}
-              {% if election_form %}
-                <li class="list-group-item">
-                  <form method="post" action="{% url 'election_add' meeting.pk %}" data-keep>
-                    {% csrf_token %}
-                    {% for field in election_form.visible_fields %}{{ field.as_field_group }}{% endfor %}
-                    <button type="submit" class="btn btn-sm btn-primary">{% translate "Record the election" %}</button>
-                  </form>
-                </li>
-              {% endif %}
             </ul>
           </section>
         {% endif %}
