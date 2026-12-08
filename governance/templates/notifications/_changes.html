@@ -7,9 +7,8 @@
     {% for change in changes %}
       <div style="margin: 8px 0; padding-left: 10px; border-left: 3px solid {% if change.action == 'added' %}#2e9e5b{% elif change.action == 'removed' %}#999{% else %}#1a58a6{% endif %}">
         <div>
-          <strong>{{ change.label }}</strong>
-          {% if change.field != "supporting_circle" %}{{ change.action|change_action }}{% endif %}
-          {% if change.subject %}: {{ change.subject }}{% endif %}
+          <strong>{{ change.label }}</strong>{{ change|change_action }}{% if change.subject %}:
+            {{ change.subject }}{% endif %}
           {% if change.action == "moved" %}{% if change.old %}
               {% translate "from" %} {{ change.old }}{% endif %}{% if change.new %}
               {% translate "into" %} {{ change.new }}{% endif %}{% endif %}

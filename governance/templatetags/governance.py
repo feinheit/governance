@@ -47,14 +47,18 @@ def visible_to(proposal, user):
 
 
 @register.filter
-def change_action(action):
-    """What a change of a proposal does, in a word (``describe()``)"""
-    return {
+def change_action(change):
+    """What a change of a proposal does, in a word after its label
+    (``describe()``), with the space before it; nothing when the label says
+    it ("Turned into a circle")"""
+    if change.field == "supporting_circle":
+        return ""
+    return " " + {
         "added": gettext("added"),
         "removed": gettext("removed"),
         "moved": gettext("moved"),
         "elected": gettext("elected"),
-    }.get(action, gettext("changed"))
+    }.get(change.action, gettext("changed"))
 
 
 # Mails: no stylesheet, links leading to the app (governance/notifications)

@@ -138,7 +138,7 @@ class NotificationsTest(TestCase):
             publish(proposal)
         to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
         self.assertIn("* Turned into a circle: Cook", to_ada.body)
-        self.assertNotIn("changed", to_ada.alternatives[0][0])
+        self.assertIn("Turned into a circle</strong>: Cook", to_ada.alternatives[0][0])
         to_bob = next(m for m in mail.outbox if m.to == ["bob@example.com"])
         self.assertIn("* Zum Kreis gemacht: Cook", to_bob.body)
 
