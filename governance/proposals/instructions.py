@@ -840,7 +840,10 @@ def adopt(proposal):
         # In a meeting (item_adopt() sets it), not published and adopted
         # async after leaving the agenda: then it's a change like others
         and proposal.meeting_id is not None
-        and original.instructions == proposal.instructions
+        # "@Name" of a role added since the original was saved is a
+        # mention in the copy: compared as they read today
+        and link_mentions_in_instructions(original.instructions, original.circle_id)
+        == link_mentions_in_instructions(proposal.instructions, proposal.circle_id)
     )
     # Who is affected, before roles are removed or moved away
     before = list(members(proposal.circle).values_list("pk", flat=True))

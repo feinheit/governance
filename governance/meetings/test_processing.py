@@ -642,6 +642,36 @@ class ProcessingTest(TestCase):
             (Proposal.DRAFT, True, False),
         )
 
+    def test_copy_mentioning_a_role_added_since(self):
+        """ "@Name" written before the role existed becomes a mention in the
+        copy: adopted unchanged all the same"""
+        self.item.delete()
+        published = self.proposal
+        published.status = Proposal.PUBLISHED
+        published.meeting = None
+        published.published_at = timezone.now()
+        published.instructions = [
+            {
+                "op": "replace",
+                "path": f"/roles/{self.cook.pk}/aim",
+                "original_value": "",
+                "value": "Cakes from @Pastry Chef",
+            }
+        ]
+        published.save()
+        Role.objects.create(name="Pastry Chef", circle=self.kitchen)
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
+        )
+        item = self.meeting.agenda_items.get()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f"/agenda/{item.pk}/adopt/")
+        published.refresh_from_db()
+        self.assertEqual(
+            (published.status, published.closed_by_copy), (Proposal.WITHDRAWN, True)
+        )
+
     def test_draft_removed_keeps_its_comments(self):
         """A draft brought into the meeting and removed again: comments made
         while it waited stay, a draft never had a round to start over"""
