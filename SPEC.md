@@ -1589,6 +1589,25 @@ Deliberately not modelled:
   taking a request back withdrew the proposal; publishing or updating a
   draft changed meanwhile answers a plain 404 or "Only the proposer
   changes a draft".
+  Round of 2026-12-08 on the governance meeting over time (adoptions in
+  sequence moving, renaming, converting and removing the same roles,
+  elections next to them) and its German side (its bugs fixed: a copy
+  adopted unchanged went back to its original's proposer as amended when
+  "@Name" in it had become a mention of a role added since, the mails
+  said "Turned into a circle changed", election items were stored in the
+  language of whoever started the meeting with the role's name then (now
+  `AgendaItem.role`, meetings migration 0012); decided and done: election
+  items don't offer capturing a proposal, a proposal discarded after
+  somebody took it on is drafted again by who proposed it before too,
+  adopting failing in the meeting lists the proposal's conflicts next to
+  the proposer's missing role; decided: tensions left in a role's own
+  tactical meeting stay the role's, seen by their owner and its next
+  meeting, not by the API). Checked fine: the catalog has no untranslated
+  texts but the constitution's. Its risks, open: "Capture a proposal"
+  sent twice at the same moment may create two proposals (the item isn't
+  locked; one after the other is fine); every viewer's update of the
+  meeting page every 5 seconds tries the current proposal twice
+  (`problems()`, `consequences()`), not measured.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
