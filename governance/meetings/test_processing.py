@@ -282,6 +282,45 @@ class ProcessingTest(TestCase):
             {m.subject for m in mail.outbox if self.eve.email in m.to},
         )
 
+    def test_amended_copy_adopted_without_proposer(self):
+        """A copy adopted while the original's proposer can't sign in
+        anymore: the original is withdrawn instead of going back to a draft
+        nobody sees"""
+        self.item.delete()
+        self.proposal.delete()
+        published = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Soups",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            responses_since=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=4),
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "add",
+                    "path": f"/roles/{self.cook.pk}/accountabilities/n1",
+                    "value": "Cooking soups",
+                }
+            ],
+            names={f"roles/{self.cook.pk}": "Cook"},
+        )
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
+        )
+        item = self.meeting.agenda_items.get()
+        User.objects.filter(pk=self.eve.pk).update(is_active=False)
+        self.client.post(f"/agenda/{item.pk}/adopt/")
+        published.refresh_from_db()
+        item.proposal.refresh_from_db()
+        self.assertEqual(
+            (published.status, item.proposal.status),
+            (Proposal.WITHDRAWN, Proposal.ADOPTED),
+        )
+
     def test_copy_drafted_again(self):
         """A copy discarded and drafted again stays a copy of its original
         (decided 2026-12-02): adopted unchanged later, it closes it"""
