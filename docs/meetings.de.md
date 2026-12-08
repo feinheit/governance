@@ -152,9 +152,8 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Agendapunkts steht das Formular der Wahl neben der Agenda, "Wahl
   festhalten" schliesst ihn ab (er wird kein Vorschlag). "Wahl
   hinzufügen" unter der Agenda setzt weitere darauf, z.B. vor dem Ende
-  einer Amtszeit (wer das Meeting leitet); eine festgehaltene Wahl wird
-  korrigiert, indem ihr Agendapunkt wieder geöffnet wird ("Wieder öffnen"). Die Karte
-  "Wahlen" listet die festgehaltenen.
+  einer Amtszeit (wer das Meeting leitet), auch eine schon festgehaltene,
+  um sie zu korrigieren. Die Karte "Wahlen" listet die festgehaltenen.
 
 ## Tactical Meeting
 

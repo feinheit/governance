@@ -768,7 +768,11 @@ Secretary's person pages listed elections they weren't concerned
 with), and are
 on the agenda of a governance meeting when it starts (like GlassFrog: one
 plain item per role, "Election: Secretary", owned by the Facilitator or who
-stands in; the election is recorded in the Elections card);
+stands in, `AgendaItem.role`; processing it shows the election's form
+beside the agenda, recording completes it; those running the meeting
+add other elections with "Add election", also one recorded already to
+correct it, decided 2026-12-08: an election can always be held again,
+whatever the earlier term);
 Facilitators (5.3.5; else Secretaries, else Circle Leads) get a mail
 on Mondays.
 
@@ -1601,7 +1605,7 @@ Deliberately not modelled:
   the agenda while processed and are completed by recording it (the
   meeting's updates wait for a changed election form), those running
   the meeting add elections not due (yet) to the agenda, the Elections
-  card only lists those recorded (corrected by reopening the item), a proposal discarded after
+  card only lists those recorded (corrected by adding the election again), a proposal discarded after
   somebody took it on is drafted again by who proposed it before too,
   adopting failing in the meeting lists the proposal's conflicts next to
   the proposer's missing role; decided: tensions left in a role's own

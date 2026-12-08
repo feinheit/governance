@@ -200,6 +200,21 @@ class ElectionsTest(TestCase):
         response = self.client.post(url, {"election": self.facilitator.pk}, follow=True)
         self.assertContains(response, "The election can&#x27;t be added anymore.")
         self.assertEqual(self.meeting.agenda_items.count(), 1)
+        # Recorded, it's added again to correct it (decided 2026-12-08: an
+        # election can always be held again)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/elections/",
+            {
+                "role": self.facilitator.pk,
+                "user": self.bob.pk,
+                "term_ends_on": "2027-12-31",
+            },
+        )
+        self.client.post(url, {"election": self.facilitator.pk})
+        self.assertEqual(
+            [i.is_completed for i in self.meeting.agenda_items.order_by("pk")],
+            [True, False],
+        )
         # Other members add tensions and their proposals, not elections
         eve = User.objects.create_user("eve@example.com", full_name="Eve")
         Assignment.objects.create(

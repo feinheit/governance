@@ -153,9 +153,9 @@ circle.
   owned by the facilitator. Processing the item shows the election's
   form beside the agenda, "Record the election" completes the item (it
   doesn't become a proposal). "Add election" below the agenda puts
-  others on it, e.g. before a term ends (those running the meeting); a
-  recorded election is corrected by reopening its item ("Reopen"). The Elections
-  card lists those recorded.
+  others on it, e.g. before a term ends (those running the meeting),
+  also one recorded already to correct it. The Elections card lists
+  those recorded.
 
 ## Tactical meeting
 
