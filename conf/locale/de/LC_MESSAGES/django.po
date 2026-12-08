@@ -2693,8 +2693,8 @@ msgid "Adopt"
 msgstr "Annehmen"
 
 #: governance/templates/meetings/_current.html
-msgid "An election: record it with “Record the election”, then the item is done."
-msgstr "Eine Wahl: „Wahl festhalten“ hält sie fest, dann ist der Agendapunkt erledigt."
+msgid "An election: “Record the election” records it and completes the item."
+msgstr "Eine Wahl: „Wahl festhalten“ hält sie fest und schliesst den Agendapunkt ab."
 
 #: governance/templates/meetings/_current.html
 msgid "A tension without a proposal yet: the secretary captures the proposal, or the item is done."

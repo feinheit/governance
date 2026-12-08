@@ -145,6 +145,35 @@ class ElectionsTest(TestCase):
         self.client.post(f"/agenda/{item.pk}/proposal/")
         self.assertFalse(Proposal.objects.exists())
 
+    def test_recording_completes_the_item(self):
+        """Recording the election completes its item on the agenda"""
+        from governance.meetings.models import AgendaItem
+
+        item = AgendaItem.objects.create(
+            meeting=self.meeting,
+            label="Election: Secretary",
+            is_election=True,
+            role=self.secretary,
+        )
+        other = AgendaItem.objects.create(meeting=self.meeting, label="Noise")
+        self.client.force_login(self.ada)
+        self.client.post(f"/agenda/{item.pk}/process/")
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/elections/",
+            {
+                "role": self.secretary.pk,
+                "user": self.ada.pk,
+                "term_ends_on": "2027-12-31",
+            },
+        )
+        item.refresh_from_db()
+        other.refresh_from_db()
+        self.meeting.refresh_from_db()
+        self.assertEqual(
+            (item.is_completed, other.is_completed, self.meeting.current_item),
+            (True, False, None),
+        )
+
     def test_nobody_as_circle_rep(self):
         """The circle decides to go without a Circle Rep: the Rep's assignment
         ends, nothing is due anymore; other elected roles need somebody"""

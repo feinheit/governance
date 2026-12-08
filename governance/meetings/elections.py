@@ -91,6 +91,11 @@ def record_election(meeting, role, user, term_ends_on):
         sync_circle_role_leads(role.circle, day)
     update_today(since=since)
     election.save()
+    # Its item on the agenda is done (no longer the current one)
+    for item in meeting.agenda_items.filter(
+        is_election=True, role=role, is_completed=False
+    ):
+        item.complete()
     return election
 
 
