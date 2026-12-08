@@ -117,6 +117,31 @@ class NotificationsTest(TestCase):
             ["ada@example.com", "bob@example.com", "eve@example.com"],
         )
 
+    def test_turned_into_a_circle(self):
+        """The label says what happened, without "changed" after it"""
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.waiter(self.eve),
+            tension="Grows",
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "add",
+                    "path": f"/roles/{self.cook.pk}/supporting_circle",
+                    "value": {},
+                }
+            ],
+            names={f"roles/{self.cook.pk}": "Cook"},
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            publish(proposal)
+        to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
+        self.assertIn("* Turned into a circle: Cook", to_ada.body)
+        self.assertNotIn("changed", to_ada.alternatives[0][0])
+        to_bob = next(m for m in mail.outbox if m.to == ["bob@example.com"])
+        self.assertIn("* Zum Kreis gemacht: Cook", to_bob.body)
+
     def test_drafts_linked_for_their_proposer_only(self):
         """Mails about a proposal which is a draft again link it only for
         its proposer, the others can't open it"""

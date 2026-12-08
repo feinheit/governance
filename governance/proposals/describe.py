@@ -102,7 +102,12 @@ def describe(instructions, names):  # noqa: C901
             if key in added and op == "add":
                 added[key].details.append((str(_("Circle")), str(_("yes"))))
             else:
-                changes.append(Change("changed", str(label), name(key), key))
+                # The label says it all ("Turned into a circle: Cook")
+                changes.append(
+                    Change(
+                        "changed", str(label), name(key), key, field="supporting_circle"
+                    )
+                )
             continue
 
         if match := re.fullmatch(
