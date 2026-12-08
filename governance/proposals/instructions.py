@@ -983,6 +983,13 @@ def consequences(proposal):
     archived inside the roles and circles it removes (``roles``, also those
     added since drafting: the circle doesn't govern its sub-circles' inside,
     decided 2026-11-29)"""
+    return dry_run(proposal)[1]
+
+
+def dry_run(proposal):
+    """``(problems(), consequences())`` in one try, for the pages updated
+    every few seconds (the meeting's, decided 2026-12-08: the two cost
+    three quarters of each update); no consequences with problems"""
     applier = Applier(proposal)
     try:
         with transaction.atomic():
@@ -990,10 +997,10 @@ def consequences(proposal):
             applier.finish()
             policies = archived_policies(applier)  # Before rolling back
             raise Rollback
-    except ProposalError:
-        return {}
+    except ProposalError as exc:
+        return exc.problems, {}
     except Rollback:
-        return {
+        return [], {
             "reverting": [*applier.reverted, *applier.deferred],
             "turning_back": applier.turning_back,
             "reps": applier.ended_reps,

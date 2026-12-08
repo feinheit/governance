@@ -14,7 +14,12 @@ from governance.forms import Form
 from governance.proposals import process
 from governance.proposals.describe import describe
 from governance.proposals.drafting import can_edit
-from governance.proposals.instructions import ProposalError, consequences, problems
+from governance.proposals.instructions import (
+    ProposalError,
+    consequences,
+    dry_run,
+    problems,
+)
 from governance.proposals.models import Proposal, Response
 from governance.roles.models import Policy, Role
 from governance.roles.permissions import is_member, members as circle_members
@@ -168,11 +173,12 @@ def group_changes(changes):
 def drafting_context(proposal):
     """What the controls changing a draft (or amending it in a meeting) need"""
     circle = proposal.circle
+    # E.g. circles losing their last roles turn back into roles
+    found, effects = dry_run(proposal) if proposal.instructions else ([], {})
     return {
         "editable": True,
-        "problems": problems(proposal) if proposal.instructions else [],
-        # E.g. circles losing their last roles turn back into roles
-        "consequences": consequences(proposal) if proposal.instructions else {},
+        "problems": found,
+        "consequences": effects,
         # The anchor circle changes its own purpose and accountabilities
         "circle_roles": ([] if circle.circle_id else [circle])
         # The core roles stay as the constitution defines them

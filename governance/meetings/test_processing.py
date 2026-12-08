@@ -1394,3 +1394,56 @@ class ProposalWithoutProposerTest(TestCase):
         self.client.force_login(bob)
         response = self.client.get(meeting.get_absolute_url())
         self.assertContains(response, "Imported tension (waiting for a meeting)")
+
+
+class DryRunsTest(TestCase):
+    def test_once_per_update(self):
+        """Every viewer's update of the meeting page tries the current
+        proposal once, for its problems and consequences, for the secretary
+        amending it and for the attendees"""
+        from unittest import mock
+
+        from governance.proposals.instructions import Applier
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        bob = User.objects.create_user("bob@example.com", full_name="Bob")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Assignment.objects.create(
+            role=kitchen.roles.get(core_role="secretary"), user=ada
+        )
+        Assignment.objects.create(
+            role=Role.objects.create(name="Cook", circle=kitchen), user=bob
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=ada,
+            step="agenda",
+        )
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Bread",
+            status=Proposal.IN_MEETING,
+            meeting=meeting,
+            instructions=[
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
+            ],
+            created_at=timezone.now(),
+        )
+        meeting.current_item = AgendaItem.objects.create(
+            meeting=meeting, proposal=proposal, label="Bread"
+        )
+        meeting.save()
+        for user in [ada, bob]:
+            self.client.force_login(user)
+            with mock.patch.object(
+                Applier, "apply", autospec=True, side_effect=Applier.apply
+            ) as apply:
+                self.client.get(
+                    meeting.get_absolute_url(), headers={"HX-Request": "true"}
+                )
+            self.assertEqual(apply.call_count, 1, user)

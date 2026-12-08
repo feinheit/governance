@@ -1619,9 +1619,11 @@ Deliberately not modelled:
   meeting, not by the API). Checked fine: the catalog has no untranslated
   texts but the constitution's. Its risks: "Capture a proposal"
   sent twice at the same moment created two proposals (now the item is
-  locked); open: every viewer's update of the
-  meeting page every 5 seconds tries the current proposal twice
-  (`problems()`, `consequences()`), not measured.
+  locked); every viewer's update of the meeting page every 5 seconds
+  tried the current proposal twice (`problems()`, `consequences()`):
+  measured 2026-12-08 with 40 roles and 13 changes, 210–250 ms and 175
+  queries per update, three quarters of it the two; now once
+  (`dry_run()`).
   Round of 2026-12-08 on the elections beside the agenda over time (its
   bugs fixed: an election item whose role was moved, removed or turned
   into a circle meanwhile pointed to a "Record the election" button

@@ -44,7 +44,7 @@ from governance.meetings.tensions import inbox
 from governance.modals import is_modal
 from governance.proposals.describe import summarize
 from governance.proposals.drafting import can_edit
-from governance.proposals.instructions import consequences, problems
+from governance.proposals.instructions import dry_run
 from governance.proposals.models import Proposal, Response
 from governance.proposals.process import (
     follow,
@@ -282,8 +282,7 @@ def current_context(request, meeting):
             # Conflicts, e.g. with a proposal adopted earlier in the
             # meeting, and circles turning back into roles are shown before
             # adopting, to everybody
-            context["problems"] = problems(proposal)
-            context["consequences"] = consequences(proposal)
+            context["problems"], context["consequences"] = dry_run(proposal)
     return context
 
 
