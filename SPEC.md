@@ -1643,6 +1643,24 @@ Deliberately not modelled:
   meeting reads "Election: Name" without saying so; a role elected by
   policy which the meeting moves away or turns into a circle isn't
   elected in it anymore (like before).
+  Round of 2026-12-08 on meetings of related circles running at the same
+  time (its bugs fixed: policies added to or moved into a circle waiting
+  for its meeting's end to turn back were archived then without a word
+  (now the proposals say so, decided: a warning, the meeting may still
+  add a role), changing or deleting a tension while it was added to an
+  agenda put it back into the inbox (now locked); decided and done: the
+  meeting page's updates try the current proposal once (measured: 210–250
+  ms and 175 queries an update with 40 roles, three quarters of it the
+  two tries), a proposal following its roles doesn't point to the old
+  circle's ended meeting, a meeting ended by its circle's removal or
+  turning back says so in its outputs, also without any). Checked fine:
+  removals and turning back while the meetings run, elections in both
+  ended in either order, async adoptions and the hourly task in between.
+  Left: dry runs write inside GET requests' transactions, two viewers'
+  updates of the same proposal wait for each other (rolled back, short;
+  a deadlock between two proposals' dry runs would drop one update,
+  which the page ignores); a Circle Rep corrected in the sub-circle after
+  the super-circle elected the person to one of its roles keeps that role.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
