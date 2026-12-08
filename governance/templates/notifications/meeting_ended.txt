@@ -1,4 +1,6 @@
-{% load governance i18n %}{% autoescape off %}{% blocktranslate with meeting=meeting date=meeting.started_at|date:"SHORT_DATE_FORMAT" %}The {{ meeting }} of {{ date }} has ended.{% endblocktranslate %}
+{% load governance i18n %}{% autoescape off %}{% blocktranslate with meeting=meeting date=meeting.started_at|date:"SHORT_DATE_FORMAT" %}The {{ meeting }} of {{ date }} has ended.{% endblocktranslate %}{% if closed_by %}
+{% if meeting.circle.archived_on %}{% blocktranslate with circle=meeting.circle.name proposal=closed_by %}It ended with {{ circle }}, removed by the proposal {{ proposal }}.{% endblocktranslate %}{% else %}{% blocktranslate with circle=meeting.circle.name proposal=closed_by %}It ended with {{ circle }}, turned back into a role by the proposal {{ proposal }}.{% endblocktranslate %}{% endif %}
+{{ base_url }}{{ closed_by.get_absolute_url }}{% endif %}
 {% for entry in proposals %}
 {% translate "Adopted" %}: {{ entry.proposal }}
 {% include "notifications/_changes.txt" with changes=entry.changes %}

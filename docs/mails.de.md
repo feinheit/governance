@@ -51,7 +51,7 @@ Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht h
 
 | Wann | Wer eine Mail erhält |
 |---|---|
-| Ein Meeting endet, mit Ergebnissen oder Notizen | Die Teilnehmenden (bei einem Ad-hoc Tactical Meeting nur sie), die Mitglieder des Kreises, "Alles", wer durch seine Wahlen eine Rolle verloren hat, die inzwischen entfernt ist; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert, entfernt oder weggeschoben haben, und wer in den Sub-Kreisen Secretary ist (sonst Facilitator) und ihre Circle Leads, in die oder aus denen sie Rollen oder Policies verschieben |
+| Ein Meeting endet, mit Ergebnissen oder Notizen, oder weil sein Kreis entfernt oder wieder zur Rolle wurde (mit dem Vorschlag, der das tat) | Die Teilnehmenden (bei einem Ad-hoc Tactical Meeting nur sie), die Mitglieder des Kreises, "Alles", wer durch seine Wahlen eine Rolle verloren hat, die inzwischen entfernt ist; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert, entfernt oder weggeschoben haben, und wer in den Sub-Kreisen Secretary ist (sonst Facilitator) und ihre Circle Leads, in die oder aus denen sie Rollen oder Policies verschieben |
 | Wahlen stehen an (montags) | Wer Facilitator ist (sonst Secretary, sonst die Circle Leads), in jedem Kreis mit Amtszeiten, die in 14 Tagen enden, unbesetzten gewählten Rollen (nicht Circle Rep, die Rolle darf unbesetzt bleiben) oder Rollen ohne Amtszeit |
 
 Im Meeting angenommene Vorschläge und Wahlen kommen mit seinen

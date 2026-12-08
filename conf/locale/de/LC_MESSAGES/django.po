@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:00+0100\n"
+"POT-Creation-Date: 2026-12-08 22:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3164,6 +3164,18 @@ msgstr "Vorher: %(before)s"
 #, python-format
 msgid "The %(meeting)s of %(date)s has ended."
 msgstr "Das %(meeting)s vom %(date)s ist beendet."
+
+#: governance/templates/notifications/meeting_ended.html
+#: governance/templates/notifications/meeting_ended.txt
+#, python-format
+msgid "It ended with %(circle)s, removed by the proposal %(proposal)s."
+msgstr "Es endete mit %(circle)s, entfernt durch den Vorschlag %(proposal)s."
+
+#: governance/templates/notifications/meeting_ended.html
+#: governance/templates/notifications/meeting_ended.txt
+#, python-format
+msgid "It ended with %(circle)s, turned back into a role by the proposal %(proposal)s."
+msgstr "Es endete mit %(circle)s, wieder zur Rolle geworden durch den Vorschlag %(proposal)s."
 
 #: governance/templates/notifications/meeting_ended.html
 msgid "Open the meeting"

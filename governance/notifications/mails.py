@@ -568,13 +568,15 @@ def meeting_recipients(meeting, proposals):
     return User.objects.filter(users | moved_between(proposals))
 
 
-def meeting_ended(meeting):
+def meeting_ended(meeting, closed_by=None):
     """The outputs of a meeting: adopted proposals and elections, or the
-    outcomes of a tactical meeting's tensions"""
+    outcomes of a tactical meeting's tensions; ``closed_by`` the proposal
+    removing its circle or turning it back into a role, which ended it
+    (always mailed, decided 2026-12-08)"""
     from governance.meetings.outputs import meeting_outputs
 
     outputs = meeting_outputs(meeting)
-    if not (any(outputs.values()) or meeting.minutes):
+    if not (any(outputs.values()) or meeting.minutes or closed_by):
         return 0
     proposals = [entry["proposal"] for entry in outputs["proposals"]]
     return send(
@@ -584,6 +586,7 @@ def meeting_ended(meeting):
         outputs
         | {
             "meeting": meeting,
+            "closed_by": closed_by,
             "url": settings.BASE_URL + meeting.get_absolute_url(),
         },
     )

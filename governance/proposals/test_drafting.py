@@ -819,6 +819,7 @@ class DraftingTest(TestCase):
             kind=Meeting.GOVERNANCE,
             started_at=dt.datetime(2026, 12, 1, 11, tzinfo=dt.UTC),
         )
+        meeting.attendees.add(self.bob)
         other = Meeting.objects.create(
             circle=self.kitchen,
             kind=Meeting.TACTICAL,
@@ -849,6 +850,13 @@ class DraftingTest(TestCase):
         self.assertEqual(proposal.status, Proposal.ADOPTED)
         self.assertIsNotNone(meeting.ended_at)
         self.assertIsNone(other.ended_at)
+        # Its outputs say why it ended
+        from django.core import mail
+
+        [outputs] = [m for m in mail.outbox if m.subject.startswith("Outputs")]
+        reason = "It ended with Bakery, removed by the proposal No bread."
+        self.assertIn(reason, outputs.body)
+        self.assertIn(reason, outputs.alternatives[0][0])
 
     def test_removed_role_inside(self):
         """Proposals for inside a role (its Role Leads' own governance) close

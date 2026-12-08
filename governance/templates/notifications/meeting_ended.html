@@ -4,6 +4,11 @@
   {% include "notifications/_title.html" with title=meeting|capfirst meta=meeting.started_at|date:"SHORT_DATE_FORMAT" %}
   <p style="margin: 0 0 16px">
     {% blocktranslate with meeting=meeting date=meeting.started_at|date:"SHORT_DATE_FORMAT" %}The {{ meeting }} of {{ date }} has ended.{% endblocktranslate %}
+    {% if closed_by %}
+      <a
+        href="{{ base_url }}{{ closed_by.get_absolute_url }}"
+      >{% if meeting.circle.archived_on %}{% blocktranslate with circle=meeting.circle.name proposal=closed_by %}It ended with {{ circle }}, removed by the proposal {{ proposal }}.{% endblocktranslate %}{% else %}{% blocktranslate with circle=meeting.circle.name proposal=closed_by %}It ended with {{ circle }}, turned back into a role by the proposal {{ proposal }}.{% endblocktranslate %}{% endif %}</a>
+    {% endif %}
   </p>
   {% for entry in proposals %}<div style="margin: 0 0 16px">
       <div style="color: #666; font-size: 13px; font-weight: 600">{% translate "Adopted" %}</div>

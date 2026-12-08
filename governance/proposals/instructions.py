@@ -957,7 +957,7 @@ def close_circles(circles, adopted):
     # Tensions drafted into them go up with the open ones
     Tension.objects.filter(proposal__in=withdrawn).update(proposal=None)
     for meeting in Meeting.objects.filter(circle__in=circles).running():
-        end_meeting(meeting)
+        end_meeting(meeting, closed_by=adopted)
     closed = {circle.pk for circle in circles}
     for circle in circles:
         tensions = Tension.objects.open().filter(circle=circle)

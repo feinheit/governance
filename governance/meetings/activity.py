@@ -53,11 +53,13 @@ def connect():
 
 
 @transaction.atomic
-def end_meeting(meeting, at=None):
+def end_meeting(meeting, at=None, *, closed_by=None):
     """Ends the meeting, its outputs go out by mail; a circle which lost its
     last roles in it turns back into a role now. Once: ending it twice at
     the same moment (two people, somebody and the hourly task) waits for
-    the first, adopting in it too; returns whether it ended it"""
+    the first, adopting in it too; returns whether it ended it.
+    ``closed_by``: the proposal removing its circle or turning it back into
+    a role, which the outputs name"""
     from governance.meetings.elections import announce_elections
     from governance.meetings.tensions import return_to_inbox
     from governance.proposals.instructions import revert_after_meeting
@@ -91,7 +93,7 @@ def end_meeting(meeting, at=None):
     ):
         follow(proposal)
     announce_elections(meeting)
-    transaction.on_commit(partial(mails.meeting_ended, meeting))
+    transaction.on_commit(partial(mails.meeting_ended, meeting, closed_by))
     return True
 
 

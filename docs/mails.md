@@ -50,7 +50,7 @@ These mails and those about policies for domains name who changed them, unless i
 
 | When | Who gets a mail |
 |---|---|
-| A meeting ends, with outputs or notes | The attendees (of an ad hoc tactical meeting only they), the circle's members, "everything", those its elections replaced in roles removed since; for adopted proposals also the Role Leads of roles they changed, removed or moved away, and the Secretaries (else the Facilitators) and Circle Leads of sub-circles they move roles or policies into or out of |
+| A meeting ends, with outputs or notes, or because its circle was removed or turned back into a role (saying by which proposal) | The attendees (of an ad hoc tactical meeting only they), the circle's members, "everything", those its elections replaced in roles removed since; for adopted proposals also the Role Leads of roles they changed, removed or moved away, and the Secretaries (else the Facilitators) and Circle Leads of sub-circles they move roles or policies into or out of |
 | Elections are due (Mondays) | The Facilitator (else the Secretary, else the Circle Leads) of each circle with terms ending within 14 days, unfilled elected roles (not the Circle Rep, which may stay unfilled) or roles held without a term |
 
 Proposals adopted and elections held in a meeting come with its outputs
