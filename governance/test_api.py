@@ -605,6 +605,30 @@ class APITest(TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
+    def test_others_tensions(self):
+        """Only its owner changes or deletes a tension through the API; an
+        empty title isn't saved"""
+        from governance.meetings.models import Tension
+
+        Assignment.objects.create(role=self.cook, user=self.bob)
+        knives = Tension.objects.create(
+            circle=self.kitchen, owner=self.bob, title="Knives"
+        )
+        url = f"/api/tensions/{knives.pk}/"
+        self.assertEqual(self.api("patch", url, {"title": "Mine"}).status_code, 403)
+        self.assertEqual(self.api("delete", url).status_code, 403)
+        knives.refresh_from_db()
+        self.assertEqual(knives.title, "Knives")
+
+        spoons = Tension.objects.create(
+            circle=self.kitchen, owner=self.ada, title="Spoons"
+        )
+        response = self.api("patch", f"/api/tensions/{spoons.pk}/", {"title": " "})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("title", response.json()["detail"])
+        spoons.refresh_from_db()
+        self.assertEqual(spoons.title, "Spoons")
+
     def test_adopted_on_only_while_published(self):
         """The day the hourly task adopts a published proposal, not the old
         deadline's of one adopted in a meeting or by everybody consenting"""
