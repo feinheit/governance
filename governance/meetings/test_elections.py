@@ -236,6 +236,12 @@ class ElectionsTest(TestCase):
             [i.is_completed for i in self.meeting.agenda_items.order_by("pk")],
             [True, False],
         )
+        # Its form starts from the result recorded in this meeting
+        again = self.meeting.agenda_items.order_by("pk").last()
+        self.client.post(f"/agenda/{again.pk}/process/")
+        response = self.client.get(self.meeting.get_absolute_url())
+        self.assertContains(response, f'<option value="{self.bob.pk}" selected>')
+        self.assertContains(response, 'value="2027-12-31"')
         # Other members add tensions and their proposals, not elections
         eve = User.objects.create_user("eve@example.com", full_name="Eve")
         Assignment.objects.create(

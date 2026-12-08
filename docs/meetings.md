@@ -154,7 +154,8 @@ circle.
   form beside the agenda, "Record the election" completes the item (it
   doesn't become a proposal). "Add election" below the agenda puts
   others on it, e.g. before a term ends (those running the meeting),
-  also one recorded already to correct it. The Elections card lists
+  also one recorded already to correct it (its form starts from the
+  result). The Elections card lists
   those recorded.
 
 ## Tactical meeting

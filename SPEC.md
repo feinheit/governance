@@ -771,8 +771,9 @@ plain item per role, "Election: Secretary", owned by the Facilitator or who
 stands in, `AgendaItem.role`; processing it shows the election's form
 beside the agenda, recording completes it; those running the meeting
 add other elections with "Add election", also one recorded already to
-correct it, decided 2026-12-08: an election can always be held again,
-whatever the earlier term);
+correct it (its form starts from the result recorded), decided
+2026-12-08: an election can always be held again, whatever the earlier
+term);
 Facilitators (5.3.5; else Secretaries, else Circle Leads) get a mail
 on Mondays.
 

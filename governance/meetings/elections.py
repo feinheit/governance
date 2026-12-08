@@ -239,6 +239,12 @@ class ElectionForm(ModelForm):
             days=365
         )
         self.fields["term_ends_on"].help_text = _("The day the term ends.")
+        if role is not None and (
+            recorded := meeting.elections.filter(role=role).order_by("-pk").first()
+        ):
+            # Added again to correct it: from the result recorded before
+            self.fields["user"].initial = recorded.user_id
+            self.fields["term_ends_on"].initial = recorded.term_ends_on
 
     def clean_term_ends_on(self):
         term_ends_on = self.cleaned_data["term_ends_on"]
