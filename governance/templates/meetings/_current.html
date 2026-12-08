@@ -238,6 +238,12 @@
         </div>
       {% endif %}
     {% endwith %}
+  {% elif can_run and current.is_election %}
+    <div class="card-body">
+      <p class="mb-0">
+        {% translate "An election: record it with “Record the election”, then the item is done." %}
+      </p>
+    </div>
   {% elif can_run %}
     <div class="card-body">
       <p>

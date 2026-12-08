@@ -125,6 +125,26 @@ class ElectionsTest(TestCase):
             [item["label"] for item in data["items"]], ["Election: Secretary"]
         )
 
+    def test_no_proposal_from_an_election(self):
+        """An election's item is recorded in the Elections card and then
+        done, it doesn't become a proposal (decided 2026-12-08)"""
+        from governance.meetings.models import AgendaItem
+        from governance.proposals.models import Proposal
+
+        item = AgendaItem.objects.create(
+            meeting=self.meeting,
+            label="Election: Secretary",
+            is_election=True,
+            role=self.secretary,
+        )
+        self.client.force_login(self.ada)
+        self.client.post(f"/agenda/{item.pk}/process/")
+        response = self.client.get(self.meeting.get_absolute_url())
+        self.assertNotContains(response, "Capture a proposal")
+        self.assertContains(response, "Record the election")
+        self.client.post(f"/agenda/{item.pk}/proposal/")
+        self.assertFalse(Proposal.objects.exists())
+
     def test_nobody_as_circle_rep(self):
         """The circle decides to go without a Circle Rep: the Rep's assignment
         ends, nothing is due anymore; other elected roles need somebody"""

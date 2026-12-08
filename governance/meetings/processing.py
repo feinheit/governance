@@ -89,7 +89,8 @@ def item_complete(request, pk):
 def item_to_proposal(request, pk):
     """An agenda item's tension becomes a proposal, amended by the secretary"""
     item = running_item(request, pk, governance=True)
-    if item.proposal:
+    if item.proposal or item.is_election:
+        # Elections are recorded in the Elections card (decided 2026-12-08)
         return redirect(item.meeting)
     tension = Tension.objects.filter(agenda_item=item).first()
     with transaction.atomic():

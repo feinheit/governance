@@ -149,7 +149,9 @@ circle.
   marked "election due" in the circle's roles, facilitators get a reminder on Mondays.
   Starting a governance meeting puts them on its agenda ("Election:
   Secretary"), owned by the facilitator; record the election with
-  "Record the election", then close the item with "Done".
+  "Record the election", then close the item with "Done" (it doesn't
+  become a proposal). It reads in each reader's language with the role's
+  current name.
 
 ## Tactical meeting
 

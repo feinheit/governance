@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:34+0100\n"
+"POT-Creation-Date: 2026-12-08 11:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -688,6 +688,11 @@ msgstr "Agendapunkt"
 msgid "agenda items"
 msgstr "Agendapunkte"
 
+#: governance/meetings/models.py governance/meetings/views.py
+#, python-format
+msgid "Election: %(role)s"
+msgstr "Wahl: %(role)s"
+
 #: governance/meetings/models.py governance/roles/browser.py
 #: governance/templates/proposals/proposal_detail.html
 #: governance/templates/roles/_tree_list.html
@@ -790,11 +795,6 @@ msgstr "Tactical Meetings"
 #: governance/meetings/views.py
 msgid "Ad hoc Tactical Meetings"
 msgstr "Ad-hoc Tactical Meetings"
-
-#: governance/meetings/views.py
-#, python-format
-msgid "Election: %(role)s"
-msgstr "Wahl: %(role)s"
 
 #: governance/meetings/views.py
 msgid "You don't hold any of these roles."
@@ -2038,7 +2038,8 @@ msgstr "Accountability"
 msgid "accountabilities"
 msgstr "Accountabilities"
 
-#: governance/roles/models.py governance/templates/roles/policy_detail.html
+#: governance/roles/models.py governance/templates/roles/governance.txt
+#: governance/templates/roles/policy_detail.html
 #: governance/templates/roles/role_detail.html
 msgid "domain"
 msgstr "Domain"
@@ -2690,6 +2691,10 @@ msgstr "Bedenken aus dem asynchronen Prozess"
 #: governance/templates/meetings/_current.html
 msgid "Adopt"
 msgstr "Annehmen"
+
+#: governance/templates/meetings/_current.html
+msgid "An election: record it with “Record the election”, then the item is done."
+msgstr "Eine Wahl: „Wahl festhalten“ hält sie fest, dann ist der Agendapunkt erledigt."
 
 #: governance/templates/meetings/_current.html
 msgid "A tension without a proposal yet: the secretary captures the proposal, or the item is done."
