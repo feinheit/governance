@@ -442,7 +442,8 @@ drafts without a role, chosen when publishing (the API's PATCH takes
 meeting from one of the proposer's roles (`process.follow()`, decided
 2026-11-29): drafts as they are, published
 ones as their proposer's draft (the new circle starts over), those
-waiting for a meeting wait for the new circle's, with a mail to the
+waiting for a meeting wait for the new circle's (without the old
+circle's ended meeting, decided 2026-12-08), with a mail to the
 circle they left; not those on a running meeting's agenda, until
 removed from it or the meeting ends without processing them. The others are conflicts which still open the moved
 role or policy's form, to discard their changes (any role or policy the

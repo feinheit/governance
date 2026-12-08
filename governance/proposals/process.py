@@ -556,6 +556,9 @@ def follow(proposal, adopted=None):
         ):
             return False
     else:
+        # Waiting for a meeting of the new circle, not pointing to the old
+        # circle's ended one (decided 2026-12-08)
+        fields["meeting"] = None
         for field, value in fields.items():
             setattr(proposal, field, value)
         proposal.save(update_fields=list(fields))

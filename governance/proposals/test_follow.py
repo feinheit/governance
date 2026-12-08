@@ -208,8 +208,9 @@ class FollowTest(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(meeting)
         proposal.refresh_from_db()
+        # Waiting for the bakery's meeting, not pointing to the kitchen's
         self.assertEqual(
-            (proposal.circle, proposal.status, proposal.conflicting),
-            (self.bakery, Proposal.IN_MEETING, False),
+            (proposal.circle, proposal.status, proposal.conflicting, proposal.meeting),
+            (self.bakery, Proposal.IN_MEETING, False, None),
         )
         self.assertIn("Stew", " ".join(m.subject for m in mail.outbox))
