@@ -541,6 +541,18 @@ class DraftingTest(TestCase):
         bread = Policy.objects.get(title="Bread")
         self.assertEqual((bread.role, bread.body), (self.kitchen, "Daily"))
 
+    def test_new_keys_only_of_the_proposal(self):
+        """A new role or policy is edited only once the proposal adds it,
+        not under any key in the address"""
+        proposal = self.draft()
+        for kind in ["roles", "policies"]:
+            with self.subTest(kind=kind):
+                url = f"/proposals/{proposal.pk}/{kind}/n1/"
+                self.assertEqual(self.client.get(url).status_code, 403)
+                proposal.instructions = [{"op": "add", "path": f"/{kind}/n1"}]
+                proposal.save()
+                self.assertEqual(self.client.get(url).status_code, 200)
+
     def test_core_roles_stay_as_defined(self):
         """No accountabilities or domains besides the constitution's, not
         only for the Circle Lead (decided 2026-11-07)"""
