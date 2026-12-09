@@ -176,6 +176,11 @@ class ElectionsTest(TestCase):
         self.client.post(f"/agenda/{item.pk}/complete/")
         item.refresh_from_db()
         self.assertFalse(item.is_completed)
+        # Nor through the outcome of tactical meetings' tensions
+        response = self.client.post(f"/agenda/{item.pk}/outcome/", {"outcome": "x"})
+        self.assertEqual(response.status_code, 403)
+        item.refresh_from_db()
+        self.assertEqual((item.is_completed, item.outcome), (False, ""))
         self.client.post(
             f"/meetings/{self.meeting.pk}/elections/",
             {

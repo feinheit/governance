@@ -28,9 +28,10 @@ from governance.roles.permissions import proposer_roles
 STEPS = [key for key, _label in STEP_CHOICES]
 
 
-def running_item(request, pk, *, governance=False):
+def running_item(request, pk, *, governance=False, tactical=False):
     """An agenda item of a running meeting, for its facilitator or secretary
-    (``governance``: proposals are only processed in governance meetings)"""
+    (``governance``: proposals are only processed in governance meetings,
+    ``tactical``: outcomes only in tactical meetings)"""
     item = get_object_or_404(
         AgendaItem.objects.select_related("meeting__circle", "proposal"), pk=pk
     )
@@ -38,6 +39,8 @@ def running_item(request, pk, *, governance=False):
     if not meeting.is_running or not can_run(request.user, meeting):
         raise PermissionDenied
     if governance and meeting.kind != Meeting.GOVERNANCE:
+        raise PermissionDenied
+    if tactical and meeting.kind != Meeting.TACTICAL:
         raise PermissionDenied
     return item
 
@@ -179,8 +182,10 @@ def item_discard(request, pk):
 @require_POST
 def item_outcome(request, pk):
     """The outcome of a tension in a tactical meeting; saved while typing
-    (``autosaving()``, the others see it), "Save and done" completes it"""
-    item = running_item(request, pk)
+    (``autosaving()``, the others see it), "Save and done" completes it;
+    not in governance meetings, where it would complete proposals and
+    elections unprocessed"""
+    item = running_item(request, pk, tactical=True)
     item.outcome = request.POST.get("outcome", "").strip()
     item.link = request.POST.get("link", "").strip()
     # A link or nothing: the model's URLField, also its length
