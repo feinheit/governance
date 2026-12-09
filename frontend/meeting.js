@@ -112,6 +112,13 @@ document.addEventListener("htmx:after:request", (event) => {
   if (ctx.response.raw.url.includes("/accounts/login/")) {
     event.preventDefault()
     window.location.reload()
+  } else if (
+    ctx.response.status >= 500 &&
+    ctx.sourceElement?.id === "meeting-updates"
+  ) {
+    // An update failing (a deploy, a deadlock between two dry runs): the
+    // next one comes, the page stays as it is
+    event.preventDefault()
   } else if (ctx.response.status >= 400) {
     event.preventDefault()
     reloadMeeting()

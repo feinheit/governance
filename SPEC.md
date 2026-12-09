@@ -1741,7 +1741,8 @@ Deliberately not modelled:
   server refused didn't ask anymore before being lost, confirming a
   modal in the meeting (which reloads it) and other actions with a
   changed election form didn't ask about the panel's or the election's
-  changes.
+  changes, an update failing (5xx, e.g. while deploying) reloaded every
+  viewer's page as changed meanwhile (now ignored, the next one comes).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

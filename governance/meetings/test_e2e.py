@@ -1373,3 +1373,24 @@ class MeetingE2ETest(LiveServerTestCase):
         page.locator("#agenda li.wb-row-link", has_text="Other").click()
         page.wait_for_timeout(1000)
         self.assertEqual(dialogs, ["confirm"])
+
+    def test_failed_update_ignored(self):
+        """An update failing (e.g. while deploying) doesn't reload the page,
+        the next one comes"""
+        page = self.page
+        url = f"{self.live_server_url}{self.meeting.get_absolute_url()}"
+        page.goto(url)
+        page.evaluate("window.marker = 1")
+        failed = []
+
+        def route(request_route):
+            if request_route.request.headers.get("hx-request") and not failed:
+                failed.append(1)
+                request_route.fulfill(status=502, body="Bad gateway")
+            else:
+                request_route.continue_()
+
+        page.route(url, route)
+        page.wait_for_timeout(7000)
+        self.assertEqual(failed, [1])
+        self.assertSamePage()
