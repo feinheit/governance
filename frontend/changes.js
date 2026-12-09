@@ -24,6 +24,18 @@ document.addEventListener(
   true,
 )
 
+// Refused by the server, the form comes back with its errors and what was
+// typed: still changes to keep
+document.addEventListener("htmx:after:settle", () => {
+  for (const form of document.querySelectorAll(
+    "#modal form, #amend form, form[data-keep]",
+  )) {
+    if (form.querySelector(".is-invalid, .invalid-feedback, .alert-danger")) {
+      form.dataset.changed = ""
+    }
+  }
+})
+
 window.addEventListener("beforeunload", (event) => {
   if (document.querySelector(CHANGED)) event.preventDefault()
 })

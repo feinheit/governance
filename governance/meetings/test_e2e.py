@@ -1296,3 +1296,24 @@ class MeetingE2ETest(LiveServerTestCase):
         self.assertEqual(page.input_value("input[name=link]"), "")
         first.refresh_from_db()
         self.assertEqual(first.outcome, "Bob buys new knives")
+
+    def test_refused_form_still_asks(self):
+        """A changed form the server refused still asks before being lost"""
+        dialogs = []
+
+        def dismiss(dialog):
+            dialogs.append(dialog.type)
+            dialog.dismiss()
+
+        page = self.page
+        page.on("dialog", dismiss)
+        page.goto(f"{self.live_server_url}{self.cook.get_absolute_url()}")
+        page.locator("a[data-modal][href$='/checklist/new/']").click()
+        page.wait_for_selector("#modal[open] textarea[name=description]:focus")
+        page.fill("#modal textarea[name=description]", "   ")
+        page.locator("#modal button[type=submit]").click()
+        page.wait_for_selector("#modal .invalid-feedback, #modal .is-invalid")
+        page.evaluate("document.activeElement.blur()")
+        page.keyboard.press("Alt+H")
+        page.wait_for_timeout(500)
+        self.assertEqual(dialogs, ["beforeunload"])
