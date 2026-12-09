@@ -286,9 +286,12 @@ def proposal_create(request, data: ProposalIn):
         raise HttpError(403, "Propose from one of your roles in the circle.")
     source = None
     if data.tension_id is not None:
+        # Locked: added to an agenda or drafted at the same moment, it's
+        # one or the other
         source = (
             Tension.objects
             .open()
+            .select_for_update(of=("self",))
             .filter(circle=circle, owner=request.user, pk=data.tension_id)
             .first()
         )

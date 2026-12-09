@@ -23,6 +23,7 @@ from django.views.decorators.http import require_POST
 from governance.accounts.models import User
 from governance.forms import Form, ModelForm, next_url
 from governance.meetings.models import Tension
+from governance.meetings.tensions import locked
 from governance.proposals.describe import describe
 from governance.proposals.instructions import MARKERS, NEW_KEY, new_key, subject_of
 from governance.proposals.models import Proposal
@@ -540,12 +541,16 @@ def proposal_create(request, pk):
     # Drafted from the owner's tension in the circle's inbox, which leaves it
     source = None
     if (pk := request.GET.get("tension", "")).isdigit():
+        # Locked: added to an agenda or drafted (sent twice) at the same
+        # moment, it's one or the other
         source = (
-            Tension.objects
-            .open()
+            locked(request, Tension.objects.open())
             .filter(circle=circle, owner=request.user, pk=pk)
             .first()
         )
+        if source is None and request.method == "POST":
+            messages.error(request, gettext("The tension isn't in the inbox anymore."))
+            return redirect(circle)
     text = (
         "\n\n".join(filter(None, [source.title, source.description])) if source else ""
     )
