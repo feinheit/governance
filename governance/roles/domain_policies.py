@@ -73,6 +73,19 @@ class DomainPolicyForm(ModelForm):
                 gettext("%(field)s can't contain line breaks.")
                 % {"field": capfirst(Policy._meta.get_field("title").verbose_name)}
             )
+        # Different titles, like in proposals (``Applier.check_duplicates``)
+        same = (
+            Policy.objects
+            .active()
+            .filter(role=self.role, title__iexact=title.strip())
+            .exclude(pk=self.instance.pk)
+            .first()
+        )
+        if same:
+            raise forms.ValidationError(
+                gettext("%(role)s already has %(text)s.")
+                % {"role": self.role, "text": same.title}
+            )
         return title
 
     def clean_body(self):

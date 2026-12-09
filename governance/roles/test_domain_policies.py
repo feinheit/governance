@@ -153,6 +153,35 @@ class DomainPoliciesTest(TestCase):
         self.assertContains(response, "Title can&#x27;t contain line breaks.")
         self.assertFalse(Policy.objects.exists())
 
+    def test_unique_titles(self):
+        """Like in proposals: a role's policies have different titles, also
+        when renamed"""
+        self.client.force_login(self.ada)
+        self.client.post(
+            self.url, {"title": "Access", "body": "x", "domain": self.servers.pk}
+        )
+        response = self.client.post(
+            self.url, {"title": " access", "body": "y", "domain": self.servers.pk}
+        )
+        self.assertContains(response, "Server admin already has Access.")
+        other = Policy.objects.create(
+            role=self.admin, title="Keys", body="z", domain=self.servers
+        )
+        url = f"/roles/{self.admin.pk}/domain-policies/{other.pk}/"
+        response = self.client.post(
+            url, {"title": "ACCESS", "body": "z", "domain": self.servers.pk}
+        )
+        self.assertContains(response, "Server admin already has Access.")
+        # Its own title, changed in case only
+        self.assertRedirects(
+            self.client.post(
+                url, {"title": "KEYS", "body": "z", "domain": self.servers.pk}
+            ),
+            self.admin.get_absolute_url(),
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(Policy.objects.active().count(), 2)
+
     def test_only_domain_policies(self):
         """A policy without domain needs governance, also on a role which
         shouldn't have one (e.g. imported data)"""

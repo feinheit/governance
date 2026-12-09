@@ -1702,7 +1702,8 @@ Deliberately not modelled:
   nobody saw it (decided 2026-12-09: it follows its proposal), drafting
   a proposal from a tension while it was added to an agenda did both,
   sent twice it made two drafts (now locked, refused once it left the
-  inbox).
+  inbox), a role's domain policies could share a title when changed
+  directly (refused like in proposals).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
