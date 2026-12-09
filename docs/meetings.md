@@ -139,7 +139,9 @@ circle.
   circle. If its proposer holds another one, the secretary chooses it in
   "Edit the tension"; if they hold none anymore (e.g. it waited for the
   meeting since), somebody takes it on from one of their roles ("Taken on
-  by") and becomes its proposer. Removed from the agenda, it goes back to
+  by") and becomes its proposer. Removed from the agenda, left
+  unprocessed when the meeting ends or going back to a draft after three
+  months of waiting, it goes back to
   whoever proposed it before, or stays with whoever took it on when that
   person can't sign in anymore. A draft of nobody who can still sign in
   is withdrawn instead.

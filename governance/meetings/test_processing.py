@@ -521,6 +521,39 @@ class ProcessingTest(TestCase):
         self.assertEqual(self.proposal.shown_status, Proposal.ADOPTED)
         self.assertTrue([m for m in mail.outbox if self.eve.email in m.to])
 
+    def test_taken_on_given_back(self):
+        """Taken on in a meeting, left unprocessed when it ends or expiring
+        later, it goes back to who proposed it, like removed from the
+        agenda (decided 2026-12-09)"""
+        from governance.meetings.activity import end_meeting
+        from governance.proposals.process import expire_waiting
+
+        Proposal.objects.filter(pk=self.proposal.pk).update(
+            proposer=self.ada,
+            taken_on_from=self.eve,
+            role=self.kitchen.roles.get(core_role="facilitator"),
+        )
+        end_meeting(self.meeting)
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, self.proposal.proposer, self.proposal.taken_on_from),
+            (Proposal.IN_MEETING, self.eve, None),
+        )
+        # Taken on again in a later meeting, then expiring
+        long_ago = timezone.now() - dt.timedelta(days=100)
+        Proposal.objects.filter(pk=self.proposal.pk).update(
+            proposer=self.ada, taken_on_from=self.eve, waiting_since=long_ago
+        )
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            expire_waiting()
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, self.proposal.proposer, self.proposal.taken_on_from),
+            (Proposal.DRAFT, self.eve, None),
+        )
+        self.assertEqual([m.to for m in mail.outbox], [[self.eve.email]])
+
     def test_removed_without_proposer_signing_in(self):
         """Removed from the agenda, a proposal going back to the draft of
         somebody who can't sign in anymore is withdrawn: nobody would see

@@ -63,7 +63,7 @@ def end_meeting(meeting, at=None, *, closed_by=None):
     from governance.meetings.elections import announce_elections
     from governance.meetings.tensions import return_to_inbox
     from governance.proposals.instructions import revert_after_meeting
-    from governance.proposals.process import follow, withdraw_copies
+    from governance.proposals.process import follow, given_back, withdraw_copies
 
     lock_structure()
     ended_at = (
@@ -91,6 +91,15 @@ def end_meeting(meeting, at=None, *, closed_by=None):
         copied_from__status__in=[Proposal.ADOPTED, Proposal.WITHDRAWN],
     ).select_related("copied_from"):
         withdraw_copies(copy.copied_from)
+    # Those somebody took on go back to who proposed them, like removed
+    # from the agenda (decided 2026-12-09)
+    for proposal in meeting.proposals.filter(
+        status=Proposal.IN_MEETING, taken_on_from__isnull=False
+    ).select_related("taken_on_from"):
+        fields = given_back(proposal)
+        for field, value in fields.items():
+            setattr(proposal, field, value)
+        proposal.save(update_fields=list(fields))
     # Those left on the agenda follow their roles moved to another circle
     # while it ran, like removed from it; before the circle turns back
     # into a role, which withdraws those left in it

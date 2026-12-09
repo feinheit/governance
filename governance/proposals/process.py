@@ -407,6 +407,20 @@ def withdraw_copies(original):
             transaction.on_commit(partial(mails.copy_withdrawn, copy, original))
 
 
+def given_back(proposal):
+    """The fields giving a proposal somebody took on in a meeting back to
+    who proposed it, who chooses a role (decided 2026-11-29): removed from
+    the agenda, left unprocessed when the meeting ends or expiring (decided
+    2026-12-09); it stays with whoever took it on when they can't sign in
+    anymore (decided 2026-12-07)"""
+    if not proposal.taken_on_from_id:
+        return {}
+    original = proposal.taken_on_from
+    if not original.is_active:
+        return {"taken_on_from": None}
+    return {"proposer": original, "taken_on_from": None, "role": None}
+
+
 def nobody_sees_draft(proposal):
     """Without a proposer (from GlassFrog) or one not signing in anymore:
     instead of going back to their draft, open proposals are withdrawn"""
@@ -661,15 +675,18 @@ def expire_waiting(now=None):
         )
         # On the agenda of a meeting not ended yet
         .exclude(meeting__isnull=False, meeting__ended_at=None)
-        .select_related("circle", "proposer")
+        .select_related("circle", "proposer", "taken_on_from")
     )
     result = []
     for proposal in expired:
         with transaction.atomic():
-            if nobody_sees_draft(proposal):
+            fields = given_back(proposal)
+            if nobody_sees_draft(proposal) and "proposer" not in fields:
                 withdraw(proposal, keep_copies=True)
                 continue
-            if not transition(proposal, Proposal.DRAFT, from_={Proposal.IN_MEETING}):
+            if not transition(
+                proposal, Proposal.DRAFT, from_={Proposal.IN_MEETING}, **fields
+            ):
                 continue
             transaction.on_commit(partial(mails.proposal_expired, proposal))
             result.append(proposal)

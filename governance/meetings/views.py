@@ -48,6 +48,7 @@ from governance.proposals.instructions import dry_run
 from governance.proposals.models import Proposal, Response
 from governance.proposals.process import (
     follow,
+    given_back,
     locked_status,
     requests,
 )
@@ -900,18 +901,8 @@ def agenda_remove(request, pk):
         to = item.proposal_status or Proposal.IN_MEETING
         if to == Proposal.PUBLISHED and item.step:
             to = Proposal.DRAFT
-        fields = {}
-        if proposal.taken_on_from_id:
-            # Somebody took it on in the meeting: it goes back to its
-            # proposer, who chooses a role (decided 2026-11-29), unless they
-            # can't sign in anymore: then it stays with whoever took it on
-            # (decided 2026-12-07)
-            original = proposal.taken_on_from
-            fields = (
-                {"proposer": original, "taken_on_from": None, "role": None}
-                if original.is_active
-                else {"taken_on_from": None}
-            )
+        # Somebody took it on in the meeting: back to who proposed it
+        fields = given_back(proposal)
         owner = fields.get("proposer", proposal.proposer)
         if to == Proposal.DRAFT and (owner is None or not owner.is_active):
             # Nobody would see the draft (decided 2026-12-07), its copies

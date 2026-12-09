@@ -138,7 +138,8 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   "Spannung bearbeiten"; ist keine mehr da (z.B. weil er seither auf das
   Meeting gewartet hat), übernimmt ihn jemand aus einer eigenen Rolle
   ("Übernommen von") und macht ihn damit zum eigenen Vorschlag. Von der
-  Agenda entfernt, geht er zurück an die Person, die ihn vorher
+  Agenda entfernt, beim Ende des Meetings nicht behandelt oder nach drei
+  Monaten Warten wieder ein Entwurf, geht er zurück an die Person, die ihn vorher
   vorgeschlagen hat, oder bleibt bei der übernehmenden, wenn sich jene
   nicht mehr anmelden kann. Ein Entwurf, den niemand mehr sähe, wird
   stattdessen zurückgezogen.
