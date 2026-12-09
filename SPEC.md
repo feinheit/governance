@@ -1728,7 +1728,12 @@ Deliberately not modelled:
   meanwhile (e.g. expired), a proposal somebody took on in a meeting
   goes back to who proposed it also when left unprocessed at the
   meeting's end or expiring, like removed from the agenda
-  (`process.given_back()`).
+  (`process.given_back()`), the three months of waiting start again when
+  a proposal follows its roles into another circle or is removed from a
+  running agenda. Its risks, open: the roles for mentions'
+  autocompletion are loaded once per page, a running meeting doesn't
+  suggest those added or renamed meanwhile; `standing_in(day=)` falls
+  back to today's Circle Leads (only used with today).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

@@ -144,7 +144,9 @@ others are withdrawn with the circle.
 
 A proposal waiting for a meeting (asked for, or left waiting by a meeting
 with "Done") goes back to your draft after three months, counted from when
-it started waiting or from the end of the last meeting it was on; you get
+it started waiting, from the end of the last meeting it was on, from its
+removal from a running meeting's agenda or from following its roles into
+another circle; you get
 a mail. Not while a meeting has it on its agenda. Bring it to a meeting,
 publish it again or delete it.
 

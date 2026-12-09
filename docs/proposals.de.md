@@ -162,8 +162,9 @@ zuerst mit, die anderen werden mit dem Kreis zurückgezogen.
 
 Ein Vorschlag, der auf ein Meeting wartet (gewünscht, oder von einem
 Meeting mit "Erledigt" warten gelassen), wird nach drei Monaten wieder dein
-Entwurf, gezählt ab dem Beginn des Wartens oder dem Ende des letzten
-Meetings, in dem er war; du erhältst eine Mail. Nicht, solange ein Meeting
+Entwurf, gezählt ab dem Beginn des Wartens, dem Ende des letzten
+Meetings, in dem er war, dem Entfernen von der Agenda eines laufenden
+Meetings oder dem Folgen seiner Rollen in einen anderen Kreis; du erhältst eine Mail. Nicht, solange ein Meeting
 ihn auf der Agenda hat. Bring ihn in ein Meeting, veröffentliche ihn
 wieder oder lösche ihn.
 

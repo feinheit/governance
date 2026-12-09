@@ -554,6 +554,22 @@ class ProcessingTest(TestCase):
         )
         self.assertEqual([m.to for m in mail.outbox], [[self.eve.email]])
 
+    def test_waiting_again_after_removal(self):
+        """Removed from a running agenda, a proposal waiting for a meeting
+        waits three months again (decided 2026-12-09)"""
+        Proposal.objects.filter(pk=self.proposal.pk).update(
+            waiting_since=timezone.now() - dt.timedelta(days=89)
+        )
+        self.item.proposal_status = Proposal.IN_MEETING
+        self.item.save()
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{self.item.pk}/remove/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.IN_MEETING)
+        self.assertGreater(
+            self.proposal.waiting_since, timezone.now() - dt.timedelta(minutes=1)
+        )
+
     def test_removed_without_proposer_signing_in(self):
         """Removed from the agenda, a proposal going back to the draft of
         somebody who can't sign in anymore is withdrawn: nobody would see

@@ -99,7 +99,11 @@ class FollowTest(TestCase):
             published_at=timezone.now(),
             deadline=timezone.now() + dt.timedelta(days=2),
         )
-        waiting = self.proposal(tension="Waiting", status=Proposal.IN_MEETING)
+        waiting = self.proposal(
+            tension="Waiting",
+            status=Proposal.IN_MEETING,
+            waiting_since=timezone.now() - dt.timedelta(days=89),
+        )
         mixed = self.proposal(tension="Mixed", policy=True)
         eves = self.proposal(self.eve, tension="Eve's")
         sam = User.objects.create_user("sam@example.com", full_name="Sam")
@@ -127,6 +131,10 @@ class FollowTest(TestCase):
                 self.assertFalse(proposal.conflicting)
                 self.assertEqual(problems(proposal), [])
         self.assertIsNone(published.deadline)
+        # The new circle gets three months for it (decided 2026-12-09)
+        self.assertGreater(
+            waiting.waiting_since, timezone.now() - dt.timedelta(minutes=1)
+        )
         # Its own role moved along: it stays
         bobs = self.proposal(self.bob, tension="Bob's")
         Role.objects.filter(pk=self.cook.pk).update(circle=self.kitchen)

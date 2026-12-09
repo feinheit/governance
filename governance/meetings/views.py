@@ -910,7 +910,10 @@ def agenda_remove(request, pk):
             to = Proposal.WITHDRAWN
             fields = {"keep_copies": True}
         if to == Proposal.IN_MEETING:
+            # Waiting three months again for a meeting which gets to it
+            # (decided 2026-12-09)
             fields["meeting"] = None
+            fields["waiting_since"] = timezone.now()
             for field, value in fields.items():
                 setattr(proposal, field, value)
             proposal.save(update_fields=list(fields))
