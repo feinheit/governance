@@ -969,6 +969,7 @@ class MeetingE2ETest(LiveServerTestCase):
         page.goto(f"{self.live_server_url}{self.cook.get_absolute_url()}")
         page.keyboard.press("Alt+q")
         self.assertEqual(page.evaluate("document.activeElement.name"), "q")
+        page.evaluate("document.activeElement.blur()")  # Not while typing
         page.keyboard.press("Alt+h")
         page.wait_for_url(f"**{self.ada.get_absolute_url()}")  # The start
         page.goto(f"{self.live_server_url}{self.cook.get_absolute_url()}")
@@ -1246,6 +1247,8 @@ class MeetingE2ETest(LiveServerTestCase):
         page.locator("a[data-modal][href$='/checklist/new/']").click()
         page.wait_for_selector("#modal[open] textarea[name=description]:focus")
         page.keyboard.type("Sharpen the knives")
+        # Not while typing (decided 2026-12-09)
+        page.evaluate("document.activeElement.blur()")
         page.keyboard.press("Alt+H")
         page.wait_for_timeout(500)
         self.assertEqual(dialogs, ["beforeunload"])
@@ -1407,3 +1410,16 @@ class MeetingE2ETest(LiveServerTestCase):
         Assignment.objects.filter(role=self.cook).delete()
         page.wait_for_timeout(6000)  # An update
         self.assertIn("doesn't hold Cook", page.locator("#meeting").inner_text())
+
+    def test_shortcuts_not_while_typing(self):
+        """Ctrl-H deletes backwards in a Mac's text field: the shortcuts
+        don't apply while typing (decided 2026-12-09)"""
+        page = self.page
+        page.goto(f"{self.live_server_url}{self.kitchen.get_absolute_url()}")
+        page.locator("input[name=q]").fill("Kitch")
+        page.keyboard.press("Alt+H")
+        page.wait_for_timeout(500)
+        self.assertIn(self.kitchen.get_absolute_url(), page.url)
+        page.evaluate("document.activeElement.blur()")
+        page.keyboard.press("Alt+H")
+        page.wait_for_url(f"**{self.ada.get_absolute_url()}")  # The start

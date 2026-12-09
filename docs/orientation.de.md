@@ -48,7 +48,9 @@ Adressen seiner Mitglieder.
 | <kbd>Alt-O</kbd> | Organisation |
 | <kbd>Alt-Q</kbd> | ins Suchfeld |
 
-Fährst du mit der Maus über einen Link, zeigt er sein Kürzel.
+Fährst du mit der Maus über einen Link, zeigt er sein Kürzel. Während
+du in einem Feld tippst, gelten sie nicht (auf Macs, wo sie Ctrl sind,
+bearbeiten Ctrl-H und Ctrl-O dort den Text).
 
 ## Kreise, Rollen und Personen
 

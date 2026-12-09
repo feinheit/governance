@@ -1744,7 +1744,15 @@ Deliberately not modelled:
   changes, an update failing (5xx, e.g. while deploying) reloaded every
   viewer's page as changed meanwhile (now ignored, the next one comes),
   adopting failing because the proposer lost the role said so only in a
-  message gone with the next update (now with the problems).
+  message gone with the next update (now with the problems); decided and
+  done: the shortcuts don't apply while typing in a field, Ctrl-H and
+  Ctrl-O edit text on Macs and left the page with what was typed). Its
+  risks, open: a refused or signed-out reordering on a role's page keeps
+  the new order on screen without saying it wasn't saved; cancelling
+  the question when dragging the agenda with changes in the panel keeps
+  the dragged order until the next update; the session ending while the
+  panel or a modal is open loses what was typed (like 403 and 404,
+  decided 2026-12-02).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

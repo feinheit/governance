@@ -46,7 +46,9 @@ menu "…" and its roles link its members' addresses.
 | <kbd>Alt-O</kbd> | Organization |
 | <kbd>Alt-Q</kbd> | Into the search field |
 
-Hovering over a link with the mouse shows its shortcut.
+Hovering over a link with the mouse shows its shortcut. They don't
+apply while you type in a field (on Macs, where they're Ctrl, Ctrl-H and
+Ctrl-O edit the text there).
 
 ## Circles, roles and people
 
