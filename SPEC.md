@@ -1710,10 +1710,11 @@ Deliberately not modelled:
   sub-circles (`domain_policies_archived()`), more than changing it.
   Its risks: the outcome of tactical meetings' items, posted by hand in
   a governance meeting, completed proposals and elections unprocessed
-  (now refused); open: a meeting removing a domain and then moving its
-  role into a sub-circle mails the archived domain policies to the
-  sub-circle (`domain_policies_archived()` reads the role's circle when
-  sending), not to the circle which got their changes; the API's
+  (now refused); a meeting removing a domain and then moving its role
+  into a sub-circle mailed the archived domain policies to the
+  sub-circle only, not to the circle's other sub-circles which got their
+  changes (now the circle before the meeting's later moves,
+  `circle_moved_from()`); open: the API's
   proposals have no role filter, so `gov` doesn't list a role's direct
   changes by the role (the page's "Changing" filter does).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding

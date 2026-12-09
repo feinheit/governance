@@ -365,29 +365,57 @@ def domain_policies_archived(proposals):
     """Everybody the policies of roles for their domains which the proposals
     archived applied to, who got their changes (``domain_policy_changed()``,
     decided 2026-12-09)"""
-    from governance.roles.models import Policy
+    from governance.roles.models import Policy, Role
 
-    pks = {
-        match[1]
-        for proposal in proposals
+    # In the order adopted: a meeting's later proposals may move the role
+    proposals = sorted(
+        proposals, key=lambda p: (p.decided_at is None, p.decided_at, p.pk)
+    )
+    archived_by = {
+        int(match[1]): index
+        for index, proposal in enumerate(proposals)
         for instruction in proposal.instructions
         if instruction["op"] == "remove"
         and (match := re.fullmatch(r"/policies/(\d+)", instruction["path"]))
     }
-    if not pks:
+    if not archived_by:
         return Q(pk__in=[])
     policies = (
         Policy.objects
-        .filter(pk__in=pks, archived_on__isnull=False)
+        .filter(pk__in=archived_by, archived_on__isnull=False)
         .filter(Q(domain__isnull=False) | ~Q(domain_text=""))
-        .select_related("role__circle")
+        .select_related("role")
     )
-    circles = {policy.role.circle for policy in policies if policy.role.circle}
+    circles = Role.objects.filter(
+        pk__in=[
+            circle_moved_from(policy.role, proposals[archived_by[policy.pk] + 1 :])
+            or policy.role.circle_id
+            for policy in policies
+        ]
+    )
     return Q(
         pk__in=[
             user.pk for circle in circles for user in circle_and_below(circle, None)
         ]
     )
+
+
+def circle_moved_from(role, proposals):
+    """The pk of the circle the first of the proposals moved the role out
+    of, ``None`` if none moved it"""
+    for proposal in proposals:
+        for instruction in proposal.instructions:
+            if instruction["op"] != "move":
+                continue
+            path, source = instruction["path"], instruction.get("from", "")
+            if MOVED_INTO.fullmatch(path) and path.endswith(f"/roles/{role.pk}"):
+                # Into a sub-circle of the proposal's circle
+                return proposal.circle_id
+            if (match := MOVED_OUT_OF.fullmatch(source)) and source.endswith(
+                f"/roles/{role.pk}"
+            ):
+                return int(match[1])
+    return None
 
 
 def domain_policy_changed(proposal):
