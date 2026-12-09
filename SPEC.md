@@ -1717,6 +1717,10 @@ Deliberately not modelled:
   `circle_moved_from()`); the API's proposals had no role filter, so
   `gov` didn't list a role's direct changes by the role (now `role_id`,
   `gov proposals --role`, like the page's "Changing" filter).
+  Round of 2026-12-09 on the scheduled jobs over time (its bug fixed: a
+  copy on a running agenda whose original was adopted or withdrawn
+  meanwhile, e.g. by the hourly task, kept waiting after the meeting
+  ended, now withdrawn then with its mail).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

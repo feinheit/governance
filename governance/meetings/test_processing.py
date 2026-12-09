@@ -417,6 +417,48 @@ class ProcessingTest(TestCase):
         response = self.client.get(original.get_absolute_url())
         self.assertNotContains(response, "A copy waits for a meeting")
 
+    def test_copy_on_the_agenda_when_its_original_is_adopted(self):
+        """On a running agenda the copy stays (the meeting sees the
+        conflict); left there when the meeting ends, it's withdrawn like a
+        waiting one"""
+        from governance.meetings.activity import end_meeting
+
+        self.item.delete()
+        self.proposal.delete()
+        original = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Better name",
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+            responses_since=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=4),
+            created_at=timezone.now(),
+            instructions=[
+                {"op": "add", "path": "/roles/n1"},
+                {"op": "add", "path": "/roles/n1/name", "value": "Baker"},
+            ],
+        )
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
+        )
+        copy = Proposal.objects.get(copied_from=original)
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(original)
+        copy.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.IN_MEETING)
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            end_meeting(self.meeting)
+        copy.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.WITHDRAWN)
+        self.assertIn(
+            "Withdrawn in Kitchen: Better name",
+            {m.subject for m in mail.outbox if self.bob.email in m.to},
+        )
+
     def test_removed_without_proposer_signing_in(self):
         """Removed from the agenda, a proposal going back to the draft of
         somebody who can't sign in anymore is withdrawn: nobody would see
