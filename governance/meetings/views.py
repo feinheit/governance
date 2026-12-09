@@ -44,9 +44,10 @@ from governance.meetings.tensions import inbox
 from governance.modals import is_modal
 from governance.proposals.describe import summarize
 from governance.proposals.drafting import can_edit
-from governance.proposals.instructions import dry_run
+from governance.proposals.instructions import ProposalError, Rollback, dry_run
 from governance.proposals.models import Proposal, Response
 from governance.proposals.process import (
+    check_role,
     follow,
     given_back,
     locked_status,
@@ -284,7 +285,28 @@ def current_context(request, meeting):
             # meeting, and circles turning back into roles are shown before
             # adopting, to everybody
             context["problems"], context["consequences"] = dry_run(proposal)
+        if proposal.status != Proposal.ADOPTED and "problems" in context:
+            # Adopting checks the proposer's role too: shown with the
+            # problems, its message is gone with the next update
+            context["problems"] = [*context["problems"], *role_problems(proposal)]
     return context
+
+
+def role_problems(proposal):
+    """Whether the proposer still has the role (``check_role()``, which may
+    change it to the Circle Lead role of a role turned into a circle: not
+    while showing the page)"""
+    role = proposal.role
+    try:
+        with transaction.atomic():
+            check_role(proposal)
+            raise Rollback
+    except ProposalError as exc:
+        return exc.problems
+    except Rollback:
+        return []
+    finally:
+        proposal.role = role
 
 
 def runnable_meeting(request, pk, *, running=True):

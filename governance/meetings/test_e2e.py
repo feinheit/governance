@@ -1394,3 +1394,16 @@ class MeetingE2ETest(LiveServerTestCase):
         page.wait_for_timeout(7000)
         self.assertEqual(failed, [1])
         self.assertSamePage()
+
+    def test_missing_role_shown_with_the_problems(self):
+        """Adopting fails because the proposer lost the role: the panel says
+        so with the problems, also after the next update"""
+        self.processing()
+        page = self.page
+        page.locator(".wb-amend-area a[href*='/roles/new/']").click()
+        page.fill("#amend input[name=name]", "Baker")
+        page.locator("#amend button[type=submit]").click()
+        page.wait_for_selector("#meeting >> text=Baker")
+        Assignment.objects.filter(role=self.cook).delete()
+        page.wait_for_timeout(6000)  # An update
+        self.assertIn("doesn't hold Cook", page.locator("#meeting").inner_text())

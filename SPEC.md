@@ -1742,7 +1742,9 @@ Deliberately not modelled:
   modal in the meeting (which reloads it) and other actions with a
   changed election form didn't ask about the panel's or the election's
   changes, an update failing (5xx, e.g. while deploying) reloaded every
-  viewer's page as changed meanwhile (now ignored, the next one comes).
+  viewer's page as changed meanwhile (now ignored, the next one comes),
+  adopting failing because the proposer lost the role said so only in a
+  message gone with the next update (now with the problems).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
