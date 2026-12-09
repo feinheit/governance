@@ -1696,7 +1696,10 @@ Deliberately not modelled:
   circle instead of letting them follow it, also those left on its
   meeting's agenda when the meeting turned it back (decided 2026-12-09:
   they follow first, those whose proposer can't propose there are
-  withdrawn).
+  withdrawn), a tension drafted into a proposal stayed behind when the
+  proposal followed its roles, and deleting the draft put it into the
+  old circle's inbox, also when that circle was removed meanwhile, where
+  nobody saw it (decided 2026-12-09: it follows its proposal).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

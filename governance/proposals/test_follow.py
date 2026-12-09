@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from governance.accounts.models import User
 from governance.meetings.activity import end_meeting
-from governance.meetings.models import AgendaItem, Meeting
+from governance.meetings.models import AgendaItem, Meeting, Tension
 from governance.proposals.instructions import adopt, problems
 from governance.proposals.models import Proposal
 from governance.roles.models import Accountability, Assignment, Policy, Role
@@ -304,3 +304,19 @@ class FollowTest(TestCase):
             (proposal.circle, proposal.status, proposal.closed_with_circle),
             (self.kitchen, Proposal.IN_MEETING, False),
         )
+
+    def test_tension_follows(self):
+        """The tension a draft was made from follows it: deleted, the draft
+        leaves it in the inbox of the circle it's in now"""
+        draft = self.proposal()
+        tension = Tension.objects.create(
+            circle=self.kitchen, owner=self.ada, title="Stew", proposal=draft
+        )
+        self.move_cook()
+        tension.refresh_from_db()
+        self.assertEqual(tension.circle, self.bakery)
+        self.client.force_login(self.ada)
+        self.client.post(f"/proposals/{draft.pk}/delete/")
+        self.assertEqual(list(Tension.objects.open()), [tension])
+        tension.refresh_from_db()
+        self.assertEqual(tension.circle, self.bakery)

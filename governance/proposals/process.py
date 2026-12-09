@@ -562,6 +562,12 @@ def follow(proposal, adopted=None):
         for field, value in fields.items():
             setattr(proposal, field, value)
         proposal.save(update_fields=list(fields))
+    # Its tension too: deleting the draft leaves it in the inbox of the
+    # circle it's in now, not in one which may be removed meanwhile
+    # (decided 2026-12-09)
+    from governance.meetings.models import Tension
+
+    Tension.objects.filter(proposal=proposal).update(circle=target)
     if was != Proposal.DRAFT:
         # Those who knew it learn where it went
         transaction.on_commit(partial(mails.proposal_followed, proposal, old, adopted))

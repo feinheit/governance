@@ -68,7 +68,9 @@ Secretary may delete them too (not private ones). Then either:
   from any tension.
 - **Draft a proposal**: "Draft a proposal" next to your tension opens
   "New proposal" with its text. The draft is private until you publish
-  it; the tension leaves the inbox (deleting the draft puts it back).
+  it; the tension leaves the inbox (deleting the draft puts it back,
+  into the inbox of the circle the draft is in, which it followed
+  there).
   With `gov`: `gov proposals create … --from-tension <id>`.
 
 Removing the item from the agenda puts the tension back. When the
