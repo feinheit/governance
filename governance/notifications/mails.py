@@ -318,7 +318,8 @@ def proposal_adopted(proposal, members_before=()):
         everybody(proposal)
         | User.objects.active().filter(pk__in=members_before)
         | proposal.ended_role_leads.all()
-        | User.objects.filter(moved_between([proposal])),
+        | User.objects.filter(moved_between([proposal]))
+        | User.objects.filter(domain_policies_archived([proposal])),
         lambda: (
             _("Adopted in %(circle)s: %(proposal)s")
             % {"circle": proposal.circle, "proposal": proposal}
@@ -357,6 +358,35 @@ def circle_and_below(circle, user_id):
         Q(pk__in=User.objects.active().filter(notify_all=True))
         | Q(pk=user_id)
         | Q(pk__in=[user.pk for circle in circles for user in members(circle)])
+    )
+
+
+def domain_policies_archived(proposals):
+    """Everybody the policies of roles for their domains which the proposals
+    archived applied to, who got their changes (``domain_policy_changed()``,
+    decided 2026-12-09)"""
+    from governance.roles.models import Policy
+
+    pks = {
+        match[1]
+        for proposal in proposals
+        for instruction in proposal.instructions
+        if instruction["op"] == "remove"
+        and (match := re.fullmatch(r"/policies/(\d+)", instruction["path"]))
+    }
+    if not pks:
+        return Q(pk__in=[])
+    policies = (
+        Policy.objects
+        .filter(pk__in=pks, archived_on__isnull=False)
+        .filter(Q(domain__isnull=False) | ~Q(domain_text=""))
+        .select_related("role__circle")
+    )
+    circles = {policy.role.circle for policy in policies if policy.role.circle}
+    return Q(
+        pk__in=[
+            user.pk for circle in circles for user in circle_and_below(circle, None)
+        ]
     )
 
 
@@ -565,7 +595,9 @@ def meeting_recipients(meeting, proposals):
             proposal__in=proposals
         ).values("user")
     )
-    return User.objects.filter(users | moved_between(proposals))
+    return User.objects.filter(
+        users | moved_between(proposals) | domain_policies_archived(proposals)
+    )
 
 
 def meeting_ended(meeting, closed_by=None):

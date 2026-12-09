@@ -506,7 +506,11 @@ rule.
   users and the person making the change. They move with their role,
   and are archived with it, with its circle or with their domain (the
   proposal removing them lists them, `consequences()`, like a removed
-  circle's policies); removing the domain keeps its text on its
+  circle's policies, and once adopted records them as removed, so that
+  its page, its mail, the API and `gov` list them,
+  `record_archived_policies()`; its mail and the meeting's outputs also
+  go to whoever got the policies' changes, `domain_policies_archived()`,
+  decided 2026-12-09); removing the domain keeps its text on its
   policies (`Policy.domain_text`, also read by the history). Only the role changes them:
   the circle's proposals don't, they may remove the domain. A role
   becoming a circle keeps them as the circle's own policies, which its
@@ -1661,6 +1665,25 @@ Deliberately not modelled:
   a deadlock between two proposals' dry runs would drop one update,
   which the page ignores); a Circle Rep corrected in the sub-circle after
   the super-circle elected the person to one of its roles keeps that role.
+  Round of 2026-12-09 on domains and their policies over restructuring
+  (its bug fixed: a domain policy's title with a line break, posted by
+  hand, was saved and nobody got its mails; decided and done: the
+  policies a proposal archives with domains, roles and circles are
+  listed as removed once adopted, and those who got their changes get
+  the adoption's mail; decided: a role turned into a circle keeps its
+  domain policies as the circle's, changed by its governance and mailed
+  to its members, without `links/domain` for new ones; mentions in
+  policies kept when a circle turns back into a role, or when a role
+  becomes a circle, aren't re-pointed). Checked fine: a role with domain
+  policies turned into a circle and back, permissions after assignments
+  and moves, the instructions refusing a circle's changes of a role's
+  domain policies, `structure_on()` agreeing with the database. Its
+  risks, left: a direct change doesn't recheck open proposals (only
+  a role's inner proposals making it a circle and changing the policy
+  through the API conflict, rare); a policy's own page doesn't show a
+  proposal archiving it with its domain (the role's page does); the API
+  and `gov` don't say which adopted proposals were direct changes; a
+  policy moved into a circle may have a domain policy's title there.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

@@ -759,6 +759,7 @@ def revert_after_meeting(meeting):
         "path": f"/roles/{circle.pk}/supporting_circle",
     })
     proposal.names[f"roles/{circle.pk}"] = circle.name
+    record_archived_policies(proposal, applier)
     proposal.save(update_fields=["instructions", "names"])
     proposal.roles.add(circle, *applier.roles)
     proposal.policies.add(*applier.policies)
@@ -889,6 +890,7 @@ def adopt(proposal):
         if step not in proposal.instructions:  # Unless done on purpose
             proposal.instructions.append(step)
         proposal.names[f"roles/{circle.pk}"] = circle.name
+    record_archived_policies(proposal, applier)
     transition(
         proposal,
         Proposal.ADOPTED,
@@ -927,6 +929,26 @@ def adopt(proposal):
         # The meeting mails its outputs together when it ends
         transaction.on_commit(partial(mails.proposal_adopted, proposal, before))
     return proposal
+
+
+def record_archived_policies(proposal, applier):
+    """The policies archived with the domains, roles and circles the
+    proposal removes or turns back into roles, recorded as removed: the
+    proposal's page, its mail, the API and ``gov`` list them (decided
+    2026-12-09)"""
+    removed = {
+        instruction["path"]
+        for instruction in proposal.instructions
+        if instruction["op"] == "remove"
+    }
+    for policy in Policy.objects.filter(
+        pk__in=[policy.pk for policy in applier.policies],
+        archived_on__isnull=False,
+    ).order_by("title"):
+        path = f"/policies/{policy.pk}"
+        if path not in removed:
+            proposal.instructions.append({"op": "remove", "path": path})
+        proposal.names[f"policies/{policy.pk}"] = policy.title
 
 
 def close_circles(circles, adopted):

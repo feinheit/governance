@@ -39,7 +39,7 @@ das Veröffentlichen ihn gleich an: nur die Mail zum Annehmen.
 
 | Wann | Wer eine Mail erhält |
 |---|---|
-| Eine Policy einer Rolle für ihre Domains kommt dazu, ändert sich oder wird entfernt | Die Mitglieder des Kreises und seiner Sub-Kreise, "Alles", wer sie geändert hat |
+| Eine Policy einer Rolle für ihre Domains kommt dazu, ändert sich oder wird entfernt | Die Mitglieder des Kreises und seiner Sub-Kreise, "Alles", wer sie geändert hat; archiviert ein Vorschlag sie mit ihrer Domain, ihrer Rolle oder einem Kreis, erhalten sie seine Mail (oder die Ergebnisse des Meetings), die die Policy als entfernt aufführt |
 | Die Circle Leads ändern die Strategie des Kreises | Dieselben |
 | Du erhältst eine Rolle oder gibst sie ab (Zuweisen, Entfernen, eine Wahl, ein Kreis wird wieder zur Rolle) | Du, alle deine Änderungen in einer Mail |
 | Jemand kommt in einen Kreis oder verlässt ihn durch Zuweisen, Entfernen, eine Wahl oder einen Kreis, der wieder zur Rolle wird (angenommene Vorschläge haben eigene Mails) | Wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |

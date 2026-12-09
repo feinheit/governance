@@ -38,7 +38,7 @@ adopts it right away: only the mail about adopting.
 
 | When | Who gets a mail |
 |---|---|
-| A role's policy for its domains is added, changed or removed | The members of the circle and of its sub-circles, "everything", who changed it |
+| A role's policy for its domains is added, changed or removed | The members of the circle and of its sub-circles, "everything", who changed it; archived by a proposal removing its domain, its role or a circle, they get the proposal's mail (or the meeting's outputs), which lists the policy as removed |
 | The Circle Leads change the circle's strategy | The same |
 | You get or lose a role (assigning, removing, an election, a circle turning back into a role) | You, about all your changes at once |
 | People join or leave a circle through assigning, removing, an election or a circle turning back into a role (adopted proposals have their own mails) | The circle's Secretary (else the Facilitator, else the Circle Leads) |

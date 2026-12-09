@@ -993,13 +993,17 @@ class DraftingTest(TestCase):
         self.assertFalse(bakery.roles.active().exists())
         self.assertFalse(Assignment.objects.current().filter(user=self.bob).exists())
         proposal.refresh_from_db()
+        # Recorded, with the policies archived then
         self.assertEqual(
-            proposal.instructions[-1],
-            {"op": "remove", "path": f"/roles/{bakery.pk}/supporting_circle"},
+            proposal.instructions[-2:],
+            [
+                {"op": "remove", "path": f"/roles/{bakery.pk}/supporting_circle"},
+                {"op": "remove", "path": f"/policies/{noise.pk}"},
+            ],
         )
-        self.assertContains(
-            self.client.get(proposal.get_absolute_url()), "Turned back into a role"
-        )
+        response = self.client.get(proposal.get_absolute_url())
+        self.assertContains(response, "Turned back into a role")
+        self.assertContains(response, "Noise")
         # Its page and its history list the proposal
         self.assertIn(proposal, bakery.changed_by_proposals.all())
 

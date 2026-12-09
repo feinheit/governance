@@ -261,6 +261,62 @@ class DomainPoliciesTest(TestCase):
         restore.refresh_from_db()
         self.assertIsNotNone(restore.archived_on)
 
+    def test_archived_by_governance(self):
+        """A proposal removing the domain lists the policies it archived
+        once adopted, and tells everybody the policies applied to, like
+        their changes (decided 2026-12-09)"""
+        from django.utils import timezone
+
+        from governance.proposals.describe import describe
+        from governance.proposals.instructions import adopt
+
+        Policy.objects.create(role=self.admin, domain=self.servers, title="Access")
+        with self.captureOnCommitCallbacks(execute=True):
+            proposal = adopt(
+                Proposal.objects.create(
+                    circle=self.web,
+                    proposer=self.bob,
+                    tension="No servers anymore",
+                    created_at=timezone.now(),
+                    instructions=[
+                        {
+                            "op": "remove",
+                            "path": f"/roles/{self.admin.pk}/domains/{self.servers.pk}",
+                            "original_value": "Server access",
+                        }
+                    ],
+                )
+            )
+        self.assertEqual(
+            [
+                (change.action, change.label, change.subject)
+                for change in describe(proposal.instructions, proposal.names)
+            ],
+            [
+                ("removed", "Domain", "Server admin"),
+                ("removed", "Policy", "Access"),
+            ],
+        )
+        self.client.force_login(self.bob)
+        self.assertContains(self.client.get(proposal.get_absolute_url()), "Access")
+        # The sub-circle's members and who wants to know everything too
+        self.assertEqual(
+            sorted(address for message in mail.outbox for address in message.to),
+            [
+                "ada@example.com",
+                "bob@example.com",
+                "eve@example.com",
+                "max@example.com",
+            ],
+        )
+        self.assertIn("Access", mail.outbox[0].body)
+        # Adopted in a meeting, its outputs go to them too
+        from governance.meetings.models import Meeting
+        from governance.notifications.mails import meeting_recipients
+
+        meeting = Meeting.objects.create(circle=self.web, kind=Meeting.GOVERNANCE)
+        self.assertIn(self.eve, meeting_recipients(meeting, [proposal]))
+
     def test_history_says_changed_directly(self):
         """No proposal went through the process, the history says so"""
         self.client.force_login(self.ada)
