@@ -56,7 +56,9 @@ proposal lists them, like the roles inside removed roles and circles
 proposal adding, renaming or moving a role into a circle which already
 has a role of that name can't be adopted. Roles which shared a name
 before stay until one is renamed; the circle's page tells its Secretary
-and Circle Leads.
+and Circle Leads. The same goes for the titles of a circle's policies:
+adding, renaming or moving one into a circle which already has a policy
+of that title is refused.
 
 The core roles (Circle Lead, Facilitator, Secretary, Circle Rep) stay as
 the constitution defines them: proposals don't add accountabilities or

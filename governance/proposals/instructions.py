@@ -135,6 +135,8 @@ class Applier:
         # Roles named or moved: their names are unique in their circle
         # (check_names())
         self.named = set()
+        # Policies renamed or moved, whose title may be taken there
+        self.titled = {}  # In order, as keys
 
     def problem(self, message, **kwargs):
         # Once, even if several instructions refer to the missing role
@@ -251,8 +253,9 @@ class Applier:
     def check_duplicates(self):
         """What the proposal adds doesn't exist already: e.g. a copy of the
         proposal adopted in a meeting while the original was published
-        (decided 2026-11-29)"""
-        for obj in self.created.values():
+        (decided 2026-11-29); nor do the titles of policies it renames or
+        moves, like roles' names (decided 2026-12-09)"""
+        for obj in dict.fromkeys([*self.created.values(), *self.titled]):
             if isinstance(obj, Accountability | Domain):
                 same = type(obj).objects.filter(role=obj.role_id, text=obj.text)
             elif isinstance(obj, Policy) and obj.title.strip():
@@ -379,6 +382,8 @@ class Applier:
             obj.save(update_fields=[field])
             if isinstance(obj, Role) and field == "name":
                 self.named.add(obj)
+            if isinstance(obj, Policy) and field == "title":
+                self.titled[obj] = None
             if field not in {"name", "title"}:
                 self.texts.append((obj, field))
 
@@ -557,6 +562,7 @@ class Applier:
             obj.role = target
             obj.save(update_fields=["role"])
             self.grown.add(target)
+            self.titled[obj] = None
             follow_mentions([(obj, "body")], old, target)
 
     def unsupported(self, path):

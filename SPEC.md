@@ -1682,8 +1682,14 @@ Deliberately not modelled:
   risks, left: a direct change doesn't recheck open proposals (only
   a role's inner proposals making it a circle and changing the policy
   through the API conflict, rare); a policy's own page doesn't show a
-  proposal archiving it with its domain (the role's page does); a
-  policy moved into a circle may have a domain policy's title there.
+  proposal archiving it with its domain (the role's page does, like
+  for roles inside a removed circle; decided 2026-12-09: left). Checked
+  again: a direct change can't make an open proposal conflict (no
+  proposal changes a role's domain policies, its own inner ones neither,
+  they have that problem from the start), a circle's policy and a role's
+  domain policy sharing a title aren't duplicates (different roles).
+  Done: renaming a policy or moving it into a circle with one of the
+  same title is refused like adding one (decided 2026-12-09).
   Done: the API and `gov` say which adopted proposals were direct
   changes (`is_direct`, like `adopted_in_glassfrog`).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding

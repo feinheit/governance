@@ -244,6 +244,76 @@ class ProblemsTest(TestCase):
         adopt(first)
         self.assertEqual(problems(second), ["Kitchen already has a role named Waiter."])
 
+    def test_unique_policy_titles(self):
+        """Like adding one, renaming a policy or moving it into a circle
+        with another one of its title is a problem (decided 2026-12-09);
+        swapping titles isn't, nor other changes of policies sharing one"""
+        from governance.proposals.instructions import problems
+        from governance.roles.models import Policy
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        Role.objects.create(name="Baker", circle=bakery)
+        tea = Policy.objects.create(role=kitchen, title="Tea")
+        noise = Policy.objects.create(role=kitchen, title="Noise")
+        bakery_tea = Policy.objects.create(role=bakery, title="Tea")
+
+        def rename(policy, title):
+            return {
+                "op": "replace",
+                "path": f"/policies/{policy.pk}/title",
+                "original_value": policy.title,
+                "value": title,
+            }
+
+        for title, instructions in [
+            ("tea", [rename(noise, "tea")]),
+            (
+                "Tea",
+                [
+                    {
+                        "op": "move",
+                        "path": f"/policies/{bakery_tea.pk}",
+                        "from": f"/circles/{bakery.pk}/policies/{bakery_tea.pk}",
+                    }
+                ],
+            ),
+        ]:
+            with self.subTest(instructions=instructions):
+                self.assertEqual(
+                    problems(Proposal(circle=kitchen, instructions=instructions)),
+                    [f"Kitchen already has {title}."],
+                )
+        self.assertEqual(
+            problems(
+                Proposal(
+                    circle=kitchen,
+                    instructions=[rename(tea, "Noise"), rename(noise, "Tea")],
+                )
+            ),
+            [],
+        )
+        # Sharing it before (e.g. from GlassFrog) isn't a problem
+        Policy.objects.create(role=kitchen, title="Noise")
+        self.assertEqual(
+            problems(
+                Proposal(
+                    circle=kitchen,
+                    instructions=[
+                        {
+                            "op": "replace",
+                            "path": f"/policies/{noise.pk}/body",
+                            "original_value": "",
+                            "value": "Quiet",
+                        }
+                    ],
+                )
+            ),
+            [],
+        )
+
     def test_added_texts_come_last(self):
         """New accountabilities come after the existing ones, also after
         earlier ones were removed"""

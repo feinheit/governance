@@ -63,7 +63,10 @@ sind innerhalb ihres Kreises eindeutig: ein Vorschlag, der eine Rolle in
 einen Kreis hinzufügt, umbenennt oder verschiebt, wo es schon eine Rolle
 dieses Namens gibt, lässt sich nicht annehmen. Rollen, die schon vorher
 gleich hiessen, bleiben, bis eine umbenannt wird; die Seite des Kreises
-sagt es denen, die Secretary oder Circle Lead sind.
+sagt es denen, die Secretary oder Circle Lead sind. Dasselbe gilt für die
+Titel der Policies eines Kreises: eine Policy hinzuzufügen, umzubenennen
+oder in einen Kreis zu verschieben, der schon eine Policy dieses Titels
+hat, geht nicht.
 
 Die Kernrollen (Circle Lead, Facilitator, Secretary, Circle Rep) bleiben,
 wie die Verfassung sie definiert: Vorschläge fügen ihnen keine
