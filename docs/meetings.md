@@ -98,7 +98,8 @@ circle.
   copy of yours ("copy of the proposal by", the original's page links
   it): the published one goes on
   and is still adopted at its deadline. Adopting the copy unchanged
-  adopts it too (its page says so and links the copy); amended, it goes
+  adopts it too (its page says so and links the copy), also when it went
+  back to its proposer's draft meanwhile; amended, it goes
   back to its proposer's draft, also when the changes don't overlap. A
   copy drafted again stays a copy. A copy waiting for a meeting is
   withdrawn when the original is adopted or withdrawn meanwhile (not

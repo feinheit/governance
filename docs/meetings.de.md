@@ -94,7 +94,8 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Der asynchrone Vorschlag einer anderen Person kommt als deine Kopie
   ("Kopie des Vorschlags von", die Seite des Originals verlinkt sie): der veröffentlichte läuft weiter und wird
   an seiner Frist angenommen. Wird die Kopie unverändert angenommen, ist
-  er es auch (seine Seite sagt es und verlinkt die Kopie); angepasst
+  er es auch (seine Seite sagt es und verlinkt die Kopie), auch wenn er
+  inzwischen wieder ein Entwurf ist; angepasst
   geht er als Entwurf zurück an die Person, die ihn vorgeschlagen hat,
   auch wenn sich die Änderungen nicht überschneiden. Eine wieder
   entworfene Kopie bleibt eine Kopie. Eine Kopie, die auf ein Meeting

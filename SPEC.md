@@ -1723,7 +1723,9 @@ Deliberately not modelled:
   ended, now withdrawn then with its mail; decided and done: an original
   withdrawn by the housekeeping because nobody would see its draft
   (expiring, conflicting, removed from an agenda) leaves its copies to
-  their copiers, `transition(keep_copies=True)`).
+  their copiers, `transition(keep_copies=True)`), a copy adopted
+  unchanged closes its original also when it went back to its draft
+  meanwhile (e.g. expired).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

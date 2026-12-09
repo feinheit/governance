@@ -499,6 +499,28 @@ class ProcessingTest(TestCase):
         )
         self.assertEqual(mail.outbox, [])
 
+    def test_copy_adopted_after_its_original_expired(self):
+        """The original went back to its draft (expired), its copy adopted
+        unchanged in a meeting closes it too (decided 2026-12-09)"""
+        from governance.proposals.process import expire_waiting
+
+        copy = self.expiring_original_and_copy()
+        expire_waiting()
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.DRAFT)
+        Proposal.objects.filter(pk=copy.pk).update(meeting=self.meeting)
+        copy.refresh_from_db()
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(copy)
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, self.proposal.closed_by_copy),
+            (Proposal.WITHDRAWN, True),
+        )
+        self.assertEqual(self.proposal.shown_status, Proposal.ADOPTED)
+        self.assertTrue([m for m in mail.outbox if self.eve.email in m.to])
+
     def test_removed_without_proposer_signing_in(self):
         """Removed from the agenda, a proposal going back to the draft of
         somebody who can't sign in anymore is withdrawn: nobody would see

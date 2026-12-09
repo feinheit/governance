@@ -344,13 +344,14 @@ def back_to_draft(proposal):
 
 def close_original(original, copy):
     """The copy was adopted with the same changes in a meeting: the original,
-    still published or waiting, is adopted as it, shown as adopted and
-    withdrawn so that only the copy counts (``Proposal.closed_by_copy``);
-    those who got it learn it"""
+    still published or waiting, or back in its draft (e.g. expired, decided
+    2026-12-09), is adopted as it, shown as adopted and withdrawn so that
+    only the copy counts (``Proposal.closed_by_copy``); those who got it
+    learn it"""
     if transition(
         original,
         Proposal.WITHDRAWN,
-        from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
+        from_={Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING},
         # Locked after the structure: one being adopted async at the same
         # moment (its row, then the structure) would deadlock; skipped, its
         # adoption finds the conflict
