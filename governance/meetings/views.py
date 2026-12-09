@@ -914,9 +914,10 @@ def agenda_remove(request, pk):
             )
         owner = fields.get("proposer", proposal.proposer)
         if to == Proposal.DRAFT and (owner is None or not owner.is_active):
-            # Nobody would see the draft (decided 2026-12-07)
+            # Nobody would see the draft (decided 2026-12-07), its copies
+            # stay (decided 2026-12-09)
             to = Proposal.WITHDRAWN
-            fields = {}
+            fields = {"keep_copies": True}
         if to == Proposal.IN_MEETING:
             fields["meeting"] = None
             for field, value in fields.items():

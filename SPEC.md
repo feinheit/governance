@@ -1720,7 +1720,10 @@ Deliberately not modelled:
   Round of 2026-12-09 on the scheduled jobs over time (its bug fixed: a
   copy on a running agenda whose original was adopted or withdrawn
   meanwhile, e.g. by the hourly task, kept waiting after the meeting
-  ended, now withdrawn then with its mail).
+  ended, now withdrawn then with its mail; decided and done: an original
+  withdrawn by the housekeeping because nobody would see its draft
+  (expiring, conflicting, removed from an agenda) leaves its copies to
+  their copiers, `transition(keep_copies=True)`).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

@@ -99,7 +99,9 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   auch wenn sich die Änderungen nicht überschneiden. Eine wieder
   entworfene Kopie bleibt eine Kopie. Eine Kopie, die auf ein Meeting
   wartet, wird zurückgezogen, wenn das Original inzwischen angenommen
-  oder zurückgezogen wird; Kopie und Original sind nicht zusammen auf
+  oder zurückgezogen wird (nicht, wenn es nur zurückgezogen wird, weil
+  wer es vorgeschlagen hat, sich nicht mehr anmelden kann: dann führt die
+  Kopie es weiter); Kopie und Original sind nicht zusammen auf
   einer Agenda. "Entfernen"
   legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner
   behält seine Frist; wurde er im Meeting behandelt, ist er wieder dein

@@ -459,6 +459,46 @@ class ProcessingTest(TestCase):
             {m.subject for m in mail.outbox if self.bob.email in m.to},
         )
 
+    def expiring_original_and_copy(self):
+        """Eve's proposal waiting for three months, Bob's copy of it from a
+        meeting since waiting too"""
+        self.item.delete()
+        long_ago = timezone.now() - dt.timedelta(days=100)
+        Proposal.objects.filter(pk=self.proposal.pk).update(
+            meeting=None, waiting_since=long_ago
+        )
+        return Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.bob,
+            role=self.kitchen.roles.get(core_role="secretary"),
+            copied_from=self.proposal,
+            tension="Better name",
+            status=Proposal.IN_MEETING,
+            waiting_since=timezone.now(),
+            created_at=timezone.now(),
+            instructions=self.proposal.instructions,
+            names=self.proposal.names,
+        )
+
+    def test_copy_stays_when_its_original_expires(self):
+        """Withdrawn by the housekeeping because its proposer can't sign in
+        anymore, the original leaves its copies to their copiers (decided
+        2026-12-09)"""
+        from governance.proposals.process import expire_waiting
+
+        copy = self.expiring_original_and_copy()
+        User.objects.filter(pk=self.eve.pk).update(is_active=False)
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            expire_waiting()
+        self.proposal.refresh_from_db()
+        copy.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, copy.status),
+            (Proposal.WITHDRAWN, Proposal.IN_MEETING),
+        )
+        self.assertEqual(mail.outbox, [])
+
     def test_removed_without_proposer_signing_in(self):
         """Removed from the agenda, a proposal going back to the draft of
         somebody who can't sign in anymore is withdrawn: nobody would see

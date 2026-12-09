@@ -463,11 +463,15 @@ def draft_again(proposal, proposer=None):
     return draft
 
 
-def withdraw(proposal, *, with_circle=False):
+def withdraw(proposal, *, with_circle=False, keep_copies=False):
     """Withdrawn, from any open status (with its circle or role, discarded
     in the meeting, by its proposer)"""
     return transition(
-        proposal, Proposal.WITHDRAWN, from_=OPEN, closed_with_circle=with_circle
+        proposal,
+        Proposal.WITHDRAWN,
+        from_=OPEN,
+        keep_copies=keep_copies,
+        closed_with_circle=with_circle,
     )
 
 
@@ -619,6 +623,7 @@ def recheck_conflicts(adopted=None, only=None):
                     proposal,
                     Proposal.WITHDRAWN,
                     from_={Proposal.PUBLISHED},
+                    keep_copies=True,
                     conflicting=True,
                 )
             elif transition(
@@ -661,7 +666,7 @@ def expire_waiting(now=None):
     for proposal in expired:
         with transaction.atomic():
             if nobody_sees_draft(proposal):
-                withdraw(proposal)
+                withdraw(proposal, keep_copies=True)
                 continue
             if not transition(proposal, Proposal.DRAFT, from_={Proposal.IN_MEETING}):
                 continue

@@ -71,12 +71,14 @@ def locked_status(proposal, *, skip_locked=False):
 
 
 @transaction.atomic
-def transition(proposal, to, *, from_, skip_locked=False, **fields):
+def transition(proposal, to, *, from_, skip_locked=False, keep_copies=False, **fields):
     """Changes the status to ``to`` if it's one of ``from_`` now (locked),
     with ``fields`` and the invariants; ``False`` when it isn't (changed by
     another request meanwhile), with ``skip_locked`` also when another
     transaction holds it (no waiting: e.g. a proposal locked after the
-    structure, which an adoption of it locks the other way round)"""
+    structure, which an adoption of it locks the other way round);
+    ``keep_copies``: withdrawn by the housekeeping because nobody would see
+    the draft, its copies stay with their copiers (decided 2026-12-09)"""
     was = locked_status(proposal, skip_locked=skip_locked)
     if was not in from_:
         return False
@@ -112,7 +114,7 @@ def transition(proposal, to, *, from_, skip_locked=False, **fields):
             for field in changes
         ]
     )
-    if to in {ADOPTED, WITHDRAWN}:
+    if to in {ADOPTED, WITHDRAWN} and not keep_copies:
         # Its copies waiting for a meeting go with it (decided 2026-12-02)
         from governance.proposals.process import withdraw_copies
 
