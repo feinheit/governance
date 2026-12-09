@@ -358,6 +358,15 @@ class DomainPoliciesTest(TestCase):
         response = self.client.get(f"/history/?role={self.admin.pk}")
         self.assertContains(response, "Changed directly")
         self.assertNotContains(response, ">Proposal</span>")
+        # Its page and the proposals' list too, its author changed it
+        response = self.client.get(proposal.get_absolute_url())
+        self.assertContains(response, "Changed directly")
+        self.assertContains(response, "changed by")
+        self.assertNotContains(response, "proposer")
+        self.assertContains(
+            self.client.get(f"/proposals/?circle={self.web.pk}&status=adopted"),
+            "Changed directly",
+        )
 
 
 class DomainTextMigrationTest(TestCase):

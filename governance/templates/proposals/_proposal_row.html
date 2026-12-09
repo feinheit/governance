@@ -14,6 +14,7 @@
     {% if proposal.is_conflicting %}<span
         class="badge {{ "conflicting"|tone }}"
       >{% translate "conflict" %}</span>{% endif %}
+    {% if proposal.is_direct %}<span class="badge wb-tone-neutral">{% translate "Changed directly" %}</span>{% endif %}
     {% if proposal.shown_status != "adopted" %}<span
         class="badge {{ proposal.shown_status|tone }}"
       >{{ proposal.get_shown_status_display }}</span>{% endif %}

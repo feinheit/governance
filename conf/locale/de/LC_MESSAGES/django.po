@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 13:42+0100\n"
+"POT-Creation-Date: 2026-12-09 13:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -2428,6 +2428,8 @@ msgid "The Holacracy Constitution 5.0 by HolacracyOne, unchanged, in the version
 msgstr "Die offizielle deutsche Übersetzung der Holacracy-Verfassung 5.0 von HolacracyOne, unverändert, in der Fassung vom %(date)s aus <a href=\"%(url)s\">dem Original</a>, lizenziert unter <a href=\"%(license_url)s\">CC BY-SA 4.0</a>."
 
 #: governance/templates/history/_entry.html
+#: governance/templates/proposals/_proposal_row.html
+#: governance/templates/proposals/proposal_detail.html
 msgid "Changed directly"
 msgstr "Direkt geändert"
 
@@ -3512,6 +3514,10 @@ msgstr "Eine Kopie ist auf der Agenda von <a href=\"%(meeting_url)s\">%(meeting)
 #, python-format
 msgid "A copy waits for a meeting (<a href=\"%(url)s\">the copy</a>)."
 msgstr "Eine Kopie wartet auf ein Meeting (<a href=\"%(url)s\">die Kopie</a>)."
+
+#: governance/templates/proposals/proposal_detail.html
+msgid "changed by"
+msgstr "geändert von"
 
 #: governance/templates/proposals/proposal_detail.html
 msgid "copy of the proposal by"

@@ -24,9 +24,11 @@
         <span><span class="wb-meta-label">{% translate "circle" %}</span> <a
             href="{{ proposal.circle.get_absolute_url }}"
           >{{ proposal.circle }}</a></span>
-        {% if proposal.proposer %}<span><span class="wb-meta-label">{% translate "proposer" %}</span> <a
-              href="{{ proposal.proposer.get_absolute_url }}"
-            >{{ proposal.proposer }}</a></span>{% endif %}
+        {# A role's policies for its domains went through no proposal (1.3.2) #}
+        {% if proposal.proposer %}<span><span
+              class="wb-meta-label"
+            >{% if proposal.is_direct %}{% translate "changed by" %}{% else %}{% translate "proposer" %}{% endif %}</span>
+            <a href="{{ proposal.proposer.get_absolute_url }}">{{ proposal.proposer }}</a></span>{% endif %}
         {% if proposal.copied_from %}<span><span class="wb-meta-label">{% translate "copy of the proposal by" %}</span>
             <a
               href="{{ proposal.copied_from.get_absolute_url }}"
@@ -34,9 +36,11 @@
         {% if proposal.role %}<span><span class="wb-meta-label">{% translate "from the role" %}</span> <a
               href="{{ proposal.role.get_absolute_url }}"
             >{{ proposal.role }}</a></span>{% endif %}
-        <span><span class="wb-meta-label">{% translate "status" %}</span> <span
-            class="badge {{ proposal.shown_status|tone }}"
-          >{{ proposal.get_shown_status_display }}</span>{% if proposal.is_conflicting %}
+        <span><span class="wb-meta-label">{% translate "status" %}</span> {% if proposal.is_direct %}<span
+              class="badge wb-tone-neutral"
+            >{% translate "Changed directly" %}</span>{% else %}<span
+              class="badge {{ proposal.shown_status|tone }}"
+            >{{ proposal.get_shown_status_display }}</span>{% endif %}{% if proposal.is_conflicting %}
             <span class="badge {{ "conflicting"|tone }}">{% translate "conflict" %}</span>{% endif %}</span>
         {# The latest that happened: created, published, adopted or withdrawn #}
         {% if not proposal.published_at and not proposal.decided_at %}<span><span
@@ -57,7 +61,7 @@
             >{{ proposal.adopted_on|date:"SHORT_DATE_FORMAT" }}</time></span>{% endif %}
         {% if proposal.decided_at %}<span><span
               class="wb-meta-label"
-            >{% if proposal.shown_status == "withdrawn" %}{% translate "withdrawn" %}{% else %}{% translate "adopted" %}{% endif %}</span>
+            >{% if proposal.shown_status == "withdrawn" %}{% translate "withdrawn" %}{% elif proposal.is_direct %}{% translate "changed" %}{% else %}{% translate "adopted" %}{% endif %}</span>
             {{ proposal.decided_at|timestamp }}</span>{% endif %}
         {% if proposal.meeting %}<span><span class="wb-meta-label">{% translate "meeting" %}</span>
             <a

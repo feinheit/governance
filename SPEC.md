@@ -1703,7 +1703,11 @@ Deliberately not modelled:
   a proposal from a tension while it was added to an agenda did both,
   sent twice it made two drafts (now locked, refused once it left the
   inbox), a role's domain policies could share a title when changed
-  directly (refused like in proposals).
+  directly (refused like in proposals); decided and done: a direct
+  change's page and its row in the lists say "Changed directly" too,
+  "changed by" instead of the proposer; decided: removing a circle's
+  domain policy through its governance mails the super-circle and its
+  sub-circles (`domain_policies_archived()`), more than changing it.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
