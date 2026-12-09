@@ -16,6 +16,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.text import capfirst
 from django.utils.translation import gettext
 
 from governance.forms import ModelForm
@@ -62,6 +63,17 @@ class DomainPolicyForm(ModelForm):
         self.fields["domain"].queryset = Domain.objects.filter(role=role)
         self.fields["domain"].required = True
         self.fields["domain"].empty_label = None
+
+    def clean_title(self):
+        # Mails' subjects can't have line breaks, like in proposals
+        # (``Applier.set_field``)
+        title = self.cleaned_data["title"]
+        if {"\n", "\r"} & set(title):
+            raise forms.ValidationError(
+                gettext("%(field)s can't contain line breaks.")
+                % {"field": capfirst(Policy._meta.get_field("title").verbose_name)}
+            )
+        return title
 
     def clean_body(self):
         # "@Facilitator" is the role's circle's

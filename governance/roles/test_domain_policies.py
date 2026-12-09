@@ -143,6 +143,16 @@ class DomainPoliciesTest(TestCase):
         self.assertIsNotNone(policy.archived_on)
         self.assertEqual(Proposal.objects.latest("pk").instructions[0]["op"], "remove")
 
+    def test_title_without_line_breaks(self):
+        """Like in proposals: the mails' subjects can't have them"""
+        self.client.force_login(self.ada)
+        response = self.client.post(
+            self.url,
+            {"title": "Access\nnow", "body": "x", "domain": self.servers.pk},
+        )
+        self.assertContains(response, "Title can&#x27;t contain line breaks.")
+        self.assertFalse(Policy.objects.exists())
+
     def test_only_domain_policies(self):
         """A policy without domain needs governance, also on a role which
         shouldn't have one (e.g. imported data)"""
