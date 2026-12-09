@@ -1317,3 +1317,59 @@ class MeetingE2ETest(LiveServerTestCase):
         page.keyboard.press("Alt+H")
         page.wait_for_timeout(500)
         self.assertEqual(dialogs, ["beforeunload"])
+
+    def test_modal_in_the_meeting_asks_for_the_panel(self):
+        """Confirming a modal in the meeting reloads it: changes in the
+        panel ask first"""
+        dialogs = []
+
+        def dismiss(dialog):
+            dialogs.append(dialog.type)
+            dialog.dismiss()
+
+        self.processing()
+        page = self.page
+        page.on("dialog", dismiss)
+        add_role = page.locator(".wb-amend-area a[href*='/roles/new/']")
+        add_role.click()
+        page.fill("#amend input[name=name]", "Baker")
+        page.locator("#amend button[type=submit]").click()
+        page.wait_for_selector("#meeting >> text=Baker")
+        add_role.click()
+        page.fill("#amend input[name=name]", "Waiter")
+        page.locator("a[data-modal][href*='/undo/']").click()
+        page.locator("#modal[open] button[type=submit]").click()
+        page.wait_for_timeout(1500)
+        self.assertEqual(dialogs, ["confirm"])
+        self.assertEqual(page.input_value("#amend input[name=name]"), "Waiter")
+
+    def test_changed_election_form_asks(self):
+        """A person chosen in the election form: processing another item
+        asks first, like the panel"""
+        dialogs = []
+
+        def dismiss(dialog):
+            dialogs.append(dialog.type)
+            dialog.dismiss()
+
+        secretary = self.kitchen.roles.get(core_role="secretary")
+        item = AgendaItem.objects.create(
+            meeting=self.meeting,
+            label="Election: Secretary",
+            is_election=True,
+            role=secretary,
+            position=1,
+        )
+        AgendaItem.objects.create(meeting=self.meeting, label="Other", position=2)
+        Meeting.objects.filter(pk=self.meeting.pk).update(
+            current_item=item, step=self.meeting.processing_step
+        )
+        page = self.page
+        page.on("dialog", dismiss)
+        page.goto(f"{self.live_server_url}{self.meeting.get_absolute_url()}")
+        page.locator("#current form[data-keep] select[name=user]").select_option(
+            str(self.ada.pk)
+        )
+        page.locator("#agenda li.wb-row-link", has_text="Other").click()
+        page.wait_for_timeout(1000)
+        self.assertEqual(dialogs, ["confirm"])

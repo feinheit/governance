@@ -1738,7 +1738,10 @@ Deliberately not modelled:
   an update moving to the next item while the secretary typed its
   outcome kept the text in the next item's form, which saved it there
   (the fields' IDs are per item, morphing kept them), a changed form the
-  server refused didn't ask anymore before being lost.
+  server refused didn't ask anymore before being lost, confirming a
+  modal in the meeting (which reloads it) and other actions with a
+  changed election form didn't ask about the panel's or the election's
+  changes.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

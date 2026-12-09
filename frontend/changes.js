@@ -40,16 +40,21 @@ window.addEventListener("beforeunload", (event) => {
   if (document.querySelector(CHANGED)) event.preventDefault()
 })
 
+// Other actions in the meeting replace it, also a modal's form confirmed
+// there (its answer reloads the meeting): changes in the panel or in a
+// form marked data-keep ask first
 document.addEventListener("htmx:before:request", (event) => {
-  const source = event.detail.ctx.sourceElement
+  const { ctx } = event.detail
+  const source = ctx.sourceElement
   const meeting = document.getElementById("meeting")
-  if (
-    !meeting?.contains(source) ||
-    source.closest("#amend") ||
-    !document.querySelector("#amend form[data-changed]")
-  ) {
-    return
-  }
+  const changed = document.querySelector(
+    "#amend form[data-changed], form[data-keep][data-changed]",
+  )
+  if (!meeting || !changed || changed.contains(source)) return
+  const fromModal = source?.closest?.("#modal") && ctx.request?.method !== "GET"
+  if (!meeting.contains(source) && !fromModal) return
+  // The panel's own actions (its links, saving) don't drop its changes
+  if (source.closest?.("#amend") && changed.closest("#amend")) return
   if (!window.confirm(meeting.dataset.discard)) event.preventDefault()
 })
 
