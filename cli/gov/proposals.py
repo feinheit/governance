@@ -12,6 +12,7 @@ from gov.core import (
     complete_circles,
     complete_my_roles,
     complete_proposals,
+    complete_roles,
     console,
     echo_fields,
     echo_json,
@@ -124,14 +125,20 @@ def echo_proposal(proposal):
 @click.option(
     "--circle", type=int, help="ID of the circle.", shell_complete=complete_circles
 )
+@click.option(
+    "--role",
+    type=int,
+    help="ID of a role: the proposals changing it, also its direct changes.",
+    shell_complete=complete_roles,
+)
 @click.option("--status", type=click.Choice(STATUSES))
 @click.option("--json", "as_json", is_flag=True)
 @click.pass_context
-def proposals(ctx, circle, status, as_json):
+def proposals(ctx, circle, role, status, as_json):
     """Proposals; without a command the newest 100, without others' drafts"""
     if ctx.invoked_subcommand is not None:
         return
-    params = {"circle_id": circle, "status": status}
+    params = {"circle_id": circle, "role_id": role, "status": status}
     data = request("GET", "proposals/", params={k: v for k, v in params.items() if v})
     if as_json:
         echo_json(data)
@@ -146,7 +153,13 @@ def proposals(ctx, circle, status, as_json):
             link(proposal["title"], proposal["url"]),
             proposal["circle"],
             proposal["proposer"] or "",
-            ("adopted" if proposal.get("adopted_as") else proposal["status"])
+            (
+                "changed directly"
+                if proposal.get("is_direct")
+                else "adopted"
+                if proposal.get("adopted_as")
+                else proposal["status"]
+            )
             + (" (copy)" if proposal.get("copied_from") else ""),
         )
     console.print(table)

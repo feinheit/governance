@@ -239,17 +239,22 @@ def proposal_list(
     request,
     circle_id: int | None = None,
     status: str | None = None,
+    role_id: int | None = None,
     *,
     open: bool = False,
 ):
-    """Proposals, without the drafts of others; the newest first. ``open``:
-    the published ones of the user's circles, open for their response, the
-    nearest deadline first"""
+    """Proposals, without the drafts of others; the newest first. ``role_id``:
+    those changing the role, like the page's "Changing" filter (also its
+    direct changes of its domain policies). ``open``: the published ones of
+    the user's circles, open for their response, the nearest deadline
+    first"""
     proposals = Proposal.objects.visible_to(request.user).select_related(
         "circle", "proposer"
     )
     if circle_id:
         proposals = proposals.filter(circle_id=circle_id)
+    if role_id:
+        proposals = proposals.filter(roles=role_id).distinct()
     if status:
         # Like the pages: originals adopted as their copy are adopted
         proposals = proposals.filter(Proposal.shown_status_q(status))

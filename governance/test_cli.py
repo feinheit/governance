@@ -261,6 +261,35 @@ class CLITest(TestCase):
         result = self.gov("proposals", "show", proposal.pk)
         self.assertIn("Changed directly", result.output)
 
+    def test_proposals_changing_a_role(self):
+        """Like the page's "Changing" filter: the proposals changing a role,
+        also its direct changes, which are its circle's"""
+        direct = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            role=self.cook,
+            tension="",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+            decided_at=timezone.now(),
+            instructions=[{"op": "remove", "path": "/policies/123456"}],
+            names={"policies/123456": "Knives"},
+        )
+        direct.roles.add(self.cook)
+        Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.ada,
+            tension="Other things",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+            decided_at=timezone.now(),
+        )
+        result = self.gov("proposals", "--role", self.cook.pk, "--json")
+        self.assertEqual([p["id"] for p in json.loads(result.output)], [direct.pk])
+        result = self.gov("proposals", "--role", self.cook.pk)
+        self.assertIn("changed directly", result.output)
+        self.assertNotIn("Other things", result.output)
+
     def test_plain_mentions(self):
         """ "@Name" without the autocomplete becomes a mention, in the tension
         and in the texts of the changes, not in names"""

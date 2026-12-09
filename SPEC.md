@@ -1714,9 +1714,9 @@ Deliberately not modelled:
   into a sub-circle mailed the archived domain policies to the
   sub-circle only, not to the circle's other sub-circles which got their
   changes (now the circle before the meeting's later moves,
-  `circle_moved_from()`); open: the API's
-  proposals have no role filter, so `gov` doesn't list a role's direct
-  changes by the role (the page's "Changing" filter does).
+  `circle_moved_from()`); the API's proposals had no role filter, so
+  `gov` didn't list a role's direct changes by the role (now `role_id`,
+  `gov proposals --role`, like the page's "Changing" filter).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

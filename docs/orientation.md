@@ -145,7 +145,8 @@ checklist items of roles and circles; its documentation is at `/api/docs`.
 
 The command line tool `gov` uses the API and gets its token by itself
 (`gov login --read` or `--write`, confirmed in the browser). It shows circles, roles,
-proposals and meetings, searches, prepares, publishes and answers
+proposals (`gov proposals --role ID` those changing a role, also its
+direct changes) and meetings, searches, prepares, publishes and answers
 proposals (`gov proposals publish`, `consent`, `request-meeting`,
 `comment`) and manages tensions, links, notes, metrics and checklist
 items (`gov tensions`, `gov links`, `gov notes`, `gov metrics`, `gov
