@@ -245,6 +245,22 @@ class CLITest(TestCase):
         result = self.gov("proposals", "show", proposal.pk)
         self.assertIn("Adopted in GlassFrog", result.output)
 
+    def test_changed_directly(self):
+        """A role's policy for its domains changed outside the process says
+        so, like the pages ("Changed directly")"""
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            tension="",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+            decided_at=timezone.now(),
+            instructions=[{"op": "remove", "path": "/policies/123456"}],
+        )
+        result = self.gov("proposals", "show", proposal.pk, "--json")
+        self.assertTrue(json.loads(result.output)["is_direct"])
+        result = self.gov("proposals", "show", proposal.pk)
+        self.assertIn("Changed directly", result.output)
+
     def test_plain_mentions(self):
         """ "@Name" without the autocomplete becomes a mention, in the tension
         and in the texts of the changes, not in names"""

@@ -501,7 +501,8 @@ rule.
   the role's Role Leads (the Circle Leads while unfilled) add, change and
   remove its policies on the role page, each with one of its domains.
   Every change is recorded as an adopted proposal (the history says
-  "Changed directly", `Proposal.is_direct`), mailed to the
+  "Changed directly", `Proposal.is_direct`, the API's `is_direct` and
+  `gov proposals show` too), mailed to the
   members of the role's circle and all its sub-circles, `notify_all`
   users and the person making the change. They move with their role,
   and are archived with it, with its circle or with their domain (the
@@ -1681,9 +1682,10 @@ Deliberately not modelled:
   risks, left: a direct change doesn't recheck open proposals (only
   a role's inner proposals making it a circle and changing the policy
   through the API conflict, rare); a policy's own page doesn't show a
-  proposal archiving it with its domain (the role's page does); the API
-  and `gov` don't say which adopted proposals were direct changes; a
+  proposal archiving it with its domain (the role's page does); a
   policy moved into a circle may have a domain policy's title there.
+  Done: the API and `gov` say which adopted proposals were direct
+  changes (`is_direct`, like `adopted_in_glassfrog`).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

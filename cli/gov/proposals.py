@@ -72,6 +72,13 @@ def echo_proposal(proposal):
                 if proposal.get("adopted_in_glassfrog")
                 else "",
             ),
+            # A role's policy for its domains, outside the process
+            (
+                "Changed directly",
+                "yes, by the role, not through the process"
+                if proposal.get("is_direct")
+                else "",
+            ),
             ("URL", proposal["url"]),
         ],
         url=proposal["url"],

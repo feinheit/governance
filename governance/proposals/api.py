@@ -109,6 +109,9 @@ class ProposalOut(Schema):
     decided_at: str | None
     # Adopted in GlassFrog: its instructions and names use GlassFrog's IDs
     adopted_in_glassfrog: bool
+    # A role's policy for its domains changed outside the process
+    # (``roles/domain_policies.py``), "Changed directly" on the pages
+    is_direct: bool
     # Its copy adopted unchanged in a meeting (status withdrawn, shown as
     # adopted): the proposal adopted
     adopted_as: int | None
@@ -175,6 +178,7 @@ def out(request, proposal):
         "adopted_on": proposal.adopted_on and proposal.adopted_on.isoformat(),
         "decided_at": _iso(proposal.decided_at),
         "adopted_in_glassfrog": proposal.adopted_in_glassfrog,
+        "is_direct": proposal.is_direct,
         "adopted_as": getattr(proposal.adopted_as, "pk", None),
         "copied_from": proposal.copied_from_id,
         "copies": list(
