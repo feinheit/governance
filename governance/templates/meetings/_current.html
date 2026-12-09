@@ -24,21 +24,23 @@
   {% if meeting.kind == "tactical" %}
     <div class="card-body">
       {% if can_run %}
-        {# Saved while typing (data-autosave, meeting.js), the others see it #}
+        {# Saved while typing (data-autosave, meeting.js), the others see it; #}
+        {# the fields' IDs per item: the updates' morphing keeps a field's #}
+        {# typed value when its ID stays, also into the next item's form #}
         <form method="post" action="{% url 'item_outcome' current.pk %}" data-autosave>
           {% csrf_token %}
           <div class="mb-2">
-            <label class="form-label" for="outcome">{% translate "Outcome" %}</label>
-            <textarea id="outcome" name="outcome" rows="3" class="form-control" data-mentions
+            <label class="form-label" for="outcome-{{ current.pk }}">{% translate "Outcome" %}</label>
+            <textarea id="outcome-{{ current.pk }}" name="outcome" rows="3" class="form-control" data-mentions
             >{{ current.outcome }}</textarea>
             <div class="form-text">
               {% translate "Optional: what was decided or requested, e.g. next actions or a project, naming the role taking it on with @, and the person if several fill it. Governance tensions are captured by their owners." %}
             </div>
           </div>
           <div class="mb-2">
-            <label class="form-label" for="link">{% translate "Link" %}</label>
+            <label class="form-label" for="link-{{ current.pk }}">{% translate "Link" %}</label>
             <input
-              id="link"
+              id="link-{{ current.pk }}"
               name="link"
               type="url"
               class="form-control"

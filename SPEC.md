@@ -1734,6 +1734,10 @@ Deliberately not modelled:
   autocompletion are loaded once per page, a running meeting doesn't
   suggest those added or renamed meanwhile; `standing_in(day=)` falls
   back to today's Circle Leads (only used with today).
+  Round of 2026-12-09 on the meeting page in the browser (its bugs fixed:
+  an update moving to the next item while the secretary typed its
+  outcome kept the text in the next item's form, which saved it there
+  (the fields' IDs are per item, morphing kept them).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

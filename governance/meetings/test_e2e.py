@@ -1265,3 +1265,34 @@ class MeetingE2ETest(LiveServerTestCase):
         page.locator("#amend button[type=submit]").click()
         page.wait_for_selector("#meeting >> text=Baker")
         self.assertEqual(dialogs, ["beforeunload", "confirm"])
+
+    def tactical_with_two_items(self):
+        Meeting.objects.filter(pk=self.meeting.pk).update(ended_at=timezone.now())
+        meeting = Meeting.objects.create(
+            circle=self.kitchen,
+            kind=Meeting.TACTICAL,
+            started_at=timezone.now(),
+            secretary=self.ada,
+            step="tensions",
+        )
+        first = AgendaItem.objects.create(meeting=meeting, label="Knives", position=1)
+        second = AgendaItem.objects.create(meeting=meeting, label="Forks", position=2)
+        meeting.current_item = first
+        meeting.save()
+        return meeting, first, second
+
+    def test_outcome_of_the_next_item(self):
+        """Another device moves on to the next item: its outcome form
+        doesn't keep the text typed for the previous one"""
+        meeting, first, second = self.tactical_with_two_items()
+        page = self.page
+        page.goto(f"{self.live_server_url}{meeting.get_absolute_url()}")
+        page.fill("textarea[name=outcome]", "Bob buys new knives")
+        page.fill("input[name=link]", "https://example.com/knives")
+        Meeting.objects.filter(pk=meeting.pk).update(current_item=second)
+        page.locator("h1").first.click()  # Saves the first one's
+        page.wait_for_selector("#current h2 >> text=Forks", timeout=8000)
+        self.assertEqual(page.input_value("textarea[name=outcome]"), "")
+        self.assertEqual(page.input_value("input[name=link]"), "")
+        first.refresh_from_db()
+        self.assertEqual(first.outcome, "Bob buys new knives")
