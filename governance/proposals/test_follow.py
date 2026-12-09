@@ -214,3 +214,93 @@ class FollowTest(TestCase):
             (self.bakery, Proposal.IN_MEETING, False, None),
         )
         self.assertIn("Stew", " ".join(m.subject for m in mail.outbox))
+
+    def move_baker_out(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(
+                Proposal.objects.create(
+                    circle=self.kitchen,
+                    proposer=self.bob,
+                    role=self.cook,
+                    tension="Bread",
+                    status=Proposal.PUBLISHED,
+                    created_at=timezone.now(),
+                    instructions=[
+                        {
+                            "op": "move",
+                            "path": f"/roles/{self.baker.pk}",
+                            "from": f"/circles/{self.bakery.pk}/roles/{self.baker.pk}",
+                        }
+                    ],
+                )
+            )
+
+    def baker_proposal(self, proposer, role, **kwargs):
+        return Proposal.objects.create(
+            circle=self.bakery,
+            proposer=proposer,
+            role=role,
+            tension=kwargs.pop("tension", "Bread"),
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/roles/{self.baker.pk}/purpose",
+                    "original_value": "",
+                    "value": "Bread",
+                }
+            ],
+            **kwargs,
+        )
+
+    def test_last_role_moved_out(self):
+        """The circle's last role moved out: its proposals follow it before
+        the circle turns back into a role, those whose proposer can't
+        propose there are withdrawn with the circle"""
+        sam = User.objects.create_user("sam@example.com", full_name="Sam")
+        secretary = self.bakery.roles.get(core_role="secretary")
+        Assignment.objects.create(role=secretary, user=sam)
+        adas = self.baker_proposal(self.ada, self.baker, tension="Ada's")
+        sams = self.baker_proposal(sam, secretary, tension="Sam's")
+        self.move_baker_out()
+        self.bakery.refresh_from_db()
+        self.assertFalse(self.bakery.is_circle)
+        adas.refresh_from_db()
+        sams.refresh_from_db()
+        self.assertEqual(
+            (adas.circle, adas.status, adas.closed_with_circle),
+            (self.kitchen, Proposal.DRAFT, False),
+        )
+        self.assertEqual(
+            (sams.circle, sams.status, sams.closed_with_circle),
+            (self.bakery, Proposal.WITHDRAWN, True),
+        )
+
+    def test_last_role_moved_out_while_its_meeting_runs(self):
+        """Left on the agenda of the circle's meeting, which turns it back
+        into a role when it ends, it follows the role first"""
+        meeting = Meeting.objects.create(
+            circle=self.bakery,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=self.ada,
+        )
+        proposal = self.baker_proposal(
+            self.ada, self.baker, status=Proposal.IN_MEETING, meeting=meeting
+        )
+        AgendaItem.objects.create(
+            meeting=meeting,
+            proposal=proposal,
+            label="Bread",
+            proposal_status=Proposal.IN_MEETING,
+        )
+        self.move_baker_out()
+        with self.captureOnCommitCallbacks(execute=True):
+            end_meeting(meeting)
+        self.bakery.refresh_from_db()
+        self.assertFalse(self.bakery.is_circle)
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.circle, proposal.status, proposal.closed_with_circle),
+            (self.kitchen, Proposal.IN_MEETING, False),
+        )

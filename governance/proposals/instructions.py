@@ -916,11 +916,13 @@ def adopt(proposal):
     proposal.policies.add(*applier.policies)
     # For the mails (assignments started today are deleted)
     proposal.ended_role_leads.add(*applier.ended_users)
-    close_circles([*applier.removed, *applier.reverted], proposal)
-    update_changes(since=timezone.localdate())
     from governance.proposals.process import follow_moves, recheck_conflicts
 
+    # Before closing the circles: proposals about their last roles moved
+    # out follow them, only the others are withdrawn with the circle
     follow_moves(applier.moved_from, proposal)
+    close_circles([*applier.removed, *applier.reverted], proposal)
+    update_changes(since=timezone.localdate())
     if unchanged:
         from governance.proposals.process import close_original
 

@@ -136,7 +136,9 @@ waits for the new circle's. One on the agenda of a running meeting
 follows once it's removed from the agenda or the meeting ends
 without processing it. Otherwise the proposal is a
 conflict: its changes of what moved away can still be opened and
-discarded.
+discarded. When a circle loses its last role like this and turns back
+into a role, the proposals following that role go along first, the
+others are withdrawn with the circle.
 
 ## Waiting for a meeting
 

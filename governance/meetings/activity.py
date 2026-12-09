@@ -84,14 +84,15 @@ def end_meeting(meeting, at=None, *, closed_by=None):
     )
     # Unprocessed tensions go (back) into the circle's inbox
     return_to_inbox(meeting)
-    # Not the elections of core roles archived by turning back
-    revert_after_meeting(meeting)
     # Those left on the agenda follow their roles moved to another circle
-    # while it ran, like removed from it
+    # while it ran, like removed from it; before the circle turns back
+    # into a role, which withdraws those left in it
     for proposal in meeting.proposals.filter(status=Proposal.IN_MEETING).select_related(
         "circle", "proposer", "meeting"
     ):
         follow(proposal)
+    # Not the elections of core roles archived by turning back
+    revert_after_meeting(meeting)
     announce_elections(meeting)
     transaction.on_commit(partial(mails.meeting_ended, meeting, closed_by))
     return True

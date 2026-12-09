@@ -1690,6 +1690,13 @@ Deliberately not modelled:
   same title is refused like adding one (decided 2026-12-09).
   Done: the API and `gov` say which adopted proposals were direct
   changes (`is_direct`, like `adopted_in_glassfrog`).
+  Round of 2026-12-09 on the newest features combined (direct domain
+  policies, election items, copies, tensions; its bugs fixed: moving a
+  circle's last role out withdrew the open proposals about it with the
+  circle instead of letting them follow it, also those left on its
+  meeting's agenda when the meeting turned it back (decided 2026-12-09:
+  they follow first, those whose proposer can't propose there are
+  withdrawn).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
