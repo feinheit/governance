@@ -1679,9 +1679,7 @@ Deliberately not modelled:
   policies turned into a circle and back, permissions after assignments
   and moves, the instructions refusing a circle's changes of a role's
   domain policies, `structure_on()` agreeing with the database. Its
-  risks, left: a direct change doesn't recheck open proposals (only
-  a role's inner proposals making it a circle and changing the policy
-  through the API conflict, rare); a policy's own page doesn't show a
+  risks: a policy's own page doesn't show a
   proposal archiving it with its domain (the role's page does, like
   for roles inside a removed circle; decided 2026-12-09: left). Checked
   again: a direct change can't make an open proposal conflict (no
