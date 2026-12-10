@@ -744,6 +744,41 @@ class ProcessingTest(TestCase):
             names={f"roles/{self.cook.pk}": "Cook"},
         )
 
+    def test_copy_carries_on_original_withdrawn_by_housekeeping(self):
+        """The original withdrawn while its copy is on the running agenda
+        because its proposer can't sign in anymore (here conflicting): the
+        copy carries it on when the meeting ends (decided 2026-12-09)"""
+        from governance.meetings.activity import end_meeting
+
+        original = self.original()
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
+        )
+        copy = original.copies.get()
+        User.objects.filter(pk=self.eve.pk).update(is_active=False)
+        adopt(
+            Proposal.objects.create(
+                circle=self.kitchen,
+                proposer=self.ada,
+                tension="Baking",
+                created_at=timezone.now(),
+                instructions=[
+                    {
+                        "op": "replace",
+                        "path": f"/roles/{self.cook.pk}/name",
+                        "original_value": "Cook",
+                        "value": "Baker",
+                    }
+                ],
+            )
+        )
+        original.refresh_from_db()
+        self.assertEqual(original.status, Proposal.WITHDRAWN)
+        end_meeting(self.meeting)
+        copy.refresh_from_db()
+        self.assertEqual(copy.status, Proposal.IN_MEETING)
+
     def test_copy_adopted_async(self):
         """A copy removed from the agenda, published and adopted async: its
         original conflicts like with any change, only a meeting adopting

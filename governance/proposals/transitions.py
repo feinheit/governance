@@ -101,6 +101,8 @@ def transition(proposal, to, *, from_, skip_locked=False, keep_copies=False, **f
         changes["decided_at"] = now
     if to == WITHDRAWN:
         changes["withdrawn_as_draft"] = was == DRAFT
+        # Its copies on a running agenda carry it on when the meeting ends
+        changes["orphaned"] = keep_copies
     if overridden := set(fields) & set(changes):
         # The invariants aren't the callers' to change
         raise RuntimeError(f"transition() sets {', '.join(sorted(overridden))}.")

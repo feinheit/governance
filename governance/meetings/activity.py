@@ -85,10 +85,13 @@ def end_meeting(meeting, at=None, *, closed_by=None):
     # Unprocessed tensions go (back) into the circle's inbox
     return_to_inbox(meeting)
     # Copies left on the agenda whose original was decided while it ran
-    # are withdrawn now, like those waiting (decided 2026-12-02)
+    # are withdrawn now, like those waiting (decided 2026-12-02); not when
+    # the housekeeping withdrew it, the copy carries it on (decided
+    # 2026-12-09)
     for copy in meeting.proposals.filter(
         status=Proposal.IN_MEETING,
         copied_from__status__in=[Proposal.ADOPTED, Proposal.WITHDRAWN],
+        copied_from__orphaned=False,
     ).select_related("copied_from"):
         withdraw_copies(copy.copied_from)
     # Those somebody took on go back to who proposed them, like removed

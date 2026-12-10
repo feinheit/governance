@@ -1735,7 +1735,8 @@ Deliberately not modelled:
   ended, now withdrawn then with its mail; decided and done: an original
   withdrawn by the housekeeping because nobody would see its draft
   (expiring, conflicting, removed from an agenda) leaves its copies to
-  their copiers, `transition(keep_copies=True)`), a copy adopted
+  their copiers, `transition(keep_copies=True)`, also those on a
+  running agenda when the meeting ends, `Proposal.orphaned`), a copy adopted
   unchanged closes its original also when it went back to its draft
   meanwhile (e.g. expired), a proposal somebody took on in a meeting
   goes back to who proposed it also when left unprocessed at the

@@ -179,6 +179,14 @@ class Proposal(models.Model):
             " to its proposer."
         ),
     )
+    orphaned = models.BooleanField(
+        _("orphaned"),
+        default=False,
+        help_text=_(
+            "Withdrawn by the housekeeping because nobody would see its draft"
+            " (its proposer can't sign in anymore): its copies carry it on."
+        ),
+    )
     had_problems = models.BooleanField(
         _("had problems"),
         default=False,

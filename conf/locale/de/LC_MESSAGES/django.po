@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 13:43+0100\n"
+"POT-Creation-Date: 2026-12-10 19:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1538,6 +1538,14 @@ msgstr "als Entwurf zurückgezogen"
 #: governance/proposals/models.py
 msgid "Withdrawn with its circle while it was a draft: it stays private to its proposer."
 msgstr "Mit seinem Kreis zurückgezogen, als er ein Entwurf war: nur sichtbar für die Person, die ihn vorgeschlagen hat."
+
+#: governance/proposals/models.py
+msgid "orphaned"
+msgstr "verwaist"
+
+#: governance/proposals/models.py
+msgid "Withdrawn by the housekeeping because nobody would see its draft (its proposer can't sign in anymore): its copies carry it on."
+msgstr "Beim Aufräumen zurückgezogen, weil niemand seinen Entwurf sähe (wer ihn vorgeschlagen hat, kann sich nicht mehr anmelden): seine Kopien führen ihn weiter."
 
 #: governance/proposals/models.py
 msgid "had problems"
