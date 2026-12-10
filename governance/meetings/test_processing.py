@@ -539,6 +539,25 @@ class ProcessingTest(TestCase):
         self.assertEqual(self.proposal.shown_status, Proposal.ADOPTED)
         self.assertTrue([m for m in mail.outbox if self.eve.email in m.to])
 
+    def test_copy_adopted_after_its_original_was_orphaned(self):
+        """The original withdrawn by the housekeeping (its proposer can't
+        sign in anymore), its copy adopted unchanged: shown adopted as the
+        copy like an open original (decided 2026-12-10)"""
+        from governance.proposals.process import expire_waiting
+
+        copy = self.expiring_original_and_copy()
+        User.objects.filter(pk=self.eve.pk).update(is_active=False)
+        expire_waiting()
+        Proposal.objects.filter(pk=copy.pk).update(meeting=self.meeting)
+        copy.refresh_from_db()
+        adopt(copy)
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, self.proposal.closed_by_copy),
+            (Proposal.WITHDRAWN, True),
+        )
+        self.assertEqual(self.proposal.adopted_as, copy)
+
     def test_taken_on_given_back(self):
         """Taken on in a meeting, left unprocessed when it ends or expiring
         later, it goes back to who proposed it, like removed from the

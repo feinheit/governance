@@ -109,7 +109,8 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   wartet, wird zurückgezogen, wenn das Original inzwischen angenommen
   oder zurückgezogen wird (nicht, wenn es nur zurückgezogen wird, weil
   wer es vorgeschlagen hat, sich nicht mehr anmelden kann: dann führt die
-  Kopie es weiter); Kopie und Original sind nicht zusammen auf
+  Kopie es weiter, unverändert angenommen gilt es ebenfalls als
+  angenommen); Kopie und Original sind nicht zusammen auf
   einer Agenda. "Entfernen"
   legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner
   behält seine Frist (und wird gleich angenommen, wenn alle anderen

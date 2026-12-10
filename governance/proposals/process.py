@@ -347,7 +347,8 @@ def close_original(original, copy):
     still published or waiting, or back in its draft (e.g. expired, decided
     2026-12-09), is adopted as it, shown as adopted and withdrawn so that
     only the copy counts (``Proposal.closed_by_copy``); those who got it
-    learn it"""
+    learn it; also one withdrawn by the housekeeping meanwhile, whose copy
+    carried it on (``orphaned``, decided 2026-12-10)"""
     if transition(
         original,
         Proposal.WITHDRAWN,
@@ -357,7 +358,13 @@ def close_original(original, copy):
         # adoption finds the conflict
         skip_locked=True,
         closed_by_copy=True,
-    ):
+    ) or Proposal.objects.filter(
+        pk=original.pk,
+        status=Proposal.WITHDRAWN,
+        orphaned=True,
+        closed_by_copy=False,
+    ).update(closed_by_copy=True):
+        original.refresh_from_db()
         transaction.on_commit(partial(mails.proposal_adopted_as, original, copy))
 
 
