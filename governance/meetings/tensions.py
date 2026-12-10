@@ -168,8 +168,12 @@ class TensionForm(ModelForm):
         model = Tension
         fields = ["circle", "title", "description", "is_private"]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if user and self.instance.owner_id != user.pk:
+            # The members changing a former member's: private, nobody would
+            # see it anymore (decided 2026-12-10)
+            del self.fields["is_private"]
         # Also into the right circle's inbox instead of deleting and adding
         # it again (in the inbox, nothing hangs on it)
         circles = circles_for(self.instance)
@@ -201,7 +205,7 @@ def tension_form(request, pk=None, circle_pk=None):
         right = ALLOWED if circles_for(tension) else ""
     if not right:
         raise PermissionDenied
-    form = TensionForm(request.POST or None, instance=tension)
+    form = TensionForm(request.POST or None, instance=tension, user=request.user)
     if form.is_valid():
         tension = form.save()
         return _done(request, tension.circle)

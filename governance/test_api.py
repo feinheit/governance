@@ -629,6 +629,15 @@ class APITest(TestCase):
         spoons.refresh_from_db()
         self.assertEqual(spoons.title, "Spoons")
 
+        # A former member's: changed, not made private, only its owner does
+        Assignment.objects.filter(user=self.bob).delete()
+        response = self.api("patch", url, {"is_private": True})
+        self.assertEqual(response.status_code, 403)
+        response = self.api("patch", url, {"title": "Knives dull"})
+        self.assertEqual(response.status_code, 200)
+        knives.refresh_from_db()
+        self.assertEqual((knives.title, knives.is_private), ("Knives dull", False))
+
     def test_adopted_on_only_while_published(self):
         """The day the hourly task adopts a published proposal, not the old
         deadline's of one adopted in a meeting or by everybody consenting"""

@@ -55,7 +55,8 @@ under "Your tensions", where "Add a tension" asks for the circle. A **private** 
 the meeting: you put it on the agenda yourself. Only you change or delete yours, while
 they're in the inbox, and move them into another of your circles' inboxes
 by changing the circle; once you're no longer a member of the circle, its
-members and its Secretary change and delete them too (not private ones). Then either:
+members and its Secretary change and delete them too (not private ones;
+only you make one private). Then either:
 
 - **Wait for the meeting**: "From the inbox" below the agenda's field
   puts tensions on the agenda, your own, the secretary's those of the

@@ -52,7 +52,8 @@ unter "Deine Spannungen", wo "Spannung hinzufügen" nach dem Kreis fragt. Eine *
 Meeting: du setzt sie selbst auf die Agenda. Nur du änderst oder löschst deine,
 solange sie in der Inbox sind, und verschiebst sie in die Inbox eines anderen
 deiner Kreise, indem du den Kreis änderst; bist du nicht mehr Mitglied des Kreises,
-ändern und löschen sie auch seine Mitglieder und wer Secretary ist (nicht private). Dann entweder:
+ändern und löschen sie auch seine Mitglieder und wer Secretary ist (nicht private;
+privat macht sie nur, wem sie gehört). Dann entweder:
 
 - **Auf das Meeting warten**: "Aus der Inbox" unter dem Feld der Agenda
   setzt Spannungen auf die Agenda, die eigenen, wer Secretary ist, die

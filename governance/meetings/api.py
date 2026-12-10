@@ -416,6 +416,9 @@ def tension_update(request, pk: int, data: TensionPatch):
         circle.pk for circle in circles_for(tension)
     }:
         raise HttpError(403, "Only into the inbox of one of its owner's circles.")
+    if "is_private" in changes and tension.owner_id != request.user.pk:
+        # Nobody would see it anymore (decided 2026-12-10)
+        raise HttpError(403, "Only its owner makes a tension private.")
     return _save_tension(tension, changes)
 
 

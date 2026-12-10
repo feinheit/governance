@@ -147,6 +147,20 @@ class TensionInboxTest(TestCase):
         self.client.post(delete)
         self.assertEqual(list(Tension.objects.all()), [private])
 
+    def test_owner_left_not_made_private(self):
+        """The members don't make a former member's tension private: nobody
+        would see it anymore, only its owner does that"""
+        tension = self.tension(self.eve, "Knives dull")
+        self.client.force_login(self.ada)
+        change = f"/tensions/{tension.pk}/"
+        self.assertNotContains(self.client.get(change), 'name="is_private"')
+        self.client.post(
+            change,
+            {"circle": self.kitchen.pk, "title": "Knives blunt", "is_private": "on"},
+        )
+        tension.refresh_from_db()
+        self.assertEqual((tension.title, tension.is_private), ("Knives blunt", False))
+
     def test_older_collapsed(self):
         """The inbox shows the tensions' age, newest first, those older than
         three months collapsed"""
