@@ -381,7 +381,9 @@ def _own_tension(request, pk):
     tension = get_object_or_404(locked_tensions(request, Tension.objects), pk=pk)
     if not can_change_tension(request.user, tension):
         raise HttpError(
-            403, "Only its owner changes a tension, while it's in the inbox."
+            403,
+            "Only its owner changes a tension, while it's in the inbox"
+            " (the circle's members once its owner left).",
         )
     return tension
 
@@ -419,11 +421,14 @@ def tension_update(request, pk: int, data: TensionPatch):
 
 @router.delete("tensions/{int:pk}/", response=TensionOut)
 def tension_delete(request, pk: int):
-    """Returns the deleted tension; the circle's acting Secretary deletes
-    those of former members"""
+    """Returns the deleted tension; the circle's members and acting
+    Secretary delete those of former members"""
     tension = get_object_or_404(locked_tensions(request, Tension.objects), pk=pk)
     if not can_delete_tension(request.user, tension):
-        raise HttpError(403, "Only its owner deletes a tension in the inbox.")
+        raise HttpError(
+            403,
+            "Only its owner deletes a tension in the inbox (the circle's members once its owner left).",
+        )
     out = copy.copy(tension)
     tension.delete()
     return out

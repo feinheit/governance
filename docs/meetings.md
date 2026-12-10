@@ -55,7 +55,7 @@ under "Your tensions", where "Add a tension" asks for the circle. A **private** 
 the meeting: you put it on the agenda yourself. Only you change or delete yours, while
 they're in the inbox, and move them into another of your circles' inboxes
 by changing the circle; once you're no longer a member of the circle, its
-Secretary may delete them too (not private ones). Then either:
+members and its Secretary change and delete them too (not private ones). Then either:
 
 - **Wait for the meeting**: "From the inbox" below the agenda's field
   puts tensions on the agenda, your own, the secretary's those of the
@@ -77,8 +77,8 @@ Removing the item from the agenda puts the tension back. When the
 meeting ends, the items left unprocessed go into the inbox, also those
 added in the meeting; not proposals (they wait for the next meeting) or
 elections. Those of guests and of people deactivated meanwhile have no
-owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda or deletes
-them. Ad hoc tactical meetings have no inbox: their unprocessed
+owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda, the
+members change or delete them. Ad hoc tactical meetings have no inbox: their unprocessed
 items end with them. When a circle is removed or turns back into a role, its
 tensions go into the inbox of the circle above, also those of the proposals
 withdrawn with it.

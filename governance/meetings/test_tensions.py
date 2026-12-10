@@ -117,17 +117,35 @@ class TensionInboxTest(TestCase):
         self.assertEqual(meeting.agenda_items.get().label, "Knives dull")
 
     def test_owner_left(self):
-        """Once its owner isn't a member anymore the circle's acting
-        Secretary deletes it, still not changes it"""
+        """Once its owner isn't a member anymore the circle's members change
+        and delete it, nobody else would (decided 2026-12-10); not private
+        ones, nor others"""
         tension = self.tension(self.bob, "Knives dull")
-        self.client.force_login(self.ada)
+        private = self.tension(self.bob, "Salary", is_private=True)
+        cook = Role.objects.create(name="Dishwasher", circle=self.kitchen)
+        Assignment.objects.create(role=cook, user=self.eve)
+        self.client.force_login(self.eve)
+        change = f"/tensions/{tension.pk}/"
         delete = f"/tensions/{tension.pk}/delete/"
+        self.assertEqual(self.client.get(change).status_code, 403)
         self.assertEqual(self.client.get(delete).status_code, 403)
         Assignment.objects.filter(user=self.bob).update(ends_on="2020-01-01")
-        self.assertContains(self.client.get(self.kitchen.get_absolute_url()), delete)
-        self.assertEqual(self.client.get(f"/tensions/{tension.pk}/").status_code, 403)
+        response = self.client.get(self.kitchen.get_absolute_url())
+        self.assertContains(response, f'href="{change}')
+        self.assertContains(response, delete)
+        self.assertEqual(
+            self.client.get(f"/tensions/{private.pk}/delete/").status_code, 403
+        )
+        # Only in this circle's inbox
+        response = self.client.get(change)
+        self.assertEqual(
+            list(response.context["form"].fields["circle"].queryset), [self.kitchen]
+        )
+        self.client.post(change, {"circle": self.kitchen.pk, "title": "Knives blunt"})
+        tension.refresh_from_db()
+        self.assertEqual((tension.title, tension.owner), ("Knives blunt", self.bob))
         self.client.post(delete)
-        self.assertFalse(Tension.objects.exists())
+        self.assertEqual(list(Tension.objects.all()), [private])
 
     def test_older_collapsed(self):
         """The inbox shows the tensions' age, newest first, those older than
@@ -241,7 +259,8 @@ class TensionInboxTest(TestCase):
     def test_back_without_owner(self):
         """Items of guests and of people deactivated meanwhile go into the
         inbox without owner, nobody else could use them; the secretary puts
-        them on the agenda or deletes them (decided 2026-12-04)"""
+        them on the agenda (decided 2026-12-04), the members change or
+        delete them (decided 2026-12-10)"""
         meeting = self.start()
         for owner, label in [(self.eve, "Prices"), (self.bob, "Menu")]:
             AgendaItem.objects.create(meeting=meeting, owner=owner, label=label)
@@ -256,7 +275,7 @@ class TensionInboxTest(TestCase):
         response = self.client.get(self.kitchen.get_absolute_url())
         self.assertContains(response, "Prices")
         self.assertContains(response, f"/tensions/{prices.pk}/delete/")
-        self.assertNotContains(response, f'/tensions/{prices.pk}/"')
+        self.assertContains(response, f'/tensions/{prices.pk}/"')
         # The next meeting's secretary adds them
         meeting = self.start()
         response = self.client.get(f"/meetings/{meeting.pk}/agenda/tensions/")

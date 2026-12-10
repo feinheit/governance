@@ -52,7 +52,7 @@ unter "Deine Spannungen", wo "Spannung hinzufügen" nach dem Kreis fragt. Eine *
 Meeting: du setzt sie selbst auf die Agenda. Nur du änderst oder löschst deine,
 solange sie in der Inbox sind, und verschiebst sie in die Inbox eines anderen
 deiner Kreise, indem du den Kreis änderst; bist du nicht mehr Mitglied des Kreises,
-darf auch wer Secretary ist sie löschen (nicht private). Dann entweder:
+ändern und löschen sie auch seine Mitglieder und wer Secretary ist (nicht private). Dann entweder:
 
 - **Auf das Meeting warten**: "Aus der Inbox" unter dem Feld der Agenda
   setzt Spannungen auf die Agenda, die eigenen, wer Secretary ist, die
@@ -76,7 +76,7 @@ Meeting, kommen die unbearbeiteten Punkte in die Inbox, auch die im
 Meeting hinzugefügten; nicht Vorschläge (sie warten auf das nächste
 Meeting) und Wahlen. Die von Gästen und von inzwischen deaktivierten
 Personen gehören dort niemandem (unter "Niemand" in "Aus der Inbox"): wer Secretary ist, setzt
-sie auf eine Agenda oder löscht sie. Ad-hoc Tactical Meetings haben keine Inbox: ihre
+sie auf eine Agenda, die Mitglieder ändern oder löschen sie. Ad-hoc Tactical Meetings haben keine Inbox: ihre
 unbearbeiteten Punkte enden mit ihnen. Wird ein Kreis entfernt oder wieder zur Rolle,
 kommen seine Spannungen in die Inbox des übergeordneten Kreises, auch
 die der dabei zurückgezogenen Vorschläge.

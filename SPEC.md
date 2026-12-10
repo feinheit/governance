@@ -669,8 +669,10 @@ circles; it replaced a button per circle, decided 2026-11-25) and through
 the API (`gov tensions`). The owner changes and
 deletes theirs while in the inbox, also moving them into another of
 their circles' inboxes (`circles_for()`: nothing hangs on a tension in the
-inbox, instead of deleting and adding it again; decided 2026-11-25), the circle's acting Secretary deletes
-those of former members (`can_delete()`, not private ones); admins
+inbox, instead of deleting and adding it again; decided 2026-11-25), the circle's members and acting Secretary change and
+delete those of former members and those without owner (`left()`, not
+private ones, only in the circle's inbox: nobody else would, decided
+2026-12-10); admins
 neither, like drafts (decided 2026-11-28). The agenda is built in the
 meeting by its participants (5.4.4, "not beforehand"; tactical 3.x):
 the inbox prepares nothing, "From the inbox" beside the agenda's field
@@ -689,7 +691,8 @@ their owners (`return_to_inbox()`; not elections, `AgendaItem.is_election`,
 added again while due; ad hoc tactical meetings have no inbox). Owners
 who aren't active members (guests, deactivated meanwhile) couldn't use
 them: those tensions have no owner, the secretary adds them to an agenda
-or deletes them (decided 2026-12-04). A
+(decided 2026-12-04), the members change or delete them (decided
+2026-12-10). A
 circle removed or turned back into a role passes its open tensions,
 also those of its meeting ending and of the proposals it withdraws, to the inbox of the circle above
 (`close_circles()`, decided 2026-11-28); a capture in the meeting links

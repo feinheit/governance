@@ -55,41 +55,49 @@ def locked(request, tensions):
     return tensions
 
 
+def left(tension):
+    """Its owner isn't a member of the circle anymore (or it has none,
+    ``return_to_inbox()``): nobody else would use it"""
+    return tension.owner is None or not is_member(tension.owner, tension.circle)
+
+
 def can_change(user, tension):
     """Its owner changes or deletes it while it's in the inbox (not admins,
-    like drafts)"""
+    like drafts), the circle's members and acting Secretary those left
+    (not private ones, decided 2026-12-10)"""
     if tension.agenda_item_id is not None or tension.proposal_id is not None:
         return ""
-    return ALLOWED if tension.owner_id == user.pk else ""
-
-
-def can_delete(user, tension):
-    """Its owner deletes it while it's in the inbox, the circle's acting
-    Secretary once the owner isn't a member anymore (not private ones)"""
-    if right := can_change(user, tension):
-        return right
-    if (
-        tension.agenda_item_id is None
-        and tension.proposal_id is None
-        and not tension.is_private
-    ):
+    if tension.owner_id == user.pk:
+        return ALLOWED
+    if not tension.is_private and left(tension):
         circle = tension.circle
         if (
-            tension.owner is None or not is_member(tension.owner, circle)
-        ) and acting_secretaries(circle).filter(pk=user.pk).exists():
+            is_member(user, circle)
+            or acting_secretaries(circle).filter(pk=user.pk).exists()
+        ):
             return ALLOWED
     return ""
+
+
+# The same people
+can_delete = can_change
 
 
 def circles_for(tension):
     """The circles whose inboxes the tension goes into, or moves to while
     it's in one: those of its owner (members, not admins: they'd get all),
-    in the organization's order, and its own"""
+    in the organization's order, and its own; only its own once its owner
+    left"""
+    only_own = tension.circle_id and left(tension)
     return [
         circle
         for circle in Role.objects.depth_first()
         if circle.pk == tension.circle_id
-        or (tension.owner is not None and is_member(tension.owner, circle))
+        or (
+            not only_own
+            and tension.owner is not None
+            and is_member(tension.owner, circle)
+        )
     ]
 
 
