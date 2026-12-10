@@ -366,6 +366,39 @@ class TensionInboxTest(TestCase):
             ],
         )
 
+    def test_private_draft_of_somebody_deactivated(self):
+        """The private tension of a deactivated person's draft withdrawn
+        with its circle stays private, the draft was never published
+        (decided 2026-11-28: private tensions of people who left stay)"""
+        from governance.proposals.instructions import adopt
+
+        anchor = Role.objects.create(name="Example Ltd", is_circle=True)
+        anchor.create_core_roles()
+        self.kitchen.circle = anchor
+        self.kitchen.save()
+        draft = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.bob,
+            tension="Salary",
+            created_at=timezone.now(),
+        )
+        tension = self.tension(self.bob, "Salary", is_private=True, proposal=draft)
+        User.objects.filter(pk=self.bob.pk).update(is_active=False)
+        adopt(
+            Proposal.objects.create(
+                circle=anchor,
+                proposer=self.ada,
+                tension="Kitchen",
+                created_at=timezone.now(),
+                instructions=[{"op": "remove", "path": f"/roles/{self.kitchen.pk}"}],
+            )
+        )
+        tension.refresh_from_db()
+        self.assertEqual(
+            (tension.circle, tension.owner, tension.is_private),
+            (anchor, self.bob, True),
+        )
+
     def test_circle_turned_back(self):
         """Like a removed circle: a circle turning back into a role"""
         from governance.meetings.activity import end_meeting

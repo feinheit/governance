@@ -1323,6 +1323,40 @@ class ProcessingTest(TestCase):
             403,
         )
 
+    def test_tension_stays_when_discarded(self):
+        """Discarded while its proposer can't sign in anymore: the meeting
+        dealt with its tension, it stays with the proposal (decided
+        2026-12-10, only the housekeeping releases it)"""
+        from governance.meetings.models import Tension
+
+        tension = Tension.objects.create(
+            circle=self.kitchen, owner=self.eve, title="Names", proposal=self.proposal
+        )
+        User.objects.filter(pk=self.eve.pk).update(is_active=False)
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{self.item.pk}/process/")
+        self.client.post(f"/agenda/{self.item.pk}/discard/")
+        tension.refresh_from_db()
+        self.assertEqual(tension.proposal, self.proposal)
+
+    def test_tension_stays_when_copy_adopted(self):
+        """A copy adopted while the original's proposer can't sign in
+        anymore: the original's tension stays with it, it's adopted"""
+        from governance.meetings.models import Tension
+
+        original = self.original()
+        tension = Tension.objects.create(
+            circle=self.kitchen, owner=self.eve, title="Names", proposal=original
+        )
+        self.client.force_login(self.bob)
+        self.client.post(
+            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
+        )
+        User.objects.filter(pk=self.eve.pk).update(is_active=False)
+        self.client.post(f"/agenda/{self.meeting.agenda_items.get().pk}/adopt/")
+        tension.refresh_from_db()
+        self.assertEqual(tension.proposal, original)
+
     def test_discarded_after_somebody_took_it_on(self):
         """Discarded after somebody took it on in the meeting: both draft it
         again, each a draft of their own (decided 2026-12-08); the earlier

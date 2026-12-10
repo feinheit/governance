@@ -695,7 +695,10 @@ them: those tensions have no owner, the secretary adds them to an agenda
 2026-12-10); so does the tension of a proposal withdrawn because nobody
 would see its draft (`process.release_tension()`, from `transition()`:
 expiring, conflicting, removed from an agenda; not private anymore, the
-proposal published it). A
+proposal published it). Only those: discarded in a meeting or closed by
+an adopted copy, the meeting dealt with it, it stays with the proposal;
+withdrawn with its circle, it goes up with the circle's (a draft's
+private one stays private; decided 2026-12-10). A
 circle removed or turned back into a role passes its open tensions,
 also those of its meeting ending and of the proposals it withdraws, to the inbox of the circle above
 (`close_circles()`, decided 2026-11-28); a capture in the meeting links

@@ -119,11 +119,13 @@ def transition(proposal, to, *, from_, skip_locked=False, keep_copies=False, **f
         from governance.proposals.process import withdraw_copies
 
         withdraw_copies(proposal)
-    if to == WITHDRAWN:
-        from governance.proposals.process import nobody_sees_draft, release_tension
+    if to == WITHDRAWN and keep_copies:
+        # Only the housekeeping's (expiring, conflicting, removed from an
+        # agenda): discarded, closed by a copy or withdrawn with its circle,
+        # its tension was dealt with or goes up (decided 2026-12-10)
+        from governance.proposals.process import release_tension
 
-        if nobody_sees_draft(proposal):
-            release_tension(proposal)
+        release_tension(proposal)
     if to == PUBLISHED and was != DRAFT:
         # Back in the async process: published proposals don't conflict
         from governance.proposals.process import follow, recheck_conflicts

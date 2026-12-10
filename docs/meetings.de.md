@@ -78,7 +78,10 @@ Meeting) und Wahlen. Die von Gästen und von inzwischen deaktivierten
 Personen gehören dort niemandem (unter "Niemand" in "Aus der Inbox"): wer Secretary ist, setzt
 sie auf eine Agenda, die Mitglieder ändern oder löschen sie. Ebenso die
 Spannung eines Vorschlags, der zurückgezogen wird, weil sich die
-vorschlagende Person nicht mehr anmelden kann. Ad-hoc Tactical Meetings haben keine Inbox: ihre
+vorschlagende Person nicht mehr anmelden kann, wenn er abläuft, in
+Konflikt gerät oder von einer Agenda entfernt wird (nicht, wenn ein
+Meeting ihn verwirft oder seine Kopie annimmt: das Meeting hat sie
+behandelt). Ad-hoc Tactical Meetings haben keine Inbox: ihre
 unbearbeiteten Punkte enden mit ihnen. Wird ein Kreis entfernt oder wieder zur Rolle,
 kommen seine Spannungen in die Inbox des übergeordneten Kreises, auch
 die der dabei zurückgezogenen Vorschläge.

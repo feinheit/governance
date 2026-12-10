@@ -428,9 +428,11 @@ def nobody_sees_draft(proposal):
 
 
 def release_tension(proposal):
-    """Withdrawn and nobody would draft it again: its tension goes back into
-    the inbox of its circle, without owner once they left (the members
-    change or delete it, ``meetings.tensions.left()``, decided 2026-12-10)"""
+    """Withdrawn by the housekeeping because nobody would see its draft
+    (``transition(keep_copies=True)``, a published or waiting proposal):
+    its tension goes back into the inbox of its circle, without owner once
+    they left (the members change or delete it, ``meetings.tensions.left()``,
+    decided 2026-12-10)"""
     from governance.meetings.models import Tension
 
     for tension in Tension.objects.filter(proposal=proposal).select_related(
