@@ -926,6 +926,10 @@ def agenda_remove(request, pk):
         # Somebody took it on in the meeting: back to who proposed it
         fields = given_back(proposal)
         owner = fields.get("proposer", proposal.proposer)
+        if to == Proposal.PUBLISHED and "role" in fields:
+            # Without the role they choose, it wouldn't pass async: their
+            # draft (decided 2026-12-10)
+            to = Proposal.DRAFT
         if to == Proposal.DRAFT and (owner is None or not owner.is_active):
             # Nobody would see the draft (decided 2026-12-07), its copies
             # stay (decided 2026-12-09)

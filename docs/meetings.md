@@ -148,8 +148,9 @@ circle.
   unprocessed when the meeting ends or going back to a draft after three
   months of waiting, it goes back to
   whoever proposed it before, or stays with whoever took it on when that
-  person can't sign in anymore. A draft of nobody who can still sign in
-  is withdrawn instead.
+  person can't sign in anymore. An async proposal goes back to them as
+  their draft, they choose a role when publishing it again. A draft of
+  nobody who can still sign in is withdrawn instead.
 - **Elections**: the facilitator runs the election, the secretary's
   "Record the election" saves the person and the end of the term (Facilitator,
   Secretary, Circle Rep and roles elected by policy). The Circle Rep may

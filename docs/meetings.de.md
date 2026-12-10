@@ -148,8 +148,9 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Agenda entfernt, beim Ende des Meetings nicht behandelt oder nach drei
   Monaten Warten wieder ein Entwurf, geht er zurück an die Person, die ihn vorher
   vorgeschlagen hat, oder bleibt bei der übernehmenden, wenn sich jene
-  nicht mehr anmelden kann. Ein Entwurf, den niemand mehr sähe, wird
-  stattdessen zurückgezogen.
+  nicht mehr anmelden kann. Ein asynchroner Vorschlag geht als Entwurf
+  zurück, die Rolle wird beim erneuten Veröffentlichen gewählt. Ein
+  Entwurf, den niemand mehr sähe, wird stattdessen zurückgezogen.
 - **Wahlen**: wer Facilitator ist, führt die Wahl durch; wer Secretary ist, speichert mit "Wahl festhalten" Person und Ende der Amtszeit (Facilitator, Secretary, Circle
   Rep und durch Policy gewählte Rollen). Circle Rep darf unbesetzt
   bleiben: "Niemand (nur Circle Rep)" beendet die Zuweisung, ohne jemanden

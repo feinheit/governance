@@ -554,6 +554,27 @@ class ProcessingTest(TestCase):
         )
         self.assertEqual([m.to for m in mail.outbox], [[self.eve.email]])
 
+    def test_async_taken_on_removed_unprocessed(self):
+        """An async proposal somebody took on, removed unprocessed: back to
+        who proposed it as their draft, they choose a role (decided
+        2026-12-10), not published without one, which never passes"""
+        Proposal.objects.filter(pk=self.proposal.pk).update(
+            proposer=self.ada,
+            taken_on_from=self.eve,
+            role=self.kitchen.roles.get(core_role="facilitator"),
+            published_at=timezone.now(),
+            deadline=timezone.now() + dt.timedelta(days=2),
+        )
+        self.item.proposal_status = Proposal.PUBLISHED
+        self.item.save()
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{self.item.pk}/remove/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(
+            (self.proposal.status, self.proposal.proposer, self.proposal.role),
+            (Proposal.DRAFT, self.eve, None),
+        )
+
     def test_waiting_again_after_removal(self):
         """Removed from a running agenda, a proposal waiting for a meeting
         waits three months again (decided 2026-12-09)"""

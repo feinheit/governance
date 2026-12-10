@@ -402,8 +402,9 @@ chooses another role of the proposer in the tension's form, or, without
 any, somebody of the circle takes it on from one of their roles and
 becomes its proposer (`drafting.SponsorForm`, decided 2026-11-29);
 removed from the agenda, it goes back to its earlier proposer without a
-role (`Proposal.taken_on_from`, decided 2026-11-29), unless they can't
-sign in anymore: then it stays with whoever took it on; a draft nobody
+role (`Proposal.taken_on_from`, decided 2026-11-29), an async one as
+their draft, not published without a role, which wouldn't pass (decided
+2026-12-10), unless they can't sign in anymore: then it stays with whoever took it on; a draft nobody
 signing in would see is withdrawn instead, without a mail (decided
 2026-12-07). Until the deadline (`async_acceptance_days`) members ask questions
 (comments), consent ("no objection", without a text: it's only counted,
