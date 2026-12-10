@@ -111,7 +111,8 @@ circle.
   when it's withdrawn only because its proposer can't sign in anymore:
   then the copy carries it on); a copy and its original aren't on one agenda together. "Remove" puts a
   proposal back: a draft (also a copy) stays yours, an async proposal
-  keeps its deadline; once processed in the meeting, it's your draft
+  keeps its deadline (adopted at once if everybody else consented
+  meanwhile); once processed in the meeting, it's your draft
   again, to publish for a new round.
 - **Process**: the facilitator chooses an agenda item, the secretary
   clicks it ("Process") and drags the items by their handles to reorder

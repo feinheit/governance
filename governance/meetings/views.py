@@ -48,10 +48,12 @@ from governance.proposals.instructions import ProposalError, Rollback, dry_run
 from governance.proposals.models import Proposal, Response
 from governance.proposals.process import (
     check_role,
+    everybody_consented,
     follow,
     given_back,
     locked_status,
     requests,
+    try_adopting,
 )
 from governance.proposals.transitions import transition
 from governance.proposals.views import (
@@ -947,6 +949,10 @@ def agenda_remove(request, pk):
             # Published again, it follows its roles moved to another circle
             # meanwhile or has its conflicts checked (transition())
             transition(proposal, to, from_={Proposal.IN_MEETING}, **fields)
+            if proposal.status == Proposal.PUBLISHED and everybody_consented(proposal):
+                # Like the requests for a meeting taken back: adopted at once,
+                # not by the hourly task (decided 2026-12-10)
+                try_adopting(proposal)
         if to in {Proposal.DRAFT, Proposal.IN_MEETING}:
             # Its roles moved to another circle meanwhile, it follows them
             follow(proposal)

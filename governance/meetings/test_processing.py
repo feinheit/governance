@@ -593,6 +593,28 @@ class ProcessingTest(TestCase):
             (Proposal.DRAFT, self.eve, None),
         )
 
+    def test_removed_unprocessed_everybody_consented(self):
+        """An async proposal everybody else consented to while it was on the
+        agenda, removed unprocessed: adopted at once, like when the requests
+        for a meeting are taken back (decided 2026-12-10)"""
+        from governance.proposals.models import Response
+
+        Proposal.objects.filter(pk=self.proposal.pk).update(
+            published_at=timezone.now() - dt.timedelta(days=1),
+            responses_since=timezone.now() - dt.timedelta(days=1),
+            deadline=timezone.now() + dt.timedelta(days=2),
+        )
+        self.item.proposal_status = Proposal.PUBLISHED
+        self.item.save()
+        for user in [self.ada, self.bob]:
+            Response.objects.create(
+                proposal=self.proposal, user=user, kind=Response.CONSENT
+            )
+        self.client.force_login(self.bob)
+        self.client.post(f"/agenda/{self.item.pk}/remove/")
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.ADOPTED)
+
     def test_waiting_again_after_removal(self):
         """Removed from a running agenda, a proposal waiting for a meeting
         waits three months again (decided 2026-12-09)"""

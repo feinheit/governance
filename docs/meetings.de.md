@@ -112,7 +112,8 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   Kopie es weiter); Kopie und Original sind nicht zusammen auf
   einer Agenda. "Entfernen"
   legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner
-  behält seine Frist; wurde er im Meeting behandelt, ist er wieder dein
+  behält seine Frist (und wird gleich angenommen, wenn alle anderen
+  inzwischen zugestimmt haben); wurde er im Meeting behandelt, ist er wieder dein
   Entwurf, zum Veröffentlichen für eine neue Runde.
 - **Behandeln**: wer Facilitator ist, wählt einen Agendapunkt, wer Secretary ist, klickt ihn an ("Behandeln") und zieht die Punkte an ihren Griffen in
   eine andere Reihenfolge; die Schritte des

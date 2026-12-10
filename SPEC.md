@@ -488,7 +488,10 @@ couldn't be adopted async stays). The API's `my_response` includes
 waiting proposals, `gov` says what taking back did. Somebody leaving the circle doesn't adopt a proposal early, even when
 everybody remaining has consented: it waits for its deadline like
 announced (decided 2026-11-06); without deadline the hourly task adopts
-it once everybody remaining consented (decided 2026-11-29). Role and policy pages show pending
+it once everybody remaining consented (decided 2026-11-29). Back in the
+async process from a meeting's agenda (removed unprocessed) it's adopted
+at once when everybody else consented, like when the requests for a
+meeting are taken back (decided 2026-12-10). Role and policy pages show pending
 proposals (published or in a meeting): `Proposal.save()` keeps their
 `roles` and `policies` (also drafts', for the proposals' filter by
 role) those the instructions change now, also when
