@@ -31,12 +31,13 @@ TRANSITIONS = {
     ),
     (PUBLISHED, ADOPTED): "everybody consented, the deadline",
     (PUBLISHED, WITHDRAWN): (
-        "withdrawn, with its circle or role, a conflict or its copy adopted"
-        " amended without a proposer signing in"
+        "withdrawn, with its circle or role, its copy adopted unchanged, a"
+        " conflict or its copy adopted amended without a proposer signing in"
     ),
     (WAITING, DRAFT): (
         "three months without a meeting, removed from the agenda (a draft,"
-        " or published and processed), its copy adopted amended"
+        " published and processed or given back without a role), its copy"
+        " adopted amended"
     ),
     (WAITING, PUBLISHED): (
         "the requests taken back, removed from the agenda unprocessed"
@@ -44,10 +45,11 @@ TRANSITIONS = {
     (WAITING, ADOPTED): "adopted in the meeting",
     (WAITING, WITHDRAWN): (
         "discarded in the meeting, withdrawn, with its circle, a copy whose"
-        " original was decided, three months or its copy adopted amended"
-        " without a proposer signing in"
+        " original was decided, its copy adopted unchanged, three months,"
+        " removed from the agenda or its copy adopted amended without a"
+        " proposer signing in"
     ),
-    (DRAFT, WITHDRAWN): "with its circle or role",
+    (DRAFT, WITHDRAWN): "with its circle or role, its copy adopted unchanged",
     (DRAFT, ADOPTED): "adopt() directly: scripts and tests",
 }
 # Those the diagram of the help shows (the others aren't steps people take)

@@ -239,12 +239,12 @@ not in `TRANSITIONS` raises, it's a bug. The table:
 | published | draft | taken back, a conflict, followed its roles into another circle, its copy adopted amended in a meeting |
 | published | waiting | a meeting requested, a failed async adoption, brought into a meeting by its proposer |
 | published | adopted | everybody consented, the deadline |
-| published | withdrawn | withdrawn, with its circle or role, a conflict or its copy adopted amended without a proposer signing in (`nobody_sees_draft()`) |
-| waiting | draft | three months without a meeting, removed from the agenda (a draft, or published and processed), its copy adopted amended in a meeting |
+| published | withdrawn | withdrawn, with its circle or role, its copy adopted unchanged in a meeting, a conflict or its copy adopted amended without a proposer signing in (`nobody_sees_draft()`) |
+| waiting | draft | three months without a meeting, removed from the agenda (a draft, published and processed, or given back to its proposer without a role), its copy adopted amended in a meeting |
 | waiting | published | the requests taken back, removed from the agenda unprocessed |
 | waiting | adopted | adopted in the meeting |
-| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role, a copy whose original was adopted or withdrawn, three months without a meeting or its copy adopted amended without a proposer signing in |
-| draft | withdrawn | with its circle or role (not drawn) |
+| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role, a copy whose original was adopted or withdrawn, its copy adopted unchanged, three months without a meeting, removed from the agenda or its copy adopted amended without a proposer signing in |
+| draft | withdrawn | with its circle or role, its copy adopted unchanged (not drawn) |
 | draft | adopted | `adopt()` directly, scripts and tests (not drawn; the app publishes or brings into a meeting first) |
 
 The invariants hold after each transition, set there instead of by each
@@ -312,7 +312,9 @@ States: `draft` → `published` (async) → `adopted`, or → `in_meeting` →
 the next governance meeting: someone asked for one in their response, the
 proposal is on an agenda or came up in a meeting (GlassFrog's `escalated`),
 also when no meeting is running. Three months after it started waiting
-(`waiting_since`, restarted when a meeting it was on ends) it goes back to
+(`waiting_since`, restarted when a meeting it was on ends, when it's
+removed from a running agenda or follows its roles into another circle,
+decided 2026-12-09) it goes back to
 its proposer's draft with a mail, unless a meeting not ended has it on its
 agenda (`process.expire_waiting()` in `fairy_tasks`, decided 2026-11-13:
 the list of waiting ones shouldn't only grow; those whose proposer left are
