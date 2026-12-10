@@ -1730,10 +1730,11 @@ Deliberately not modelled:
   meeting's end or expiring, like removed from the agenda
   (`process.given_back()`), the three months of waiting start again when
   a proposal follows its roles into another circle or is removed from a
-  running agenda. Its risks, open: the roles for mentions'
-  autocompletion are loaded once per page, a running meeting doesn't
-  suggest those added or renamed meanwhile; `standing_in(day=)` falls
-  back to today's Circle Leads (only used with today).
+  running agenda. Its risks, open: `standing_in(day=)` falls back to
+  today's Circle Leads (only used with today); accepted: the roles for
+  mentions' autocompletion are loaded once per page, a running meeting
+  doesn't suggest those added or renamed meanwhile (pages are reloaded
+  often, "@Name" typed becomes a mention when saved anyway).
   Round of 2026-12-09 on the meeting page in the browser (its bugs fixed:
   an update moving to the next item while the secretary typed its
   outcome kept the text in the next item's form, which saved it there
