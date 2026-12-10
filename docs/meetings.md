@@ -78,7 +78,8 @@ meeting ends, the items left unprocessed go into the inbox, also those
 added in the meeting; not proposals (they wait for the next meeting) or
 elections. Those of guests and of people deactivated meanwhile have no
 owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda, the
-members change or delete them. Ad hoc tactical meetings have no inbox: their unprocessed
+members change or delete them. So does the tension of a proposal withdrawn
+because its proposer can't sign in anymore. Ad hoc tactical meetings have no inbox: their unprocessed
 items end with them. When a circle is removed or turns back into a role, its
 tensions go into the inbox of the circle above, also those of the proposals
 withdrawn with it.

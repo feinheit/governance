@@ -427,6 +427,22 @@ def nobody_sees_draft(proposal):
     return proposal.proposer is None or not proposal.proposer.is_active
 
 
+def release_tension(proposal):
+    """Withdrawn and nobody would draft it again: its tension goes back into
+    the inbox of its circle, without owner once they left (the members
+    change or delete it, ``meetings.tensions.left()``, decided 2026-12-10)"""
+    from governance.meetings.models import Tension
+
+    for tension in Tension.objects.filter(proposal=proposal).select_related(
+        "circle", "owner"
+    ):
+        tension.proposal = None
+        if tension.owner and not is_member(tension.owner, tension.circle):
+            # Published with the proposal anyway
+            tension.owner, tension.is_private = None, False
+        tension.save(update_fields=["proposal", "owner", "is_private"])
+
+
 def can_draft_again(proposal):
     """Withdrawn, not with its circle (its changes were about the circle's
     inside, decided 2026-11-29), not adopted as its copy"""

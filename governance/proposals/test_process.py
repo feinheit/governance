@@ -1011,6 +1011,27 @@ class WaitingTest(TestCase):
         proposal.refresh_from_db()
         self.assertEqual(proposal.status, Proposal.WITHDRAWN)
 
+    def test_tension_back_without_owner(self):
+        """Withdrawn because nobody would see the draft: its tension goes
+        back into the inbox without owner, the circle's members use it
+        (decided 2026-12-10)"""
+        from governance.meetings.models import Tension
+
+        proposal = self.waiting()
+        tension = Tension.objects.create(
+            circle=self.kitchen,
+            owner=self.ada,
+            title="Knives dull",
+            is_private=True,
+            proposal=proposal,
+        )
+        User.objects.filter(pk=self.ada.pk).update(is_active=False)
+        expire_waiting(now=NOW + dt.timedelta(days=91))
+        tension.refresh_from_db()
+        self.assertEqual(
+            (tension.proposal, tension.owner, tension.is_private), (None, None, False)
+        )
+
 
 @time_machine.travel(NOW, tick=False)
 class ConflictTest(TestCase):

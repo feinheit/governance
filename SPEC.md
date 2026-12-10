@@ -692,7 +692,10 @@ added again while due; ad hoc tactical meetings have no inbox). Owners
 who aren't active members (guests, deactivated meanwhile) couldn't use
 them: those tensions have no owner, the secretary adds them to an agenda
 (decided 2026-12-04), the members change or delete them (decided
-2026-12-10). A
+2026-12-10); so does the tension of a proposal withdrawn because nobody
+would see its draft (`process.release_tension()`, from `transition()`:
+expiring, conflicting, removed from an agenda; not private anymore, the
+proposal published it). A
 circle removed or turned back into a role passes its open tensions,
 also those of its meeting ending and of the proposals it withdraws, to the inbox of the circle above
 (`close_circles()`, decided 2026-11-28); a capture in the meeting links
