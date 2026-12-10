@@ -1790,10 +1790,30 @@ Deliberately not modelled:
   (adopting them async fails their role, they wait for a meeting, where
   somebody takes them on or discards them), a public tension drafted
   into a deactivated person's draft stays hidden with the draft. Its
-  risks, open: an async proposal brought by its proposer, taken on by
-  somebody else before being processed and removed from the agenda goes
-  back published to its proposer without role (`agenda_remove()`,
-  `given_back()`), unchecked.
+  risk: an async proposal brought by its proposer, taken on by somebody
+  else before being processed and removed from the agenda went back
+  published to its proposer without role, which never passed (fixed in
+  the next round).
+  Round of 2026-12-10 on the side effects of the status changes across
+  their callers (its bugs fixed: that proposal is now its proposer's
+  draft, they choose a role (decided 2026-12-10); the meeting's outputs
+  listed an original adopted as its copy as withdrawn; the mail about a
+  copy withdrawn said its original was withdrawn when it was adopted as
+  another copy; decided and done: removed from the agenda unprocessed, a
+  proposal everybody else consented to is adopted at once like when the
+  requests are taken back, a copy adopted unchanged closes an orphaned
+  original too; the transitions' table and the help's claims about
+  copies on one agenda). Decided 2026-12-10, left: removed unprocessed
+  while it stays with whoever took it on (its proposer can't sign in
+  anymore), an async proposal goes on published under their name with
+  its round so far. Left: a draft brought into a meeting by somebody who
+  can't sign in anymore and removed is withdrawn publicly (it was on the
+  agenda). Its risks, open: `follow()` and `agenda_remove()`'s branch
+  keeping a proposal waiting save without `locked_status()` (mostly under
+  the structure's lock); `close_circles()` withdrawing an original before
+  its waiting copy in the same circle would withdraw the copy as a copy
+  (mail, not `closed_with_circle`), only in that order, which the
+  proposals' ordering (newest first) avoids.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
