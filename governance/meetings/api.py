@@ -316,7 +316,8 @@ class TensionOut(Schema):
     title: str
     # Markdown, mentions as @[Name](role:ID)
     description: str
-    # None: left by a guest or somebody deactivated at a meeting's end
+    # None: left by a guest or somebody deactivated at a meeting's end, or
+    # of a proposal withdrawn because nobody would see its draft
     owner: PersonOut | None
     # Only its owner sees it
     is_private: bool

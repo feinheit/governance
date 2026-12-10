@@ -434,7 +434,9 @@ class Tension(models.Model):
         verbose_name=_("circle"),
     )
     # None: left by a guest or somebody deactivated at a meeting's end
-    # (``return_to_inbox()``), for the secretary
+    # (``return_to_inbox()``) or of a proposal withdrawn because nobody
+    # would see its draft (``release_tension()``), for the secretary like
+    # those of former members
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,

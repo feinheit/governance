@@ -61,7 +61,8 @@ privat macht sie nur, wem sie gehört). Dann entweder:
   Person aus): die Agenda entsteht im Meeting durch die Anwesenden
   (Verfassung 5.4.4), die Inbox hält Spannungen nur fest. Wer Secretary
   ist, setzt die einer Person auf die Agenda, wenn sie sie nennt, die
-  von Abwesenden bleiben in der Inbox. Der Punkt gehört der Person, die die
+  von Abwesenden bleiben in der Inbox; die von Personen, die den Kreis
+  verlassen haben, setzt wer Secretary ist ebenfalls auf die Agenda. Der Punkt gehört der Person, die die
   Spannung eingetragen hat, ihre Beschreibung erscheint, während er
   behandelt wird; im Governance Meeting hält, wer Secretary ist, daraus
   den Vorschlag fest, wie aus jeder Spannung.
@@ -75,8 +76,8 @@ privat macht sie nur, wem sie gehört). Dann entweder:
 Entfernen des Punkts von der Agenda legt die Spannung zurück. Endet das
 Meeting, kommen die unbearbeiteten Punkte in die Inbox, auch die im
 Meeting hinzugefügten; nicht Vorschläge (sie warten auf das nächste
-Meeting) und Wahlen. Die von Gästen und von inzwischen deaktivierten
-Personen gehören dort niemandem (unter "Niemand" in "Aus der Inbox"): wer Secretary ist, setzt
+Meeting) und Wahlen. Die im Meeting von Gästen und von inzwischen
+deaktivierten Personen hinzugefügten gehören dort niemandem (unter "Niemand" in "Aus der Inbox"): wer Secretary ist, setzt
 sie auf eine Agenda, die Mitglieder ändern oder löschen sie. Ebenso die
 Spannung eines Vorschlags, der zurückgezogen wird, weil sich die
 vorschlagende Person nicht mehr anmelden kann, wenn er abläuft, in

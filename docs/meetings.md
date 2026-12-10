@@ -63,7 +63,8 @@ only you make one private). Then either:
   attendees, by person ("Select all" checks all of a person's): the
   agenda is built in the meeting by those there (constitution 5.4.4),
   the inbox only notes tensions. The secretary adds somebody's when
-  they name them, those of people who aren't there stay in the inbox. The item belongs to whoever wrote
+  they name them, those of people who aren't there stay in the inbox;
+  those of people who left the circle the secretary adds too. The item belongs to whoever wrote
   the tension, its description shows while it's processed; in a
   governance meeting the secretary captures the proposal from it like
   from any tension.
@@ -77,8 +78,8 @@ only you make one private). Then either:
 Removing the item from the agenda puts the tension back. When the
 meeting ends, the items left unprocessed go into the inbox, also those
 added in the meeting; not proposals (they wait for the next meeting) or
-elections. Those of guests and of people deactivated meanwhile have no
-owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda, the
+elections. Those added in the meeting by guests and by people deactivated
+meanwhile have no owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda, the
 members change or delete them. So does the tension of a proposal withdrawn
 because its proposer can't sign in anymore when it expires, conflicts or
 is removed from an agenda (not when a meeting discards it or adopts its

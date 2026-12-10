@@ -129,11 +129,13 @@ def inbox(user, meeting):
     )
     if can_run(user, meeting):
         # Private ones only their owners, those without owner the
-        # secretary's (``return_to_inbox()``)
+        # secretary's (``return_to_inbox()``), like those whose owner left
+        # (``left()``, decided 2026-12-10)
         return tensions.filter(
             Q(owner=user)
             | Q(owner__in=meeting.attendees.all(), is_private=False)
             | Q(owner=None)
+            | (~Q(owner__in=members(meeting.circle).values("pk")) & Q(is_private=False))
         )
     return tensions.filter(owner=user)
 

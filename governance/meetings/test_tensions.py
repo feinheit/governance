@@ -301,6 +301,35 @@ class TensionInboxTest(TestCase):
         self.client.post(f"/tensions/{Tension.objects.get(title='Menu').pk}/delete/")
         self.assertEqual(Tension.objects.open().count(), 0)
 
+    def test_owner_left_on_the_agenda(self):
+        """Tensions of people who left the circle or were deactivated, also
+        back from an agenda with their owner, the secretary adds like those
+        without owner (decided 2026-12-10); not private ones"""
+        knives = self.tension(self.bob, "Knives dull")
+        self.tension(self.bob, "Salary", is_private=True)
+        meeting = self.start()
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/tensions/", {"tensions": [knives.pk]}
+        )
+        self.bob.is_active = False
+        self.bob.save()
+        self.client.post(f"/meetings/{meeting.pk}/end/")
+        oven = Tension.objects.create(circle=self.kitchen, owner=self.eve, title="Oven")
+        meeting = self.start()
+        response = self.client.get(f"/meetings/{meeting.pk}/agenda/tensions/")
+        self.assertEqual(
+            sorted(t.title for t in response.context["tensions"]),
+            ["Knives dull", "Oven"],
+        )
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/tensions/",
+            {"tensions": [knives.pk, oven.pk]},
+        )
+        self.assertEqual(
+            sorted(meeting.agenda_items.values_list("label", flat=True)),
+            ["Knives dull", "Oven"],
+        )
+
     def test_capture_a_proposal(self):
         """In a governance meeting the secretary captures the proposal from
         it, with its description"""

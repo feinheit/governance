@@ -693,7 +693,9 @@ who aren't active members (guests, deactivated meanwhile) couldn't use
 them: those tensions have no owner, the secretary adds them to an agenda
 (decided 2026-12-04), the members change or delete them (decided
 2026-12-10; not making them private, nobody would see them anymore,
-only owners do that); so does the tension of a proposal withdrawn because nobody
+only owners do that); those of other former members (back from an
+agenda with their owner, or left in the inbox) the secretary adds too
+(`left()`, decided 2026-12-10); so does the tension of a proposal withdrawn because nobody
 would see its draft (`process.release_tension()`, from `transition()`:
 expiring, conflicting, removed from an agenda; not private anymore, the
 proposal published it). Only those: discarded in a meeting or closed by
