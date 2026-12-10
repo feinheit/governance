@@ -417,6 +417,24 @@ class ProcessingTest(TestCase):
         response = self.client.get(original.get_absolute_url())
         self.assertNotContains(response, "A copy waits for a meeting")
 
+    def test_copy_withdrawn_with_its_original_adopted_as_another(self):
+        """The original adopted as another copy: the copier reads that it
+        was adopted, like it's shown"""
+        from governance.notifications import mails
+
+        original = self.original()
+        Proposal.objects.filter(pk=original.pk).update(
+            status=Proposal.WITHDRAWN, closed_by_copy=True
+        )
+        original.refresh_from_db()
+        self.proposal.copied_from = original
+        self.proposal.proposer = self.bob
+        self.proposal.save()
+        mails.copy_withdrawn(self.proposal, original)
+        [message] = mail.outbox
+        self.assertIn("adopted meanwhile", message.body)
+        self.assertIn("adopted meanwhile", message.alternatives[0][0])
+
     def test_copy_on_the_agenda_when_its_original_is_adopted(self):
         """On a running agenda the copy stays (the meeting sees the
         conflict); left there when the meeting ends, it's withdrawn like a

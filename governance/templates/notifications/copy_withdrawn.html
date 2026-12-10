@@ -3,7 +3,7 @@
 {% block content %}
   {% include "notifications/_title.html" with title=proposal meta=proposal.circle %}
   <p style="margin: 0 0 16px">
-    {% if original.status == "adopted" %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% else %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% endif %}
+    {% if original.shown_status == "adopted" %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% else %}{% blocktranslate with circle=proposal.circle %}Your copy of a proposal in {{ circle }} waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do.{% endblocktranslate %}{% endif %}
   </p>
   {% if original|visible_to:user %}<p style="margin: 0 0 16px">
       {% translate "The original" %}: <a href="{{ original_url }}">{{ original }}</a>
