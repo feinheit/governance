@@ -1767,6 +1767,26 @@ Deliberately not modelled:
   the dragged order until the next update; the session ending while the
   panel or a modal is open loses what was typed (like 403 and 404,
   decided 2026-12-02).
+  Round of 2026-12-10 on people leaving and joining over time (its bugs
+  fixed: the tension of a proposal whose proposer can't sign in anymore
+  went back into the inbox also when a meeting discarded the proposal or
+  adopted its copy, a private one of a draft withdrawn with its circle
+  became public; members could make a former member's tension private,
+  hidden from everybody for good; a copy left on a running agenda was
+  withdrawn at the meeting's end although its original was only
+  withdrawn by the housekeeping (`Proposal.orphaned`); decided and done:
+  the secretary puts tensions of people who left the circle or were
+  deactivated on the agenda, like those without owner). Decided
+  2026-12-10, left: a proposal waiting for a meeting keeps waiting when
+  the only member who requested one leaves (their concern goes to the
+  meeting); deactivated people's published proposals stay published
+  (adopting them async fails their role, they wait for a meeting, where
+  somebody takes them on or discards them), a public tension drafted
+  into a deactivated person's draft stays hidden with the draft. Its
+  risks, open: an async proposal brought by its proposer, taken on by
+  somebody else before being processed and removed from the agenda goes
+  back published to its proposer without role (`agenda_remove()`,
+  `given_back()`), unchecked.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
