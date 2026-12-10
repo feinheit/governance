@@ -27,12 +27,13 @@ def meeting_outputs(meeting):
         if meeting.started_at
         else []
     )
-    # Discarded in the meeting (5.3.1, 5.3.4) or withdrawn by their proposers
+    # Discarded in the meeting (5.3.1, 5.3.4) or withdrawn by their proposers;
+    # not an original adopted as its copy (listed adopted)
     withdrawn = (
         list(
-            meeting.proposals.filter(status="withdrawn", **decided).order_by(
-                "decided_at"
-            )
+            meeting.proposals.filter(
+                status="withdrawn", closed_by_copy=False, **decided
+            ).order_by("decided_at")
         )
         if meeting.started_at
         else []

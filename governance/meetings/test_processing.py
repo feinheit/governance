@@ -800,6 +800,33 @@ class ProcessingTest(TestCase):
         copy.refresh_from_db()
         self.assertEqual(copy.status, Proposal.IN_MEETING)
 
+    def test_original_closed_by_copy_in_the_outputs(self):
+        """The original on the same agenda closed by its copy adopted
+        unchanged: the outputs list the copy adopted, not the original
+        withdrawn"""
+        from governance.meetings.outputs import meeting_outputs
+
+        original = self.original()
+        add = f"/meetings/{self.meeting.pk}/agenda/add/"
+        self.client.force_login(self.bob)
+        self.client.post(add, {"proposal": original.pk})
+        self.client.force_login(self.eve)
+        self.client.post(add, {"proposal": original.pk})
+        original.refresh_from_db()
+        self.assertEqual(original.meeting, self.meeting)
+        self.client.force_login(self.bob)
+        item = self.meeting.agenda_items.get(proposal=original.copies.get())
+        self.client.post(f"/agenda/{item.pk}/process/")
+        self.client.post(f"/agenda/{item.pk}/adopt/")
+        original.refresh_from_db()
+        self.assertTrue(original.closed_by_copy)
+        self.client.post(f"/meetings/{self.meeting.pk}/end/")
+        outputs = meeting_outputs(self.meeting)
+        self.assertEqual(outputs["withdrawn"], [])
+        self.assertEqual(
+            [entry["proposal"] for entry in outputs["proposals"]], [item.proposal]
+        )
+
     def test_copy_adopted_async(self):
         """A copy removed from the agenda, published and adopted async: its
         original conflicts like with any change, only a meeting adopting
