@@ -928,6 +928,155 @@ class ConcurrentAdoptionTest(TransactionTestCase):
         cook.refresh_from_db()
         self.assertEqual((cook.circle, bakery.is_circle), (bakery, True))
 
+    def test_saving_while_adopting(self):
+        """A draft saved through the API while an adoption moves its role
+        into a sub-circle: the save waits for the adoption (the structure
+        first, then the proposal), the draft follows, nothing deadlocks"""
+        import threading
+        import time
+
+        from django.db import connection, transaction
+
+        from governance.accounts.models import APIToken
+        from governance.locking import lock_structure
+        from governance.proposals.instructions import adopt
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        baker = Role.objects.create(name="Baker", circle=bakery)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        for role in [baker, cook]:
+            Assignment.objects.create(role=role, user=ada)
+
+        def rename(name):
+            return [
+                {
+                    "op": "replace",
+                    "path": f"/roles/{cook.pk}/name",
+                    "original_value": "Cook",
+                    "value": name,
+                }
+            ]
+
+        draft = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            role=cook,
+            tension="Better name",
+            created_at=timezone.now(),
+            instructions=rename("Chef"),
+        )
+        move = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Bread",
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "move",
+                    "path": f"/roles/{bakery.pk}/supporting_circle/roles/{cook.pk}",
+                    "from": f"/roles/{cook.pk}",
+                }
+            ],
+        )
+        _token, secret = APIToken.create_for(user=ada, title="Script", access="write")
+        started, errors = threading.Event(), []
+
+        def adopting():
+            try:
+                with transaction.atomic():
+                    lock_structure()
+                    started.set()
+                    time.sleep(1)  # The draft is saved meanwhile
+                    adopt(move)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+            connection.close()
+
+        thread = threading.Thread(target=adopting)
+        thread.start()
+        started.wait(5)
+        response = self.client.patch(
+            f"/api/proposals/{draft.pk}/",
+            data={"instructions": rename("Head chef")},
+            content_type="application/json",
+            headers={"authorization": f"Bearer {secret}"},
+        )
+        thread.join()
+        self.assertEqual((errors, response.status_code), ([], 200))
+        draft.refresh_from_db()
+        self.assertEqual(
+            (draft.circle, draft.instructions[0]["value"]), (bakery, "Head chef")
+        )
+
+    def test_adopting_while_adopting(self):
+        """Two adoptions at once (a meeting and the hourly task), the first
+        making the second conflict: the second fails because of it, not
+        deadlocked"""
+        import threading
+        import time
+
+        from django.db import connection, transaction
+
+        from governance.locking import lock_structure
+        from governance.proposals.instructions import adopt
+
+        ada, bob = (
+            User.objects.create_user(f"{name.lower()}@example.com", full_name=name)
+            for name in ["Ada", "Bob"]
+        )
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        for user in [ada, bob]:
+            Assignment.objects.create(role=cook, user=user)
+
+        def rename(name):
+            return publish(
+                Proposal.objects.create(
+                    circle=kitchen,
+                    proposer=ada,
+                    role=cook,
+                    tension="Better name",
+                    created_at=timezone.now(),
+                    instructions=[
+                        {
+                            "op": "replace",
+                            "path": f"/roles/{cook.pk}/name",
+                            "original_value": "Cook",
+                            "value": name,
+                        }
+                    ],
+                )
+            )
+
+        chef, baker = rename("Chef"), rename("Baker")
+        started, errors = threading.Event(), []
+
+        def adopting():
+            try:
+                with transaction.atomic():
+                    lock_structure()
+                    started.set()
+                    time.sleep(1)  # The other adoption starts meanwhile
+                    adopt(baker)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+            connection.close()
+
+        thread = threading.Thread(target=adopting)
+        thread.start()
+        started.wait(5)
+        with self.assertRaises(ProposalError):
+            adopt(Proposal.objects.get(pk=chef.pk))
+        thread.join()
+        self.assertEqual(errors, [])
+        cook.refresh_from_db()
+        self.assertEqual(cook.name, "Baker")
+
     def test_following_while_taken_back(self):
         """A request for a meeting taken back while an adoption moves the
         proposal's role into a sub-circle: published again, it follows as

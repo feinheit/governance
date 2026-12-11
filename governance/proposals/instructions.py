@@ -842,10 +842,10 @@ def adopt(proposal):
     """Applies the proposal and marks it as adopted"""
     # Locked, with its status in the database: two requests (or a click and
     # the hourly task) may adopt the same proposal loaded before. The
-    # proposal first, then the structure, like requests changing the
-    # proposal before adopting it (the last consent)
-    locked_status(proposal)
+    # structure first, then the proposal, like everything locking
+    # proposals (``lock_structure()``)
     lock_structure()
+    locked_status(proposal)
     if proposal.meeting_id:
         # Ended meanwhile (end_meeting() takes the lock too): mailed on its own
         proposal.meeting.refresh_from_db(fields=["ended_at"])

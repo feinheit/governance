@@ -16,6 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
+from governance.locking import lock_structure
 from governance.meetings.access import autosaving, can_run
 from governance.meetings.elections import records_election
 from governance.meetings.models import STEP_CHOICES, AgendaItem, Meeting, Tension
@@ -97,7 +98,9 @@ def item_to_proposal(request, pk):
     """An agenda item's tension becomes a proposal, amended by the secretary"""
     item = running_item(request, pk, governance=True)
     # Locked: sent twice at the same moment, the second one sees the first's
-    # proposal (ATOMIC_REQUESTS holds the lock until the request ends)
+    # proposal (ATOMIC_REQUESTS holds the lock until the request ends); the
+    # structure first, saving the proposal takes it (``lock_structure()``)
+    lock_structure()
     item.proposal_id = (
         AgendaItem.objects
         .select_for_update()

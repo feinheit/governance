@@ -1818,7 +1818,12 @@ Deliberately not modelled:
   pages, a running meeting and the scheduled jobs do (its bugs fixed: a
   request for a meeting taken back while an adoption moved the
   proposal's role into a sub-circle left it published there with the old
-  circle's round, `follow()` now reads the status under the lock).
+  circle's round, `follow()` now reads the status under the lock; saving,
+  publishing or consenting to a proposal, or adopting another, while an
+  adoption made it follow its roles or conflict deadlocked, one of them
+  failed (now everything locking proposals, tensions, agenda items or
+  meetings takes the structure's lock first, `lock_structure()`, decided
+  2026-12-11: writes to proposals one after the other)).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

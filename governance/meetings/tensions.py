@@ -19,6 +19,7 @@ from django.utils.text import Truncator
 from django.utils.translation import gettext, gettext_lazy as _
 
 from governance.forms import ModelForm, next_url
+from governance.locking import lock_structure
 from governance.meetings.access import can_add_items, can_run
 from governance.meetings.models import AgendaItem, Meeting, Tension
 from governance.roles.models import Role
@@ -51,6 +52,8 @@ def locked(request, tensions):
     ends)"""
     tensions = tensions.select_related("circle", "owner")
     if request.method in {"POST", "PATCH", "DELETE"}:
+        # The structure first, an adoption may move them (``lock_structure()``)
+        lock_structure()
         tensions = tensions.select_for_update(of=("self",))
     return tensions
 
@@ -263,7 +266,8 @@ def agenda_tensions(request, pk):
         with transaction.atomic():
             # Locked: added at the same time by somebody else (its owner and
             # the secretary), they aren't in the inbox anymore when the lock
-            # is released
+            # is released; the structure first (``lock_structure()``)
+            lock_structure()
             selected = tensions.filter(
                 pk__in=[v for v in request.POST.getlist("tensions") if v.isdigit()]
             ).select_for_update(of=("self",))

@@ -22,6 +22,7 @@ from django.views.decorators.http import require_POST
 
 from governance.accounts.models import User
 from governance.forms import Form, ModelForm, next_url
+from governance.locking import lock_structure
 from governance.meetings.models import Tension
 from governance.meetings.tensions import locked
 from governance.proposals.describe import describe
@@ -524,7 +525,8 @@ def editable_proposal(request, pk):
     if request.method == "POST":
         # Read after a request changing it at the same moment (e.g. adopting
         # it) and changed after it: saving doesn't undo its status (the
-        # proposal's row first, like Proposal.lock())
+        # structure first, like Proposal.lock())
+        lock_structure()
         proposals = proposals.select_for_update(of=("self",))
     proposal = get_object_or_404(proposals, pk=pk)
     if not can_edit(request.user, proposal):

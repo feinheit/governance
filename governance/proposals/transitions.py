@@ -59,7 +59,11 @@ DRAWN = set(TRANSITIONS) - {(DRAFT, WITHDRAWN), (DRAFT, ADOPTED)}
 def locked_status(proposal, *, skip_locked=False):
     """Locks the proposal's row and reads its status again: not one adopted
     or withdrawn since the page loaded it; ``None`` with ``skip_locked``
-    when another transaction holds it"""
+    when another transaction holds it; after the structure's lock, like
+    everything locking proposals (``lock_structure()``)"""
+    from governance.locking import lock_structure
+
+    lock_structure()
     status = (
         Proposal.objects
         .select_for_update(skip_locked=skip_locked)

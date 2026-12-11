@@ -18,6 +18,7 @@ from django.views.decorators.http import require_POST
 from governance.accounts.models import User
 from governance.filters import FilterForm
 from governance.forms import ModelForm
+from governance.locking import lock_structure
 from governance.meetings.access import (
     autosaving,
     can_add_items,
@@ -767,7 +768,9 @@ def agenda_context(request, meeting):
 def agenda_add(request, pk):
     # Locked: added twice at the same moment, the second one sees the first's
     # item, e.g. an election (ATOMIC_REQUESTS holds the lock until the
-    # request ends)
+    # request ends); the structure first, the proposal added takes it
+    # (``lock_structure()``)
+    lock_structure()
     meeting = get_object_or_404(
         Meeting.objects.select_related("circle").select_for_update(
             of=("self",), no_key=True

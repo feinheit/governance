@@ -14,7 +14,14 @@ def lock_structure():
     ends: two proposals adopted at once (a meeting and the hourly task,
     two requests) check against each other's changes, e.g. one moving a role
     into a circle whose last role the other removes. Adopting is rare,
-    waiting a moment doesn't matter."""
+    waiting a moment doesn't matter.
+
+    Always before locking rows an adoption changes (proposals, tensions,
+    agenda items, meetings): an adoption holds it while it changes other
+    proposals (following their roles, conflicting, closed with their
+    circle), a request holding one of their rows and waiting for it
+    would deadlock with it (``locked_status()``, ``Proposal.lock()``).
+    Taken again in the same transaction, it's the same lock."""
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", [STRUCTURE_LOCK])
 

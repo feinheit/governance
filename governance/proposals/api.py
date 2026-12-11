@@ -14,6 +14,7 @@ from django.utils import timezone
 from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 
+from governance.locking import lock_structure
 from governance.meetings.models import Tension
 from governance.proposals import process
 from governance.proposals.describe import describe
@@ -292,7 +293,8 @@ def proposal_create(request, data: ProposalIn):
     source = None
     if data.tension_id is not None:
         # Locked: added to an agenda or drafted at the same moment, it's
-        # one or the other
+        # one or the other (the structure first, ``lock_structure()``)
+        lock_structure()
         source = (
             Tension.objects
             .open()
@@ -321,7 +323,8 @@ def proposal_create(request, data: ProposalIn):
 def proposal_update(request, pk: int, data: ProposalPatch):
     # Read after a request changing it at the same moment (e.g. bringing it
     # into a meeting): saving doesn't undo its status, like the forms
-    # (``drafting.editable_proposal()``)
+    # (``drafting.editable_proposal()``), the structure first
+    lock_structure()
     proposal = get_object_or_404(
         Proposal.objects.visible_to(request.user).select_for_update(of=("self",)),
         pk=pk,

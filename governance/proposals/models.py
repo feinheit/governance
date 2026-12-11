@@ -384,16 +384,17 @@ class Proposal(models.Model):
         return None
 
     def lock(self):
-        """Its row, then the structure, like ``adopt()`` (the other order
-        would deadlock with an adoption of it at the same moment); only in a
-        transaction, outside one the locks would end right away"""
+        """The structure, then its row, like ``adopt()`` (the other order
+        would deadlock with an adoption changing it at the same moment,
+        ``lock_structure()``); only in a transaction, outside one the locks
+        would end right away"""
         from governance import locking
 
         if not transaction.get_connection().in_atomic_block:
             return
+        locking.lock_structure()
         if not self._state.adding:
             Proposal.objects.select_for_update().filter(pk=self.pk).exists()
-        locking.lock_structure()
 
     lock.alters_data = True
 
