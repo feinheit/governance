@@ -54,6 +54,19 @@ def echo_proposal(proposal):
                 if proposal.get("adopted_as")
                 else proposal["status"],
             ),
+            # Older servers don't say
+            (
+                "Meeting",
+                f"{proposal['meeting_id']}"
+                + (
+                    ", on the agenda of a running meeting: the secretary amends it there"
+                    if proposal["meeting_is_running"]
+                    and proposal["status"] == "in_meeting"
+                    else ""
+                )
+                if proposal.get("meeting_id")
+                else "",
+            ),
             # Older servers don't know copies
             ("Copy of", proposal.get("copied_from") or ""),
             (

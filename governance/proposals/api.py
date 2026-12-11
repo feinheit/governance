@@ -116,6 +116,10 @@ class ProposalOut(Schema):
     # Its copy adopted unchanged in a meeting (status withdrawn, shown as
     # adopted): the proposal adopted
     adopted_as: int | None
+    # The meeting it's on the agenda of (amended there by the secretary
+    # while running), was or was adopted in
+    meeting_id: int | None
+    meeting_is_running: bool
     # Somebody else's async proposal brought into a meeting as this copy
     copied_from: int | None
     # Its copies on an agenda or waiting for a meeting
@@ -181,6 +185,8 @@ def out(request, proposal):
         "adopted_in_glassfrog": proposal.adopted_in_glassfrog,
         "is_direct": proposal.is_direct,
         "adopted_as": getattr(proposal.adopted_as, "pk", None),
+        "meeting_id": proposal.meeting_id,
+        "meeting_is_running": bool(proposal.meeting_id and proposal.meeting.is_running),
         "copied_from": proposal.copied_from_id,
         "copies": list(
             proposal.copies

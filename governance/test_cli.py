@@ -261,6 +261,36 @@ class CLITest(TestCase):
         result = self.gov("proposals", "show", proposal.pk)
         self.assertIn("Changed directly", result.output)
 
+    def test_in_a_meeting(self):
+        """A proposal on a running meeting's agenda says so, like its page:
+        the secretary amends it there, not waiting for a meeting"""
+        meeting = Meeting.objects.create(
+            circle=self.kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        proposal = Proposal.objects.create(
+            circle=self.kitchen,
+            tension="Bread",
+            status=Proposal.IN_MEETING,
+            meeting=meeting,
+            created_at=timezone.now(),
+        )
+        data = json.loads(self.gov("proposals", "show", proposal.pk, "--json").output)
+        self.assertEqual(
+            (data["meeting_id"], data["meeting_is_running"]), (meeting.pk, True)
+        )
+        self.assertIn(
+            "on the agenda of a running meeting",
+            self.gov("proposals", "show", proposal.pk).output,
+        )
+        Meeting.objects.filter(pk=meeting.pk).update(ended_at=timezone.now())
+        data = json.loads(self.gov("proposals", "show", proposal.pk, "--json").output)
+        self.assertEqual(
+            (data["meeting_id"], data["meeting_is_running"]), (meeting.pk, False)
+        )
+        self.assertNotIn(
+            "running meeting", self.gov("proposals", "show", proposal.pk).output
+        )
+
     def test_proposals_changing_a_role(self):
         """Like the page's "Changing" filter: the proposals changing a role,
         also its direct changes, which are its circle's"""

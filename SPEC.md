@@ -1828,7 +1828,9 @@ Deliberately not modelled:
   adopted it lost its meeting and waited again, adopted (now "changed
   meanwhile"); a waiting proposal added to a running agenda while the
   daily task expired it became a draft on the agenda (now checked again
-  under the lock)).
+  under the lock); decided and done: the API's proposals have
+  `meeting_id` and `meeting_is_running`, `gov proposals show` says when
+  the secretary amends one in a running meeting).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
