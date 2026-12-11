@@ -985,6 +985,79 @@ class ConcurrentCaptureTest(TransactionTestCase):
         self.assertEqual(Proposal.objects.count(), 1)
 
 
+class ConcurrentRemovalTest(TransactionTestCase):
+    def test_removed_while_adopted(self):
+        """A proposal removed from the agenda while the other person running
+        the meeting adopts it: stays adopted in the meeting, on its agenda"""
+        import threading
+        import time
+
+        from django.db import connection, transaction
+
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Assignment.objects.create(role=cook, user=ada)
+        Assignment.objects.create(
+            role=kitchen.roles.get(core_role="secretary"), user=ada
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen,
+            kind=Meeting.GOVERNANCE,
+            started_at=timezone.now(),
+            secretary=ada,
+        )
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            role=cook,
+            tension="Better name",
+            status=Proposal.IN_MEETING,
+            meeting=meeting,
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "replace",
+                    "path": f"/roles/{cook.pk}/name",
+                    "original_value": "Cook",
+                    "value": "Chef",
+                }
+            ],
+        )
+        item = AgendaItem.objects.create(
+            meeting=meeting,
+            owner=ada,
+            label="Better name",
+            proposal=proposal,
+            proposal_status=Proposal.IN_MEETING,
+        )
+        adopted = threading.Event()
+
+        def adopting():
+            with transaction.atomic():
+                adopt(Proposal.objects.get(pk=proposal.pk))
+                adopted.set()
+                time.sleep(1)  # Removed meanwhile
+            connection.close()
+
+        thread = threading.Thread(target=adopting)
+        thread.start()
+        adopted.wait(5)
+        self.client.force_login(ada)
+        self.client.post(f"/agenda/{item.pk}/remove/")
+        thread.join()
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, proposal.meeting, proposal.waiting_since),
+            (Proposal.ADOPTED, meeting, None),
+        )
+        self.assertTrue(AgendaItem.objects.filter(pk=item.pk).exists())
+
+
 class ConcurrentElectionTest(TransactionTestCase):
     def test_added_once(self):
         """ "Add election" sent twice at the same moment adds one item"""

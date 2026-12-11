@@ -917,6 +917,11 @@ def agenda_remove(request, pk):
     if not next((i.can_remove for i in context["agenda"] if i.pk == item.pk), False):
         raise PermissionDenied
     proposal = item.proposal
+    if proposal and proposal.status != locked_status(proposal):
+        # Adopted or discarded by the other person running the meeting
+        # meanwhile: it stays on the agenda with its decision
+        messages.error(request, gettext("The proposal has changed meanwhile."))
+        return redirect(item.meeting)
     if proposal and proposal.status == Proposal.IN_MEETING:
         # Back where it was, not amended in this meeting anymore: a draft
         # stays private, one waiting for a meeting (also a tension turned

@@ -1809,8 +1809,8 @@ Deliberately not modelled:
   its round so far. Left: a draft brought into a meeting by somebody who
   can't sign in anymore and removed is withdrawn publicly (it was on the
   agenda). Its risks, open: `agenda_remove()`'s branch
-  keeping a proposal waiting saves without `locked_status()` (mostly under
-  the structure's lock; `follow()` locks now, see the next round); `close_circles()` withdrawing an original before
+  keeping a proposal waiting saved without `locked_status()` (both lock
+  now, see the next round); `close_circles()` withdrawing an original before
   its waiting copy in the same circle would withdraw the copy as a copy
   (mail, not `closed_with_circle`), only in that order, which the
   proposals' ordering (newest first) avoids.
@@ -1823,7 +1823,10 @@ Deliberately not modelled:
   adoption made it follow its roles or conflict deadlocked, one of them
   failed (now everything locking proposals, tensions, agenda items or
   meetings takes the structure's lock first, `lock_structure()`, decided
-  2026-12-11: writes to proposals one after the other)).
+  2026-12-11: writes to proposals one after the other); a proposal
+  removed from the agenda while the other person running the meeting
+  adopted it lost its meeting and waited again, adopted (now "changed
+  meanwhile")).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
