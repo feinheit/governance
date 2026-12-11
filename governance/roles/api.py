@@ -13,7 +13,13 @@ from ninja.errors import HttpError
 
 from governance.history.update import update_today
 from governance.roles.context import affecting
-from governance.roles.editing import MODELS, can_edit_items, next_position
+from governance.roles.editing import (
+    MODELS,
+    Reporter,
+    can_edit_items,
+    circle_reporters,
+    next_position,
+)
 from governance.roles.export import governance_data, governance_markdown
 from governance.roles.mentions import mentioned_names
 from governance.roles.models import (
@@ -478,6 +484,16 @@ def item_model(kind):
 def save_role_item(request, item, data):
     """Metrics need the Circle Leads of the circle reviewing them, before and
     after; only circles have items of the whole circle"""
+    moves = None
+    if not item._state.adding:
+        # Within its circle, like the pages offer (decided 2026-12-11): the
+        # circle's page's choices, and the sub-circle's of its own item
+        moves = {
+            reporter.key
+            for circle in [item.role.circle, item.role if item.role.is_circle else None]
+            if circle is not None
+            for reporter in circle_reporters(circle)
+        } | {Reporter(item.role, item.whole_circle, "").key}
     if (role_id := data.pop("role_id", None)) is not None:
         item.role = get_object_or_404(Role.objects.active(), pk=role_id)
     if (whole := data.pop("whole_circle", None)) is not None:
@@ -485,6 +501,10 @@ def save_role_item(request, item, data):
     elif not item.role.is_circle:
         # Moved to a role: not the whole circle's anymore
         item.whole_circle = False
+    if moves is not None and (
+        Reporter(item.role, item.whole_circle, "").key not in moves
+    ):
+        raise HttpError(400, "Move items within their circle only.")
     if item.whole_circle != item.role.is_circle and not item.role.circle_id:
         raise HttpError(400, "The anchor circle's items are the whole circle's.")
     if item.whole_circle and not item.role.is_circle:

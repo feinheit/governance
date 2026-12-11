@@ -769,6 +769,26 @@ class CLITest(TestCase):
         )
         self.assertIn("No links.", self.gov("links", "list", self.kitchen.pk).output)
 
+    def test_items_moved_within_their_circle(self):
+        """Like the pages: an item moves to the circle it's in and the
+        circle's roles, not into another circle"""
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=self.kitchen)
+        baker = Role.objects.create(name="Baker", circle=bakery)
+        self.gov("checklist", "add", self.cook.pk, "Fridge cleaned")
+        item = json.loads(self.gov("checklist", "list", self.cook.pk, "--json").output)[
+            0
+        ]
+        result = self.gov("checklist", "update", item["id"], "--role", baker.pk)
+        self.assertEqual(result.exit_code, 1)
+        self.assertIn("400", result.output)
+        result = self.gov("checklist", "update", item["id"], "--role", bakery.pk)
+        self.assertEqual(result.exit_code, 0, result.output)
+        # A sub-circle's items move within it too, also into it
+        result = self.gov("checklist", "update", item["id"], "--role", baker.pk)
+        self.assertEqual(result.exit_code, 0, result.output)
+        result = self.gov("checklist", "update", item["id"], "--role", self.cook.pk)
+        self.assertEqual(result.exit_code, 1)
+
     def test_checklist_and_metrics(self):
         """Adding, moving, listing and removing checklist items and metrics;
         metrics need the Circle Leads"""

@@ -1830,7 +1830,9 @@ Deliberately not modelled:
   daily task expired it became a draft on the agenda (now checked again
   under the lock); decided and done: the API's proposals have
   `meeting_id` and `meeting_is_running`, `gov proposals show` says when
-  the secretary amends one in a running meeting).
+  the secretary amends one in a running meeting; the API and `gov` move
+  metrics and checklist items within their circle only, like the pages
+  offer, not into another circle).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

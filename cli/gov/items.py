@@ -88,7 +88,7 @@ def _group(name, kind, field, singular, plural, *, who):
         "--role",
         type=int,
         shell_complete=complete_roles,
-        help="Another role reports it (its ID).",
+        help="Another role of its circle reports it (its ID), or the circle.",
     )
     @click.option(
         "--whole-circle/--not-whole-circle",
