@@ -1826,7 +1826,9 @@ Deliberately not modelled:
   2026-12-11: writes to proposals one after the other); a proposal
   removed from the agenda while the other person running the meeting
   adopted it lost its meeting and waited again, adopted (now "changed
-  meanwhile")).
+  meanwhile"); a waiting proposal added to a running agenda while the
+  daily task expired it became a draft on the agenda (now checked again
+  under the lock)).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

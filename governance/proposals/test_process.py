@@ -1077,6 +1077,55 @@ class ConcurrentAdoptionTest(TransactionTestCase):
         cook.refresh_from_db()
         self.assertEqual(cook.name, "Baker")
 
+    def test_expiring_while_added(self):
+        """A proposal waiting three months added to a running meeting's
+        agenda while the daily task expires it: it stays on the agenda"""
+        import threading
+        import time
+
+        from django.db import connection, transaction
+
+        from governance.locking import lock_structure
+        from governance.meetings.models import Meeting
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Assignment.objects.create(role=cook, user=ada)
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            role=cook,
+            tension="Better name",
+            status=Proposal.IN_MEETING,
+            waiting_since=timezone.now() - dt.timedelta(days=91),
+            created_at=timezone.now(),
+        )
+        meeting = Meeting.objects.create(
+            circle=kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
+        )
+        started = threading.Event()
+
+        def adding():
+            # Like agenda_add(), its transaction still open
+            with transaction.atomic():
+                lock_structure()
+                Proposal.objects.filter(pk=proposal.pk).update(meeting=meeting)
+                started.set()
+                time.sleep(1)  # The daily task expires it meanwhile
+            connection.close()
+
+        thread = threading.Thread(target=adding)
+        thread.start()
+        started.wait(5)
+        expire_waiting()
+        thread.join()
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, proposal.meeting), (Proposal.IN_MEETING, meeting)
+        )
+
     def test_following_while_taken_back(self):
         """A request for a meeting taken back while an adoption moves the
         proposal's role into a sub-circle: published again, it follows as

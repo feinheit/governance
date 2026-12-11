@@ -716,6 +716,10 @@ def expire_waiting(now=None):
     result = []
     for proposal in expired:
         with transaction.atomic():
+            # Still, locked: not added to a running agenda meanwhile
+            locked_status(proposal)
+            if not expired.filter(pk=proposal.pk).exists():
+                continue
             fields = given_back(proposal)
             if nobody_sees_draft(proposal) and "proposer" not in fields:
                 withdraw(proposal, keep_copies=True)
