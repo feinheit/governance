@@ -1837,6 +1837,18 @@ Deliberately not modelled:
   the secretary amends one in a running meeting; the API and `gov` move
   metrics and checklist items within their circle only, like the pages
   offer, not into another circle).
+  Round of 2026-12-11 on the history combined with the newer features
+  (its bugs fixed: two updates of the history at the same moment, e.g.
+  two requests' `update_today()`, wrote today's changes twice, now one
+  after the other, `lock_history()`; decided and done: a policy's past
+  moves along with it into another circle like a role's, the circle it
+  left shows its move only (`of_roles()`), a circle turned back into a
+  role lists the proposals of its own governance). Decided 2026-12-11:
+  a circle turning back when the hourly task ends its meeting (nobody
+  closed it) does so in the history on the task's day, possibly after
+  the proposal's; closing the meeting turns it back at once. Checked
+  fine: copies and direct changes credited, async adoptions' local days,
+  no drafts or private tensions in the history.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
