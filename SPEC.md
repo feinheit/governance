@@ -1813,7 +1813,8 @@ Deliberately not modelled:
   now, see the next round); `close_circles()` withdrawing an original before
   its waiting copy in the same circle would withdraw the copy as a copy
   (mail, not `closed_with_circle`), only in that order, which the
-  proposals' ordering (newest first) avoids.
+  proposals' ordering (newest first) avoided (now copies first
+  explicitly, 2026-12-11).
   Round of 2026-12-11 on the API and `gov` as a second door into what
   pages, a running meeting and the scheduled jobs do (its bugs fixed: a
   request for a meeting taken back while an adoption moved the

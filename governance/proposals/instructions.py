@@ -16,7 +16,7 @@ from contextlib import nullcontext
 from functools import partial
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import F, Max
 from django.utils import timezone
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
@@ -978,6 +978,9 @@ def close_circles(circles, adopted):
     withdrawn = [
         proposal
         for proposal in proposals.select_related("circle", "proposer")
+        # Copies first: withdrawn with the circle, not as copies of their
+        # original withdrawn before them (withdraw_copies())
+        .order_by(F("copied_from").asc(nulls_last=True), "pk")
         # Not one adopted or withdrawn by another request meanwhile
         if withdraw(proposal, with_circle=True)
     ]
