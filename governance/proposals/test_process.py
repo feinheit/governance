@@ -928,6 +928,82 @@ class ConcurrentAdoptionTest(TransactionTestCase):
         cook.refresh_from_db()
         self.assertEqual((cook.circle, bakery.is_circle), (bakery, True))
 
+    def test_following_while_taken_back(self):
+        """A request for a meeting taken back while an adoption moves the
+        proposal's role into a sub-circle: published again, it follows as
+        its proposer's draft, not published in the new circle with the old
+        one's round"""
+        import threading
+        import time
+
+        from django.db import connection, transaction
+
+        from governance.proposals.instructions import adopt
+
+        ada, bob, eve = (
+            User.objects.create_user(f"{name.lower()}@example.com", full_name=name)
+            for name in ["Ada", "Bob", "Eve"]
+        )
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        baker = Role.objects.create(name="Baker", circle=bakery)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Assignment.objects.create(role=baker, user=ada)
+        for user in [ada, bob, eve]:
+            Assignment.objects.create(role=cook, user=user)
+        proposal = publish(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=ada,
+                role=cook,
+                tension="Better name",
+                created_at=timezone.now(),
+                instructions=[
+                    {
+                        "op": "replace",
+                        "path": f"/roles/{cook.pk}/name",
+                        "original_value": "Cook",
+                        "value": "Chef",
+                    }
+                ],
+            )
+        )
+        respond(proposal, bob, Response.MEETING)
+        move = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Bread",
+            created_at=timezone.now(),
+            instructions=[
+                {
+                    "op": "move",
+                    "path": f"/roles/{bakery.pk}/supporting_circle/roles/{cook.pk}",
+                    "from": f"/roles/{cook.pk}",
+                }
+            ],
+        )
+        taken_back = threading.Event()
+
+        def adopting():
+            taken_back.wait(5)
+            adopt(move)
+            connection.close()
+
+        thread = threading.Thread(target=adopting)
+        thread.start()
+        with transaction.atomic():
+            respond(Proposal.objects.get(pk=proposal.pk), bob, Response.CONSENT)
+            taken_back.set()
+            time.sleep(1)  # The adoption starts meanwhile
+        thread.join()
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, proposal.circle, proposal.published_at),
+            (Proposal.DRAFT, bakery, None),
+        )
+
 
 @time_machine.travel(NOW, tick=False)
 class WaitingTest(TestCase):

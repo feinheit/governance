@@ -1808,12 +1808,17 @@ Deliberately not modelled:
   anymore), an async proposal goes on published under their name with
   its round so far. Left: a draft brought into a meeting by somebody who
   can't sign in anymore and removed is withdrawn publicly (it was on the
-  agenda). Its risks, open: `follow()` and `agenda_remove()`'s branch
-  keeping a proposal waiting save without `locked_status()` (mostly under
-  the structure's lock); `close_circles()` withdrawing an original before
+  agenda). Its risks, open: `agenda_remove()`'s branch
+  keeping a proposal waiting saves without `locked_status()` (mostly under
+  the structure's lock; `follow()` locks now, see the next round); `close_circles()` withdrawing an original before
   its waiting copy in the same circle would withdraw the copy as a copy
   (mail, not `closed_with_circle`), only in that order, which the
   proposals' ordering (newest first) avoids.
+  Round of 2026-12-11 on the API and `gov` as a second door into what
+  pages, a running meeting and the scheduled jobs do (its bugs fixed: a
+  request for a meeting taken back while an adoption moved the
+  proposal's role into a sub-circle left it published there with the old
+  circle's round, `follow()` now reads the status under the lock).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

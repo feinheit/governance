@@ -577,13 +577,21 @@ def follow(proposal, adopted=None):
     one waiting for a meeting waits for the new circle's; not one on a
     running meeting's agenda (removed from it or left there when the
     meeting ends, it follows)"""
-    if proposal.status not in {
-        Proposal.DRAFT,
-        Proposal.PUBLISHED,
-        Proposal.IN_MEETING,
-    } or (proposal.meeting_id and proposal.meeting.is_running):
+
+    def may_follow():
+        return proposal.status in {
+            Proposal.DRAFT,
+            Proposal.PUBLISHED,
+            Proposal.IN_MEETING,
+        } and not (proposal.meeting_id and proposal.meeting.is_running)
+
+    if not may_follow() or (found := follow_target(proposal)) is None:
         return False
-    if (found := follow_target(proposal)) is None:
+    # Locked, as it is now: e.g. a request for a meeting taken back
+    # meanwhile published it again, it follows as a draft
+    locked_status(proposal)
+    proposal.refresh_from_db(fields=["meeting"])
+    if not may_follow():
         return False
     old, was = proposal.circle, proposal.status
     target, role = found
