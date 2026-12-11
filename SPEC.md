@@ -958,7 +958,8 @@ they had proven themselves (2026-11-15).
   2026-11-08 and 2026-11-29, so do policies: their changes by the role
   they have today, `of_roles()`, decided 2026-12-11) or a
   role alone (a former circle with its roles coming, going and moving out,
-  its policies moving out, not their history), with assignments, with links, notes, metrics and
+  its policies moving out, not their history, and the proposals of its
+  governance, decided 2026-12-11), with assignments, with links, notes, metrics and
   checklists; links to a day (`?day=`) open its page. A policy's page has
   its own history (its changes, the adopted proposals changing it), the
   days linking to its role's. The proposals by status,

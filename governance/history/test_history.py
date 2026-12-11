@@ -1062,6 +1062,40 @@ class FormerCircleTest(TestCase):
         self.assertContains(response, oven.get_absolute_url())
         self.assertNotContains(response, "Becker")
 
+    def test_proposals_of_its_governance(self):
+        """A circle turned back into a role lists the proposals of its own
+        governance, which made the roles coming and going it shows
+        (decided 2026-12-11)"""
+        from django.utils import timezone
+
+        from governance.accounts.models import User
+        from governance.proposals.models import Proposal
+
+        ada = User.objects.create_user("ada@example.com")
+        self.client.force_login(ada)
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        bakery = Role.objects.create(name="Bakery", circle=kitchen)  # Turned back
+        confectioner = Role.objects.create(
+            name="Confectioner", circle=bakery, archived_on=dt.date(2025, 4, 1)
+        )
+        for date, action in [
+            (dt.date(2025, 3, 1), "added"),
+            (dt.date(2025, 4, 1), "removed"),
+        ]:
+            Change.objects.create(date=date, role=confectioner, action=action)
+        cakes = Proposal.objects.create(
+            circle=bakery,
+            proposer=ada,
+            tension="Need cakes",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+            decided_at=timezone.make_aware(dt.datetime(2025, 3, 1, 10)),
+        )
+        cakes.roles.add(confectioner)
+        response = self.client.get(f"/history/?role={bakery.pk}")
+        self.assertContains(response, confectioner.get_absolute_url())
+        self.assertContains(response, cakes.get_absolute_url())
+
 
 class WithoutDecidedAtTest(TestCase):
     def test_adopted_without_decided_at(self):

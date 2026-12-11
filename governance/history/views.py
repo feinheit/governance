@@ -316,7 +316,11 @@ def history(request):
             | Q(subject__in=["", "policy"], action="moved", old=role.pk)
             | Q(subject__in=ITEM_SUBJECTS, action="moved", old__role=role.pk)
         )
-        adopted = adopted.filter(pk__in=role.changed_by_proposals.values("pk"))
+        # Also its own governance's, which made its roles come and go
+        # (decided 2026-12-11)
+        adopted = adopted.filter(
+            Q(pk__in=role.changed_by_proposals.values("pk")) | Q(circle=role)
+        )
     elif subject:
         circle = subject
         circles = [circle]
