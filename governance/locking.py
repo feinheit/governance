@@ -7,6 +7,8 @@ from django.db import connection
 
 # pg_advisory_xact_lock()'s key of lock_structure(), any number of our own
 STRUCTURE_LOCK = 20261107
+# lock_history()'s
+HISTORY_LOCK = 20261211
 
 
 def lock_structure():
@@ -24,6 +26,16 @@ def lock_structure():
     Taken again in the same transaction, it's the same lock."""
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", [STRUCTURE_LOCK])
+
+
+def lock_history():
+    """One update of the history's changes after the other, until the
+    transaction ends: each deletes the days it recomputes and inserts them
+    again, two at once (two requests' ``update_today()``, an adoption)
+    inserted them twice. Its own lock: an adoption takes it while holding
+    the structure's, the updates after a request only this one"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [HISTORY_LOCK])
 
 
 def locking_structure(view):

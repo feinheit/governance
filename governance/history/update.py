@@ -14,6 +14,7 @@ from django.utils import timezone
 from governance.history.audit import TABLES, day_end, rows_on, structure
 from governance.history.changes import diff_items, diff_policies, diff_roles
 from governance.history.models import Change
+from governance.locking import lock_history
 from governance.roles.models import Assignment, Policy, Role
 
 
@@ -72,6 +73,7 @@ class RoleLeads:
 def update_changes(*, since=None):
     """Recomputes the changes (from ``since`` on) by replaying the audit log
     and comparing the structure from day to day"""
+    lock_history()
     changes = Change.objects.all()
     if since:
         changes = changes.filter(date__gte=since)

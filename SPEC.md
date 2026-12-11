@@ -917,7 +917,8 @@ they had proven themselves (2026-11-15).
   governance" in the GlassFrog period); a cache for the history pages,
   updated by `fairy_tasks` for yesterday and today, after adopting and
   after assignments (also their focus), elections, domain policies and
-  strategies (`update_today()`). Each row has a `subject` (empty for the
+  strategies (`update_today()`), one update after the other
+  (`lock_history()`: two at once inserted a day's changes twice). Each row has a `subject` (empty for the
   role itself, `accountabilities`, `domains`, `policy`, `link` etc.) and
   an `action` (`added`, `removed`, `name`, `moved`, `assigned` …),
   two fields rather than one string to take apart (decided 2026-11-14).

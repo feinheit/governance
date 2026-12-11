@@ -1,7 +1,7 @@
 import datetime as dt
 
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
 from governance.accounts.models import User
@@ -474,4 +474,62 @@ class ImportedItemsTest(AuditTestCase):
         self.assertEqual(
             sorted(item["text"] for item in structure_on(yesterday)["items"].values()),
             ["Desserts", "Salads", "Soups"],
+        )
+
+
+class ConcurrentUpdateTest(TransactionTestCase):
+    def test_one_after_the_other(self):
+        """Two updates of today's changes at once (two requests' on_commit,
+        an adoption): the second waits for the first, each change once"""
+        import threading
+        from unittest import mock
+
+        from governance.history import update
+        from governance.history.backfill import backfill
+        from governance.history.models import Change
+
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM audit_logged_actions")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        today = timezone.localdate()
+        yesterday = today - dt.timedelta(days=1)
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM audit_logged_actions")
+        backfill([(yesterday, structure_from_database(yesterday))])
+        cook.name = "Chef"
+        cook.save()
+
+        blocked, release = threading.Event(), threading.Event()
+        reached = threading.Event()
+        reelections = update.reelections
+
+        def slow_reelections(*args):
+            if threading.current_thread().name == "first":
+                blocked.set()
+                release.wait(2)  # The other updates meanwhile, or waits
+            else:
+                reached.set()
+            return reelections(*args)
+
+        def first():
+            update.update_changes(since=today)
+            connection.close()
+
+        with mock.patch.object(update, "reelections", slow_reelections):
+            thread = threading.Thread(target=first, name="first")
+            thread.start()
+            blocked.wait(5)
+            second = threading.Thread(
+                target=lambda: (update.update_changes(since=today), connection.close())
+            )
+            second.start()
+            reached.wait(1)  # Doesn't come while it waits for the first
+            release.set()
+            thread.join()
+            second.join()
+        self.assertEqual(
+            list(Change.objects.filter(date=today).values_list("action", "old", "new")),
+            [("name", "Cook", "Chef")],
         )
