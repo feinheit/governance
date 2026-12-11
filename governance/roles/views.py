@@ -5,7 +5,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
 
 from governance.accounts.models import User
-from governance.history.views import ASSIGNMENT_ACTIONS, timeline, without_items
+from governance.history.models import Change
+from governance.history.views import (
+    ASSIGNMENT_ACTIONS,
+    of_roles,
+    timeline,
+    without_items,
+)
 from governance.meetings.elections import mark_due_elections
 from governance.meetings.models import Meeting, Tension
 from governance.meetings.teasers import with_teasers
@@ -143,7 +149,9 @@ def recent_history(role, count=10):
         "proposer"
     )[:count]
     changes = without_items(  # Operational, the history page shows them on request
-        role.changes.exclude(action__in=ASSIGNMENT_ACTIONS)
+        Change.objects
+        .filter(of_roles([role]))
+        .exclude(action__in=ASSIGNMENT_ACTIONS)
         # Only counts, the proposals of those days say more
         .exclude(action="unrecorded")
     )

@@ -975,6 +975,66 @@ class MovedAwayTest(TestCase):
         response = self.client.get(f"/history/?role={kitchen.pk}")
         self.assertContains(response, "Tea")
 
+    def test_policies_past_moved_along(self):
+        """A policy's past moves along with it, like a role's: the circle it
+        moved into shows its earlier changes and the proposal adding it,
+        the circle it left only its move (decided 2026-12-11)"""
+        from django.utils import timezone
+
+        from governance.accounts.models import User
+        from governance.proposals.models import Proposal
+
+        ada = User.objects.create_user("ada@example.com")
+        self.client.force_login(ada)
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        # Added in the bakery, moved up into the kitchen
+        tea = Policy.objects.create(role=kitchen, title="Tea")
+        Change.objects.create(
+            date=dt.date(2025, 2, 2),
+            role=bakery,
+            policy=tea,
+            subject="policy",
+            action="added",
+            old="",
+            new="Tea",
+        )
+        Change.objects.create(
+            date=dt.date(2025, 2, 3),
+            role=kitchen,
+            policy=tea,
+            subject="policy",
+            action="moved",
+            old=bakery.pk,
+            new=kitchen.pk,
+        )
+        added = Proposal.objects.create(
+            circle=bakery,
+            proposer=ada,
+            tension="Tea",
+            status=Proposal.ADOPTED,
+            created_at=timezone.now(),
+            decided_at=timezone.make_aware(dt.datetime(2025, 2, 2, 10)),
+        )
+        added.policies.add(tea)
+
+        response = self.client.get(f"/history/?role={kitchen.pk}")
+        self.assertContains(response, "Policy added")
+        self.assertContains(response, added.get_absolute_url())
+        response = self.client.get(f"/history/?role={bakery.pk}")
+        self.assertNotContains(response, "Policy added")
+        self.assertContains(response, "Policy moved")
+        # The circles' own pages too
+        self.assertContains(self.client.get(kitchen.get_absolute_url()), "Policy added")
+        self.assertNotContains(
+            self.client.get(bakery.get_absolute_url()), "Policy added"
+        )
+        # Moved out of a circle turned back into a role since: its move only
+        Role.objects.filter(pk=bakery.pk).update(is_circle=False)
+        response = self.client.get(f"/history/?role={bakery.pk}")
+        self.assertNotContains(response, "Policy added")
+        self.assertContains(response, "Policy moved")
+
 
 class FormerCircleTest(TestCase):
     def test_roles_of_a_circle_turned_back(self):

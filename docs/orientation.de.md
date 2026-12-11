@@ -103,7 +103,9 @@ Jede Rolle und jeder Kreis hat eine Geschichte: die Vorschläge, die sie
 geändert haben, mit Spannung und Vergleich, und was sich ohne Vorschlag
 geändert hat (z.B. in GlassFrog; die Policies einer Rolle für ihre
 Domains als "Direkt geändert" und von wem, auch auf der Seite der
-Änderung und in den Listen der Vorschläge). Die Seite der Rolle zeigt das Neueste
+Änderung und in den Listen der Vorschläge). Rollen und Policies, die in
+einen anderen Kreis verschoben werden, nehmen ihre Geschichte mit, der
+Kreis, den sie verlassen haben, zeigt die Verschiebung. Die Seite der Rolle zeigt das Neueste
 davon und ihre früheren Namen. "Stand anzeigen" zeigt die
 Struktur an einem früheren Tag, zurück bis 2018.
 

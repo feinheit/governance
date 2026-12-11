@@ -285,6 +285,15 @@ def circles_inside(circle):
     return found
 
 
+def of_roles(roles):
+    """The changes of ``roles`` (a queryset or list of roles), their
+    policies' by the role each has today: a policy's past moved along with
+    it, like a role's (whose changes are its own, decided 2026-12-11)"""
+    return Q(policy__isnull=True, role__in=roles) | Q(
+        policy__isnull=False, policy__role__in=roles
+    )
+
+
 def history(request):
     """What changed when: everything, a circle with its roles (with its
     sub-circles on request) or one role, both ``?role=``"""
@@ -302,7 +311,7 @@ def history(request):
     if subject and not subject.is_circle:
         # Formerly a circle: its roles coming and going, not their history
         changes = changes.filter(
-            Q(role=role)
+            of_roles([role])
             | Q(role__circle=role, subject="", action__in=["added", "removed"])
             | Q(subject__in=["", "policy"], action="moved", old=role.pk)
             | Q(subject__in=ITEM_SUBJECTS, action="moved", old__role=role.pk)
@@ -317,8 +326,11 @@ def history(request):
         # roles and policies which left say so, their past moved along with
         # them
         changes = changes.filter(
-            Q(role__in=circles)
-            | Q(role__circle__in=circles)
+            of_roles(
+                Role.objects.filter(
+                    Q(pk__in=[c.pk for c in circles]) | Q(circle__in=circles)
+                )
+            )
             | Q(
                 subject__in=["", "policy"],
                 action="moved",
@@ -333,7 +345,11 @@ def history(request):
         # Also other circles' proposals changing them or their roles, e.g.
         # before a role moved in (its past moved along, decided 2026-11-29)
         adopted = adopted.filter(
-            Q(circle__in=circles) | Q(roles__in=circles) | Q(roles__circle__in=circles)
+            Q(circle__in=circles)
+            | Q(roles__in=circles)
+            | Q(roles__circle__in=circles)
+            | Q(policies__role__in=circles)
+            | Q(policies__role__circle__in=circles)
         ).distinct()
     all_days = sorted(
         set(changes.order_by().values_list("date", flat=True).distinct())
