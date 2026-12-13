@@ -1737,6 +1737,68 @@ class ProcessingTest(TestCase):
         self.assertContains(response, "Too bossy")
 
 
+class EndedMeanwhileTest(TestCase):
+    """Actions in a meeting which ended while they waited for the structure's
+    lock (``end_meeting()`` holds it) are refused"""
+
+    setUp = ProcessingTest.setUp
+
+    def ended_meanwhile(self, url, data=None, *, module=None):
+        from unittest import mock
+
+        from governance.meetings import processing
+        from governance.meetings.activity import end_meeting
+
+        module = module or processing
+        lock_structure = module.lock_structure
+
+        def concurrent():
+            end_meeting(Meeting.objects.get(pk=self.meeting.pk))
+            lock_structure()
+
+        self.client.force_login(self.bob)
+        with (
+            self.captureOnCommitCallbacks(execute=True),
+            mock.patch.object(module, "lock_structure", concurrent),
+        ):
+            return self.client.post(url, data or {})
+
+    def test_discard(self):
+        """Not withdrawn after its outputs went out: it waits for the next
+        meeting (decided 2026-12-13)"""
+        response = self.ended_meanwhile(f"/agenda/{self.item.pk}/discard/")
+        self.assertEqual(response.status_code, 403)
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.IN_MEETING)
+
+    def test_capture(self):
+        """No proposal on the ended meeting, missing from its outputs"""
+        item = AgendaItem.objects.create(meeting=self.meeting, label="Knives")
+        response = self.ended_meanwhile(f"/agenda/{item.pk}/proposal/")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(list(Proposal.objects.all()), [self.proposal])
+
+    def test_notes(self):
+        """The notes stay as mailed"""
+        from governance.meetings import views
+
+        response = self.ended_meanwhile(
+            f"/meetings/{self.meeting.pk}/edit/", {"minutes": "Late"}, module=views
+        )
+        self.assertEqual(response.status_code, 403)
+        self.meeting.refresh_from_db()
+        self.assertEqual(self.meeting.minutes, "")
+
+    def test_remove(self):
+        """An item stays in the outputs"""
+        from governance.meetings import views
+
+        item = AgendaItem.objects.create(meeting=self.meeting, label="Knives")
+        response = self.ended_meanwhile(f"/agenda/{item.pk}/remove/", module=views)
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(AgendaItem.objects.filter(pk=item.pk).exists())
+
+
 class ProposalWithoutProposerTest(TestCase):
     def test_others_proposals_without_proposer(self):
         """Proposals imported from GlassFrog may have no proposer: the

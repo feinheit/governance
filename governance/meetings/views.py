@@ -314,7 +314,10 @@ def role_problems(proposal):
 
 def runnable_meeting(request, pk, *, running=True):
     """A meeting the user runs; changes only while it runs, after its end
-    (and its mail) it stays as it was"""
+    (and its mail) it stays as it was; changes check it under the
+    structure's lock, which ending it holds"""
+    if request.method == "POST":
+        lock_structure()
     meeting = get_object_or_404(Meeting.objects.select_related("circle"), pk=pk)
     if not can_run(request.user, meeting):
         raise PermissionDenied
@@ -910,6 +913,8 @@ def owner_from_label(meeting, label):
 
 @require_POST
 def agenda_remove(request, pk):
+    # Not from a meeting ended meanwhile (``end_meeting()`` holds the lock)
+    lock_structure()
     item = get_object_or_404(
         AgendaItem.objects.select_related("meeting__circle", "proposal"), pk=pk
     )

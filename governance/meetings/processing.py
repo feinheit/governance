@@ -33,6 +33,10 @@ def running_item(request, pk, *, governance=False, tactical=False):
     """An agenda item of a running meeting, for its facilitator or secretary
     (``governance``: proposals are only processed in governance meetings,
     ``tactical``: outcomes only in tactical meetings)"""
+    # Checked under the structure's lock, which ending the meeting holds:
+    # ended while this request waited, nothing changes after its outputs
+    # went out (ATOMIC_REQUESTS holds it until the request ends)
+    lock_structure()
     item = get_object_or_404(
         AgendaItem.objects.select_related("meeting__circle", "proposal"), pk=pk
     )
