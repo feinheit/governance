@@ -329,6 +329,10 @@ def runnable_meeting(request, pk, *, running=True):
 def meeting_create(request, pk):
     """Starting a meeting; in a role (not a circle) asked first: rarely
     what people want (meetings/meeting_confirm.html)"""
+    if request.method == "POST":
+        # Not in a circle removed or turned back while the request waited
+        # (the adoption holds the lock, closing its running meetings)
+        lock_structure()
     circle = get_object_or_404(Role.objects.active().with_inside(), pk=pk)
     if not (right := can_start_meeting(request.user, circle)):
         raise PermissionDenied

@@ -1845,6 +1845,41 @@ class EndedMeanwhileTest(TestCase):
         waiting.refresh_from_db()
         self.assertEqual(waiting.status, Proposal.IN_MEETING)
 
+    def test_started_while_removed(self):
+        """No meeting starts in a circle removed while the request waited"""
+        from unittest import mock
+
+        from governance.meetings import views
+
+        self.meeting.delete()
+        anchor = Role.objects.create(name="Example Ltd", is_circle=True)
+        anchor.create_core_roles()
+        self.kitchen.circle = anchor
+        self.kitchen.save()
+        lock_structure = getattr(views, "lock_structure", lambda: None)
+
+        def removed_meanwhile():
+            adopt(
+                Proposal.objects.create(
+                    circle=anchor,
+                    proposer=self.ada,
+                    tension="Kitchen",
+                    created_at=timezone.now(),
+                    instructions=[
+                        {"op": "remove", "path": f"/roles/{self.kitchen.pk}"}
+                    ],
+                )
+            )
+            lock_structure()
+
+        self.client.force_login(self.bob)
+        with mock.patch.object(views, "lock_structure", removed_meanwhile):
+            response = self.client.post(
+                f"/roles/{self.kitchen.pk}/meetings/new/", {"kind": "tactical"}
+            )
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Meeting.objects.exists())
+
 
 class ProposalWithoutProposerTest(TestCase):
     def test_others_proposals_without_proposer(self):
