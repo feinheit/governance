@@ -319,6 +319,23 @@ class TensionInboxTest(TestCase):
             list(Tension.objects.open().values_list("title", flat=True)), ["Fridge"]
         )
 
+    def test_left_in_a_roles_meeting(self):
+        """Its owner edits a tension left in a role's own governance meeting,
+        where it stays (decided 2026-12-08)"""
+        self.client.force_login(self.bob)
+        self.client.post(f"/roles/{self.cook.pk}/meetings/new/")
+        meeting = Meeting.objects.get(circle=self.cook)
+        self.client.post(f"/meetings/{meeting.pk}/agenda/add/", {"label": "Knives"})
+        self.client.post(f"/meetings/{meeting.pk}/end/")
+        tension = Tension.objects.get()
+        self.assertEqual((tension.circle, tension.owner), (self.cook, self.bob))
+        response = self.client.post(
+            f"/tensions/{tension.pk}/", {"circle": self.cook.pk, "title": "Sharp"}
+        )
+        self.assertEqual(response.status_code, 302)
+        tension.refresh_from_db()
+        self.assertEqual((tension.circle, tension.title), (self.cook, "Sharp"))
+
     def test_back_whole(self):
         """An item's label goes back into the inbox whole, tensions' titles
         are as long as agenda items' labels"""

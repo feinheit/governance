@@ -93,7 +93,7 @@ def circles_for(tension):
     in the organization's order, and its own; only its own once its owner
     left"""
     only_own = tension.circle_id and left(tension)
-    return [
+    circles = [
         circle
         for circle in Role.objects.depth_first()
         if circle.pk == tension.circle_id
@@ -103,6 +103,12 @@ def circles_for(tension):
             and is_member(tension.owner, circle)
         )
     ]
+    if tension.circle_id and tension.circle_id not in {c.pk for c in circles}:
+        # A role's, left in its own meeting (decided 2026-12-08): stays there
+        own = tension.circle
+        own.depth = 0
+        circles.insert(0, own)
+    return circles
 
 
 def split_older(tensions):
