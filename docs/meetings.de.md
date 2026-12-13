@@ -198,8 +198,9 @@ sonst die Agendapunkte.
 
 Ablauf: Check-in, Checklisten, Metriken, Updates, Agenda erstellen, Spannungen bearbeiten, Check-out. Die
 Updates zeigen die Links des Kreises (z.B. zum Aufgaben-Tool, ad hoc
-die der Kreise der eingeladenen Rollen) und die Ergebnisse der letzten
-drei Tactical Meetings, um nachzufragen ("Frühere Meetings anzeigen" für mehr).
+die der Kreise der eingeladenen Rollen) und, in den Meetings eines
+Kreises, die Ergebnisse seiner letzten drei Tactical Meetings mit
+Ergebnissen, um nachzufragen ("Frühere Meetings anzeigen" für mehr).
 Zu jedem Agendapunkt kann, wer Secretary ist, ein "Ergebnis" und einen "Link"
 festhalten, die sich beim Tippen speichern (die anderen sehen sie),
 "Speichern und erledigt" oder einfach "Erledigt". Die Ergebnisse der

@@ -197,8 +197,9 @@ else the agenda items.
 
 Steps: check-in, checklists, metrics, updates, agenda building, triage issues, closing. The
 updates show the circle's links (e.g. to the task management tool; an
-ad hoc meeting's those of the invited roles' circles) and the outcomes of the last three tactical
-meetings, to check on them ("Show earlier meetings" for more). For each
+ad hoc meeting's those of the invited roles' circles) and, in a circle's
+meetings, the outcomes of its last three tactical meetings with any, to
+check on them ("Show earlier meetings" for more). For each
 agenda item the secretary may record an "Outcome" and a "Link", which
 save themselves while typing (the others see them), "Save and done" or
 just "Done". The results of the completed items stack up on the right
