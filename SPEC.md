@@ -1849,6 +1849,28 @@ Deliberately not modelled:
   the proposal's; closing the meeting turns it back at once. Checked
   fine: copies and direct changes credited, async adoptions' local days,
   no drafts or private tensions in the history.
+  Round of 2026-12-13 on tactical meetings, tensions, metrics, the help
+  and the mails (its bugs fixed: a tension captured into a proposal in a
+  meeting stayed tied to its agenda item, so it never came back when the
+  proposal let go of it (its draft deleted, withdrawn for its proposer or
+  with its circle); items typed in a meeting lost their owners when its
+  circle was removed while it ran; tensions added from the inbox while
+  the meeting ended landed on its ended agenda for good; the help on the
+  updates' earlier outcomes; decided and done: items with an outcome or a
+  link are processed when the meeting ends, also without "Done", not
+  back in the inbox). Decided 2026-12-13: a running tactical meeting
+  keeps a circle emptied from above from turning back until it ends,
+  like a governance meeting (it's hardly different from an ad hoc
+  meeting of those roles). Checked fine: `docs/mails.md` against the
+  mails, the English and German help in step. Its risks, open: capturing
+  a proposal, autosaving an outcome or the notes while the meeting ends
+  don't check again under the lock (a waiting proposal pointing to the
+  ended meeting, missing from its outputs; text changed after the
+  outputs went out); the outputs of a meeting ended by its circle's
+  removal go to its attendees only, not to members who joined while it
+  ran; the role's page moves a checklist item into any circle given in
+  `?circle=` (the API refuses it); editing a tension left in a role's
+  own meeting on its page may not offer its current place.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
