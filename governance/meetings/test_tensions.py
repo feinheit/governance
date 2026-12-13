@@ -406,7 +406,7 @@ class TensionInboxTest(TestCase):
         anchor.create_core_roles()
         self.kitchen.circle = anchor
         self.kitchen.save()
-        _tension, _proposal = self.captured()
+        self.captured()
         running = self.tension(self.bob, "Oven broken")
         meeting = self.start(kind="governance")
         self.client.post(
@@ -483,6 +483,20 @@ class TensionInboxTest(TestCase):
                 ("Oven broken", anchor.pk),
                 ("Salary", anchor.pk),
             ],
+        )
+
+    def test_circle_removed_owners(self):
+        """The items typed in a removed circle's meeting keep their owners,
+        like the tensions in its inbox"""
+        self.closing({"op": "remove", "path": f"/roles/{self.kitchen.pk}"})
+        self.assertEqual(
+            dict(Tension.objects.open().values_list("title", "owner")),
+            {
+                "Bread": self.bob.pk,
+                "Knives dull": self.bob.pk,
+                "Oven broken": self.bob.pk,
+                "Salary": self.bob.pk,
+            },
         )
 
     def test_private_draft_of_somebody_deactivated(self):

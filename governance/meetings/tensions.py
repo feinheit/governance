@@ -18,11 +18,12 @@ from django.utils import timezone
 from django.utils.text import Truncator
 from django.utils.translation import gettext, gettext_lazy as _
 
+from governance.accounts.models import User
 from governance.forms import ModelForm, next_url
 from governance.locking import lock_structure
 from governance.meetings.access import can_add_items, can_run
 from governance.meetings.models import AgendaItem, Meeting, Tension
-from governance.roles.models import Role
+from governance.roles.models import Assignment, Role
 from governance.roles.permissions import (
     ALLOWED,
     acting_secretaries,
@@ -143,6 +144,22 @@ def inbox(user, meeting):
     return tensions.filter(owner=user)
 
 
+def members_until_today(circle):
+    """The circle's members; removed while its meeting ran (the meeting ends
+    after the removal ended the assignments), those who held its roles
+    until today"""
+    if not circle.archived_on:
+        return members(circle)
+    day = timezone.localdate()
+    return User.objects.active().filter(
+        pk__in=Assignment.objects.filter(
+            Q(starts_on__isnull=True) | Q(starts_on__lte=day),
+            Q(ends_on__isnull=True) | Q(ends_on__gte=day),
+            role__circle=circle,
+        ).values("user")
+    )
+
+
 def return_to_inbox(meeting):
     """The agenda's items left unprocessed when the meeting ends go into the
     circle's inbox, those of proposals wait for the next meeting anyway,
@@ -163,7 +180,7 @@ def return_to_inbox(meeting):
         Q(agenda_item__is_completed=False) | ~Q(proposal=None),
         agenda_item__meeting=meeting,
     ).update(agenda_item=None)
-    circle_members = set(members(meeting.circle)) if typed else set()
+    circle_members = set(members_until_today(meeting.circle)) if typed else set()
     for item in typed:
         # Guests' and those deactivated meanwhile couldn't use them: the
         # secretary's (decided 2026-12-04)
