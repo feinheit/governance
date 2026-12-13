@@ -291,6 +291,11 @@ def agenda_tensions(request, pk):
             # the secretary), they aren't in the inbox anymore when the lock
             # is released; the structure first (``lock_structure()``)
             lock_structure()
+            # Checked again: ended meanwhile (it takes the same lock), the
+            # items would land on its agenda and the tensions never come back
+            meeting = Meeting.objects.select_related("circle").get(pk=meeting.pk)
+            if not can_add_items(request.user, meeting):
+                raise PermissionDenied
             selected = tensions.filter(
                 pk__in=[v for v in request.POST.getlist("tensions") if v.isdigit()]
             ).select_for_update(of=("self",))

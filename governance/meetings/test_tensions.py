@@ -261,6 +261,31 @@ class TensionInboxTest(TestCase):
         # Only once: the returned tension isn't added again as typed
         self.assertEqual(Tension.objects.filter(title="Oven broken").count(), 1)
 
+    def test_added_while_the_meeting_ends(self):
+        """Tensions added while the meeting ends stay in the inbox, not on the
+        ended meeting's agenda"""
+        from unittest import mock
+
+        from governance.meetings import tensions as module
+        from governance.meetings.activity import end_meeting
+
+        tension = self.tension(self.bob, "Knives dull")
+        meeting = self.start()
+        lock_structure = module.lock_structure
+
+        def ended_meanwhile():
+            lock_structure()
+            end_meeting(Meeting.objects.get(pk=meeting.pk))
+
+        self.client.force_login(self.bob)
+        with mock.patch.object(module, "lock_structure", ended_meanwhile):
+            response = self.client.post(
+                f"/meetings/{meeting.pk}/agenda/tensions/", {"tensions": [tension.pk]}
+            )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(list(Tension.objects.open()), [tension])
+        self.assertFalse(AgendaItem.objects.exists())
+
     def test_back_whole(self):
         """An item's label goes back into the inbox whole, tensions' titles
         are as long as agenda items' labels"""
