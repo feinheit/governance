@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 
 from governance.filters import FilterForm, RoleField
 from governance.forms import Form
+from governance.locking import lock_structure
 from governance.proposals import process
 from governance.proposals.describe import describe
 from governance.proposals.drafting import can_edit
@@ -314,6 +315,10 @@ def proposal_draft_again(request, pk):
 
 def proposal_withdraw(request, pk):
     """Withdrawing a proposal, confirmed first (in a modal on its page)"""
+    if request.method == "POST":
+        # Checked under the structure's lock, which putting it on an agenda
+        # holds: on a running one meanwhile, it's the secretary's there
+        lock_structure()
     proposal = own_proposal(request, pk, [Proposal.PUBLISHED, Proposal.IN_MEETING])
     if proposal.meeting and proposal.meeting.is_running:
         # The secretary discards it there (5.3.1)

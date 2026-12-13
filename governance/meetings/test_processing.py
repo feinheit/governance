@@ -1814,6 +1814,37 @@ class EndedMeanwhileTest(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertTrue(AgendaItem.objects.filter(pk=item.pk).exists())
 
+    def test_withdrawn_while_added(self):
+        """The proposer doesn't withdraw a waiting proposal put on the running
+        agenda while the request waited: the secretary discards it there"""
+        from unittest import mock
+
+        from governance.proposals import views
+
+        waiting = Proposal.objects.create(
+            circle=self.kitchen,
+            proposer=self.eve,
+            role=self.cook,
+            tension="Knives",
+            status=Proposal.IN_MEETING,
+            created_at=timezone.now(),
+        )
+        lock_structure = getattr(views, "lock_structure", lambda: None)
+
+        def added_meanwhile():
+            Proposal.objects.filter(pk=waiting.pk).update(meeting=self.meeting)
+            AgendaItem.objects.create(
+                meeting=self.meeting, proposal=waiting, label="Knives"
+            )
+            lock_structure()
+
+        self.client.force_login(self.eve)
+        with mock.patch.object(views, "lock_structure", added_meanwhile, create=True):
+            response = self.client.post(f"/proposals/{waiting.pk}/withdraw/")
+        self.assertEqual(response.status_code, 403)
+        waiting.refresh_from_db()
+        self.assertEqual(waiting.status, Proposal.IN_MEETING)
+
 
 class ProposalWithoutProposerTest(TestCase):
     def test_others_proposals_without_proposer(self):
