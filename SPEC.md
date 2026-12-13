@@ -1862,15 +1862,27 @@ Deliberately not modelled:
   keeps a circle emptied from above from turning back until it ends,
   like a governance meeting (it's hardly different from an ad hoc
   meeting of those roles). Checked fine: `docs/mails.md` against the
-  mails, the English and German help in step. Its risks, open: capturing
-  a proposal, autosaving an outcome or the notes while the meeting ends
-  don't check again under the lock (a waiting proposal pointing to the
-  ended meeting, missing from its outputs; text changed after the
-  outputs went out); the outputs of a meeting ended by its circle's
-  removal go to its attendees only, not to members who joined while it
-  ran; the role's page moves a checklist item into any circle given in
-  `?circle=` (the API refuses it); editing a tension left in a role's
-  own meeting on its page may not offer its current place.
+  mails, the English and German help in step. Its risks were all bugs
+  (fixed in the next round).
+  Round of 2026-12-13 on pages trusting the request and checks made
+  before the structure's lock (its bugs fixed: the actions in a meeting
+  checked it ran before waiting for the lock, so a meeting ending
+  meanwhile got a discard withdrawing its proposal unmailed, a proposal
+  captured on it, notes and items changed after its outputs; the
+  proposer withdrew a waiting proposal put on a running agenda
+  meanwhile; a meeting started in a circle removed meanwhile kept running
+  in the archived circle; a tension left in a role's own meeting
+  couldn't be edited; the role page's `?circle=` moved checklist items
+  into any circle; decided and done: a discard in a meeting ended
+  meanwhile is refused, the proposal waits; a meeting ended by its
+  circle's removal mails its outputs to the members until then; items
+  of governance meetings aren't reopened, their decisions are applied
+  and the next items start from them, elections are added again).
+  Checked fine: the forms' choices and the IDs the other POST views
+  take are limited to what their pages offer. Its risk, open:
+  `agenda_tensions()` builds the inbox with `can_run()` before the
+  lock, somebody whose secretary role was just taken over could still
+  add attendees' tensions in that moment.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
