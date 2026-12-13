@@ -156,7 +156,13 @@ def return_to_inbox(meeting):
         if meeting.circle
         else []
     )
-    Tension.objects.filter(agenda_item__in=items).update(agenda_item=None)
+    # Those captured into proposals stay out of the inbox with them, not
+    # tied to the item: releasing the proposal later (deleting its draft,
+    # withdrawing it) puts them back
+    Tension.objects.filter(
+        Q(agenda_item__is_completed=False) | ~Q(proposal=None),
+        agenda_item__meeting=meeting,
+    ).update(agenda_item=None)
     circle_members = set(members(meeting.circle)) if typed else set()
     for item in typed:
         # Guests' and those deactivated meanwhile couldn't use them: the

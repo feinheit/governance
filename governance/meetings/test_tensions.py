@@ -353,6 +353,82 @@ class TensionInboxTest(TestCase):
         self.assertEqual(proposal.status, Proposal.IN_MEETING)
         self.assertFalse(Tension.objects.open().exists())
 
+    def captured(self):
+        """A tension captured into a proposal left waiting when its meeting
+        ended"""
+        from governance.meetings.activity import end_meeting
+
+        tension = self.tension(self.bob, "Knives dull")
+        meeting = self.start(kind="governance")
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/tensions/", {"tensions": [tension.pk]}
+        )
+        item = AgendaItem.objects.get(tension=tension)
+        self.client.post(f"/meetings/{meeting.pk}/step/", {"step": "agenda"})
+        self.client.post(f"/agenda/{item.pk}/process/")
+        self.client.post(f"/agenda/{item.pk}/proposal/")
+        end_meeting(Meeting.objects.get(pk=meeting.pk))
+        proposal = Proposal.objects.get()
+        self.assertEqual(proposal.status, Proposal.IN_MEETING)
+        self.assertFalse(Tension.objects.open().exists())
+        return tension, proposal
+
+    def test_captured_draft_deleted(self):
+        """A captured tension comes back when its proposal, expired to its
+        draft, is deleted"""
+        from governance.proposals.process import expire_waiting
+
+        tension, proposal = self.captured()
+        expire_waiting(now=timezone.now() + dt.timedelta(days=100))
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.DRAFT)
+        proposal.delete()
+        self.assertEqual(list(Tension.objects.open()), [tension])
+
+    def test_captured_released(self):
+        """A captured tension comes back when its proposal is withdrawn
+        because its proposer can't sign in anymore"""
+        from governance.proposals.process import expire_waiting
+
+        tension, proposal = self.captured()
+        User.objects.filter(pk=self.bob.pk).update(is_active=False)
+        expire_waiting(now=timezone.now() + dt.timedelta(days=100))
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.WITHDRAWN)
+        self.assertEqual(list(Tension.objects.open()), [tension])
+
+    def test_captured_circle_removed(self):
+        """A captured tension goes up with its proposal withdrawn with the
+        circle, later or while the meeting runs"""
+        from governance.proposals.instructions import adopt
+
+        anchor = Role.objects.create(name="Example Ltd", is_circle=True)
+        anchor.create_core_roles()
+        self.kitchen.circle = anchor
+        self.kitchen.save()
+        _tension, _proposal = self.captured()
+        running = self.tension(self.bob, "Oven broken")
+        meeting = self.start(kind="governance")
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/tensions/", {"tensions": [running.pk]}
+        )
+        item = AgendaItem.objects.get(tension=running)
+        self.client.post(f"/agenda/{item.pk}/process/")
+        self.client.post(f"/agenda/{item.pk}/proposal/")
+        adopt(
+            Proposal.objects.create(
+                circle=anchor,
+                proposer=self.ada,
+                tension="Kitchen",
+                created_at=timezone.now(),
+                instructions=[{"op": "remove", "path": f"/roles/{self.kitchen.pk}"}],
+            )
+        )
+        self.assertEqual(
+            sorted(Tension.objects.open().values_list("title", "circle")),
+            [("Knives dull", anchor.pk), ("Oven broken", anchor.pk)],
+        )
+
     def closing(self, instruction):
         """The kitchen in a circle above, a tension in its inbox, a private
         one, an item typed in its running meeting; adopts the instruction
