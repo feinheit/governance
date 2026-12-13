@@ -1737,6 +1737,22 @@ class ProcessingTest(TestCase):
         self.assertContains(response, "Too bossy")
 
 
+class ReopenTest(TestCase):
+    setUp = ProcessingTest.setUp
+
+    def test_not_in_governance_meetings(self):
+        """Governance items aren't reopened, their decisions are applied and
+        the next items start from them, elections are added again (decided
+        2026-12-13)"""
+        self.item.is_completed = True
+        self.item.save()
+        self.client.force_login(self.bob)
+        response = self.client.post(f"/agenda/{self.item.pk}/reopen/")
+        self.assertEqual(response.status_code, 403)
+        self.item.refresh_from_db()
+        self.assertTrue(self.item.is_completed)
+
+
 class EndedMeanwhileTest(TestCase):
     """Actions in a meeting which ended while they waited for the structure's
     lock (``end_meeting()`` holds it) are refused"""

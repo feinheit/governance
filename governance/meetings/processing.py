@@ -76,8 +76,10 @@ def item_step(request, pk):
 @require_POST
 def item_reopen(request, pk):
     """A completed item becomes the current one again, e.g. to correct its
-    outcome"""
-    item = running_item(request, pk)
+    outcome; only in tactical meetings: a governance meeting's decisions are
+    applied, the next items start from them, elections are added again
+    (decided 2026-12-13)"""
+    item = running_item(request, pk, tactical=True)
     item.is_completed = False
     item.save(update_fields=["is_completed"])
     meeting = item.meeting
