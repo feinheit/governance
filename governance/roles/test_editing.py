@@ -224,6 +224,26 @@ class EditingTest(TestCase):
         self.assertContains(response, "Cook")
         self.assertNotContains(response, "Kitchen in Example Ltd")
 
+    def test_reported_by_another_circle(self):
+        """``?circle=`` of a circle whose page doesn't list the item offers
+        nothing more: the role's own choices (the API refuses moving items
+        into other circles too)"""
+        sales = Role.objects.create(name="Sales", is_circle=True)
+        sales.create_core_roles()
+        seller = Role.objects.create(name="Seller", circle=sales)
+        item = ChecklistItem.objects.create(role=self.cook, description="Oven")
+        self.client.force_login(self.eve)
+        data = {"description": "Oven", "frequency": "", "link": ""}
+        for url in [
+            f"/items/checklist/{item.pk}/?circle={sales.pk}",
+            f"/roles/{self.cook.pk}/checklist/new/?circle={sales.pk}",
+        ]:
+            self.assertNotContains(self.client.get(url), "Seller")
+            self.client.post(url, data | {"reported_by": f"{seller.pk}"})
+        self.assertEqual(
+            list(ChecklistItem.objects.values_list("role", flat=True)), [self.cook.pk]
+        )
+
     def test_reported_by_on_a_roles_page(self):
         """A role's page adds and edits the role's items only, reported in
         its circle; the whole circle's stays when it's set already"""

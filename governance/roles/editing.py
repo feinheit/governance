@@ -163,9 +163,15 @@ def role_reporters(role):
 
 def page_reporters(request, item):
     """The choices of the page the form was opened on: a circle's page
-    passes ``?circle=``, adding on a circle's page adds to the circle"""
+    passes ``?circle=``, adding on a circle's page adds to the circle; only
+    the pages listing the item, its circle's and its own (others, e.g.
+    crafted, would move it into any circle, which the API refuses too)"""
     pk = request.GET.get("circle", "")
-    page = pk.isdigit() and Role.objects.active().circles().filter(pk=pk).first()
+    page = (
+        pk.isdigit()
+        and int(pk) in {item.role_id, item.role.circle_id}
+        and Role.objects.active().circles().filter(pk=pk).first()
+    )
     if page:
         return circle_reporters(page)
     if item.role.is_circle:
