@@ -17,6 +17,7 @@ from governance.roles.permissions import (
     acting_secretaries,
     circle_leads,
     members,
+    members_until_today,
     standing_in,
 )
 
@@ -596,7 +597,11 @@ def meeting_recipients(meeting, proposals):
 
     users = Q(pk__in=meeting.attendees.all())
     if meeting.circle:
-        users |= Q(pk__in=recipients(meeting.circle))
+        # Ended by its circle's removal: those who were members until then
+        # (decided 2026-12-13)
+        users |= Q(pk__in=members_until_today(meeting.circle)) | Q(
+            notify_all=True, is_active=True
+        )
     # Those its elections replaced in roles archived since, which announce
     # nothing (``announce_elections()``, decided 2026-11-29)
     users |= Q(

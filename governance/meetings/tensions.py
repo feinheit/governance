@@ -18,18 +18,18 @@ from django.utils import timezone
 from django.utils.text import Truncator
 from django.utils.translation import gettext, gettext_lazy as _
 
-from governance.accounts.models import User
 from governance.forms import ModelForm, next_url
 from governance.locking import lock_structure
 from governance.meetings.access import can_add_items, can_run
 from governance.meetings.models import AgendaItem, Meeting, Tension
-from governance.roles.models import Assignment, Role
+from governance.roles.models import Role
 from governance.roles.permissions import (
     ALLOWED,
     acting_secretaries,
     as_admin,
     is_member,
     members,
+    members_until_today,
 )
 
 
@@ -142,22 +142,6 @@ def inbox(user, meeting):
             | (~Q(owner__in=members(meeting.circle).values("pk")) & Q(is_private=False))
         )
     return tensions.filter(owner=user)
-
-
-def members_until_today(circle):
-    """The circle's members; removed while its meeting ran (the meeting ends
-    after the removal ended the assignments), those who held its roles
-    until today"""
-    if not circle.archived_on:
-        return members(circle)
-    day = timezone.localdate()
-    return User.objects.active().filter(
-        pk__in=Assignment.objects.filter(
-            Q(starts_on__isnull=True) | Q(starts_on__lte=day),
-            Q(ends_on__isnull=True) | Q(ends_on__gte=day),
-            role__circle=circle,
-        ).values("user")
-    )
 
 
 def return_to_inbox(meeting):

@@ -557,6 +557,41 @@ class TensionInboxTest(TestCase):
             },
         )
 
+    def test_circle_removed_outputs(self):
+        """A meeting ended by its circle's removal mails its outputs to those
+        who were members until then, also those who joined while it ran
+        (decided 2026-12-13)"""
+        from django.core import mail
+
+        from governance.proposals.instructions import adopt
+
+        anchor = Role.objects.create(name="Example Ltd", is_circle=True)
+        anchor.create_core_roles()
+        self.kitchen.circle = anchor
+        self.kitchen.save()
+        meeting = self.start()
+        dave = User.objects.create_user("dave@example.com", full_name="Dave")
+        Assignment.objects.create(role=self.cook, user=dave)
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(
+                Proposal.objects.create(
+                    circle=anchor,
+                    proposer=self.eve,
+                    tension="Kitchen",
+                    created_at=timezone.now(),
+                    instructions=[
+                        {"op": "remove", "path": f"/roles/{self.kitchen.pk}"}
+                    ],
+                )
+            )
+        self.assertFalse(Meeting.objects.get(pk=meeting.pk).is_running)
+        outputs = {
+            message.to[0] for message in mail.outbox if str(meeting) in message.subject
+        }
+        self.assertEqual(
+            outputs, {"ada@example.com", "bob@example.com", "dave@example.com"}
+        )
+
     def test_private_draft_of_somebody_deactivated(self):
         """The private tension of a deactivated person's draft withdrawn
         with its circle stays private, the draft was never published

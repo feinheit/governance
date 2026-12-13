@@ -15,6 +15,7 @@ constitution doesn't do) or ``AS_ADMIN``. The pages mark the latter two
 from collections import UserList
 
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from governance.roles.constitution import FACILITATOR, LEAD, REP, SECRETARY
@@ -261,6 +262,24 @@ def members(circle):
             .values("user")
         )
         | Q(pk__in=circle_leads(circle).values("pk"))
+    )
+
+
+def members_until_today(circle):
+    """The circle's members; removed while its meeting ran (the meeting ends
+    after the removal ended the assignments), those who held its roles
+    until today"""
+    if not circle.archived_on:
+        return members(circle)
+    day = timezone.localdate()
+    from governance.accounts.models import User
+
+    return User.objects.active().filter(
+        pk__in=Assignment.objects.filter(
+            Q(starts_on__isnull=True) | Q(starts_on__lte=day),
+            Q(ends_on__isnull=True) | Q(ends_on__gte=day),
+            role__circle=circle,
+        ).values("user")
     )
 
 
