@@ -76,7 +76,8 @@ privat macht sie nur, wem sie gehört). Dann entweder:
 Entfernen des Punkts von der Agenda legt die Spannung zurück. Endet das
 Meeting, kommen die unbearbeiteten Punkte in die Inbox, auch die im
 Meeting hinzugefügten; nicht Vorschläge (sie warten auf das nächste
-Meeting) und Wahlen. Die im Meeting von Gästen und von inzwischen
+Meeting), Wahlen und Punkte mit Ergebnis oder Link (bearbeitet, auch ohne
+"Erledigt"). Die im Meeting von Gästen und von inzwischen
 deaktivierten Personen hinzugefügten gehören dort niemandem (unter "Niemand" in "Aus der Inbox"): wer Secretary ist, setzt
 sie auf eine Agenda, die Mitglieder ändern oder löschen sie. Ebenso die
 Spannung eines Vorschlags, der zurückgezogen wird, weil sich die

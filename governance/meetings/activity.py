@@ -82,6 +82,11 @@ def end_meeting(meeting, at=None, *, closed_by=None):
     meeting.proposals.filter(status=Proposal.IN_MEETING).update(
         waiting_since=meeting.ended_at
     )
+    # Items with an outcome or a link are processed, also without "Done":
+    # in the outputs, not back in the inbox (decided 2026-12-13)
+    meeting.agenda_items.filter(is_completed=False).exclude(outcome="", link="").update(
+        is_completed=True
+    )
     # Unprocessed tensions go (back) into the circle's inbox
     return_to_inbox(meeting)
     # Copies left on the agenda whose original was decided while it ran

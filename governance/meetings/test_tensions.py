@@ -286,6 +286,39 @@ class TensionInboxTest(TestCase):
         self.assertEqual(list(Tension.objects.open()), [tension])
         self.assertFalse(AgendaItem.objects.exists())
 
+    def test_outcome_without_done(self):
+        """Items with an outcome or a link but not marked done are processed
+        when the meeting ends: in its outputs, not back in the inbox
+        (decided 2026-12-13)"""
+        from governance.meetings.activity import end_meeting
+
+        tension = self.tension(self.bob, "Knives dull")
+        meeting = self.start()
+        self.client.post(
+            f"/meetings/{meeting.pk}/agenda/tensions/", {"tensions": [tension.pk]}
+        )
+        AgendaItem.objects.create(meeting=meeting, label="Oven", owner=self.bob)
+        AgendaItem.objects.create(meeting=meeting, label="Fridge", owner=self.bob)
+        self.client.post(f"/meetings/{meeting.pk}/step/", {"step": "tensions"})
+        knives, oven = (
+            meeting.agenda_items.get(label=label) for label in ["Knives dull", "Oven"]
+        )
+        for item, data in [
+            (knives, {"outcome": "@Cook sharpens them", "link": ""}),
+            (oven, {"outcome": "", "link": "https://example.com/oven"}),
+        ]:
+            self.client.post(f"/agenda/{item.pk}/process/")
+            self.client.post(
+                f"/agenda/{item.pk}/outcome/", data, headers={"X-Autosave": "true"}
+            )
+        end_meeting(Meeting.objects.get(pk=meeting.pk))
+        self.assertEqual(
+            set(meeting.agenda_items.filter(is_completed=True)), {knives, oven}
+        )
+        self.assertEqual(
+            list(Tension.objects.open().values_list("title", flat=True)), ["Fridge"]
+        )
+
     def test_back_whole(self):
         """An item's label goes back into the inbox whole, tensions' titles
         are as long as agenda items' labels"""

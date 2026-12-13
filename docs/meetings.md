@@ -77,8 +77,9 @@ only you make one private). Then either:
 
 Removing the item from the agenda puts the tension back. When the
 meeting ends, the items left unprocessed go into the inbox, also those
-added in the meeting; not proposals (they wait for the next meeting) or
-elections. Those added in the meeting by guests and by people deactivated
+added in the meeting; not proposals (they wait for the next meeting),
+elections or items with an outcome or a link (processed, also without
+"Done"). Those added in the meeting by guests and by people deactivated
 meanwhile have no owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda, the
 members change or delete them. So does the tension of a proposal withdrawn
 because its proposer can't sign in anymore when it expires, conflicts or
