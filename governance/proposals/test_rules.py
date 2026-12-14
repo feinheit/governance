@@ -56,6 +56,37 @@ class ProblemsTest(TestCase):
         )
         self.assertEqual(problems(proposal), ["Baker doesn't exist anymore."])
 
+    def test_problems_without_mention_syntax(self):
+        """Problems quote texts as they read, not their mentions' syntax"""
+        from governance.proposals.instructions import problems
+        from governance.roles.models import Accountability
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        mention = f"Soup for @[Kitchen](role:{kitchen.pk})"
+        soup = Accountability.objects.create(role=cook, text=mention)
+        path = f"/roles/{cook.pk}/accountabilities"
+        for instruction, problem in [
+            (
+                {
+                    "op": "replace",
+                    "path": f"{path}/{soup.pk}",
+                    "original_value": "Soup",
+                    "value": "Stew",
+                },
+                "Cook: Soup for @Kitchen has been changed since the proposal was drafted.",
+            ),
+            (
+                {"op": "remove", "path": f"{path}/999999", "original_value": mention},
+                "Soup for @Kitchen doesn't exist anymore.",
+            ),
+        ]:
+            with self.subTest(instruction=instruction):
+                self.assertEqual(
+                    problems(Proposal(circle=kitchen, instructions=[instruction])),
+                    [problem],
+                )
+
     def test_no_empty_names(self):
         """Names, titles, accountabilities and domains aren't emptied, e.g.
         from the API; purposes and policies' bodies may be empty"""

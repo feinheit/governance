@@ -145,6 +145,9 @@ class Applier:
         self.moves = {}
 
     def problem(self, message, **kwargs):
+        # Texts as they read (pages, mails, the API), not their mentions'
+        # syntax
+        kwargs = {key: plain_mentions(str(value)) for key, value in kwargs.items()}
         # Once, even if several instructions refer to the missing role
         if (problem := message % kwargs) not in self.problems:
             self.problems.append(problem)
@@ -280,7 +283,7 @@ class Applier:
                 self.problem(
                     _("%(role)s already has %(text)s."),
                     role=obj.role,
-                    text=plain_mentions(str(obj)),
+                    text=obj,
                 )
 
     def apply_one(self, instruction):
