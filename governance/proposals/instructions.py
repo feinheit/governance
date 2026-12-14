@@ -526,6 +526,10 @@ class Applier:
             rf"/roles/{KEY}/supporting_circle/(roles|policies)/{KEY}", path
         ):
             # Into a sub-circle or any sub-circle thereof (5.2)
+            if source and source != f"/{match[2]}/{match[3]}":
+                # What it moves, the mails read it
+                self.unsupported(path)
+                return
             target = self.get("roles", match[1], deep=True)
             obj = self.get(match[2], match[3])
             kind = match[2]
@@ -889,7 +893,9 @@ def replace_keys(proposal, created):
         )
 
     proposal.instructions = [
-        instruction | {"path": replace(instruction["path"])}
+        instruction
+        | {"path": replace(instruction["path"])}
+        | ({"from": replace(instruction["from"])} if "from" in instruction else {})
         for instruction in proposal.instructions
     ]
     proposal.names = {replace(key): name for key, name in proposal.names.items()}

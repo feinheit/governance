@@ -128,6 +128,60 @@ class ProblemsTest(TestCase):
                     problems(Proposal(circle=kitchen, instructions=instructions)),
                 )
 
+    def test_moves_from_where_they_say(self):
+        """A move's ``from`` names what its path moves (the API takes any
+        instructions; the mails read the circle it left from it); adopted,
+        it refers to what the proposal added by its ID like the path"""
+        from governance.proposals.instructions import adopt, problems
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        waiter = Role.objects.create(name="Waiter", circle=kitchen)
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        baker = Role.objects.create(name="Baker", circle=bakery)
+        pantry = Role.objects.create(name="Pantry", is_circle=True, circle=kitchen)
+        pantry.create_core_roles()
+        move = {
+            "op": "move",
+            "path": f"/roles/{bakery.pk}/supporting_circle/roles/{cook.pk}",
+            "from": f"/roles/{waiter.pk}",
+        }
+        self.assertEqual(
+            problems(Proposal(circle=kitchen, instructions=[move])),
+            [f"The app can't apply {move['path']} yet."],
+        )
+        # Out of a sub-circle: checked against the circle it names
+        move = {
+            "op": "move",
+            "path": f"/roles/{baker.pk}",
+            "from": f"/circles/{pantry.pk}/roles/{baker.pk}",
+        }
+        self.assertEqual(
+            problems(Proposal(circle=kitchen, instructions=[move])),
+            ["Baker isn't governed by Pantry."],
+        )
+        proposal = adopt(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=User.objects.create_user("ada@example.com"),
+                tension="Bread",
+                created_at=timezone.now(),
+                instructions=[
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1/name", "value": "Oven"},
+                    {
+                        "op": "move",
+                        "path": f"/roles/{bakery.pk}/supporting_circle/roles/n1",
+                        "from": "/roles/n1",
+                    },
+                ],
+            )
+        )
+        oven = Role.objects.get(name="Oven")
+        self.assertEqual(proposal.instructions[-1]["from"], f"/roles/{oven.pk}")
+
     def test_names_stripped(self):
         """Names and titles don't keep spaces around them (the API takes
         them): "Baker " was another name than "Baker", mentions of both
