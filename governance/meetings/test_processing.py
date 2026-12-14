@@ -1880,6 +1880,34 @@ class EndedMeanwhileTest(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertFalse(Meeting.objects.exists())
 
+    def test_active_while_ending_inactive(self):
+        """The hourly task doesn't end a meeting which became active while it
+        waited for the lock: an adoption then was missing from the outputs,
+        never mailed"""
+        from unittest import mock
+
+        from governance.meetings import activity
+
+        Meeting.objects.filter(pk=self.meeting.pk).update(
+            started_at=timezone.now() - dt.timedelta(hours=5),
+            active_at=timezone.now() - dt.timedelta(hours=4),
+        )
+        lock_structure = activity.lock_structure
+        adopted = []
+
+        def active_meanwhile():
+            if not adopted:
+                adopted.append(True)
+                self.client.force_login(self.bob)
+                self.client.post(f"/agenda/{self.item.pk}/adopt/")
+            lock_structure()
+
+        with mock.patch.object(activity, "lock_structure", active_meanwhile):
+            activity.end_inactive_meetings()
+        self.proposal.refresh_from_db()
+        self.assertEqual(self.proposal.status, Proposal.ADOPTED)
+        self.assertTrue(Meeting.objects.get(pk=self.meeting.pk).is_running)
+
 
 class ProposalWithoutProposerTest(TestCase):
     def test_others_proposals_without_proposer(self):

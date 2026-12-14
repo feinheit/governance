@@ -11,6 +11,7 @@ from functools import partial
 
 from django.db import transaction
 from django.db.models import Q
+from django.db.models.functions import Coalesce
 from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.utils import timezone
 
@@ -53,27 +54,31 @@ def connect():
 
 
 @transaction.atomic
-def end_meeting(meeting, at=None, *, closed_by=None):
+def end_meeting(meeting, at=None, *, closed_by=None, inactive_before=None):
     """Ends the meeting, its outputs go out by mail; a circle which lost its
     last roles in it turns back into a role now. Once: ending it twice at
     the same moment (two people, somebody and the hourly task) waits for
     the first, adopting in it too; returns whether it ended it.
     ``closed_by``: the proposal removing its circle or turning it back into
-    a role, which the outputs name"""
+    a role, which the outputs name; ``inactive_before``: only when inactive
+    since, checked under the lock (the hourly task)"""
     from governance.meetings.elections import announce_elections
     from governance.meetings.tensions import return_to_inbox
     from governance.proposals.instructions import revert_after_meeting
     from governance.proposals.process import follow, given_back, withdraw_copies
 
     lock_structure()
-    ended_at = (
+    ended_at, active_at = (
         Meeting.objects
         .select_for_update()
-        .values_list("ended_at", flat=True)
+        .values_list("ended_at", Coalesce("active_at", "started_at"))
         .get(pk=meeting.pk)
     )
     if ended_at:
         meeting.ended_at = ended_at
+        return False
+    if inactive_before and active_at >= inactive_before:
+        # Active while the hourly task waited for the lock, e.g. an adoption
         return False
     meeting.ended_at = at or timezone.now()
     meeting.current_item = None
@@ -132,5 +137,7 @@ def end_inactive_meetings(meetings=None):
     )
     count = 0
     for meeting in inactive:
-        count += end_meeting(meeting, meeting.active_at or meeting.started_at)
+        count += end_meeting(
+            meeting, meeting.active_at or meeting.started_at, inactive_before=cutoff
+        )
     return count
