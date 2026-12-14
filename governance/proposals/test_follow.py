@@ -91,6 +91,34 @@ class FollowTest(TestCase):
                 )
             )
 
+    def test_request_taken_back_while_following(self):
+        """A member of the old circle doesn't take back a request for a
+        meeting once the proposal followed its roles meanwhile: refused like
+        afterwards (decided 2026-12-14)"""
+        from unittest import mock
+
+        from governance.proposals import process
+        from governance.proposals.models import Response
+
+        proposal = process.publish(self.proposal(self.bob))
+        process.respond(proposal, self.eve, Response.MEETING)
+        respond = process.respond
+
+        def moved_meanwhile(*args, **kwargs):
+            # Adopted while the request waited for the lock
+            self.move_cook()
+            return respond(*args, **kwargs)
+
+        self.client.force_login(self.eve)
+        with mock.patch.object(process, "respond", moved_meanwhile):
+            self.client.post(
+                f"/proposals/{proposal.pk}/respond/", {"kind": Response.CONSENT}
+            )
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, proposal.circle), (Proposal.IN_MEETING, self.bakery)
+        )
+
     def test_follow(self):
         draft = self.proposal(tension="Draft")
         published = self.proposal(

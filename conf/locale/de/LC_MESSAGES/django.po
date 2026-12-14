@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 19:20+0100\n"
+"POT-Creation-Date: 2026-12-14 08:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1648,6 +1648,10 @@ msgstr "%(user)s hat %(role)s in %(circle)s nicht mehr: wähle eine andere Rolle
 #: governance/proposals/process.py
 msgid "Only drafts with changes can be published."
 msgstr "Nur Entwürfe mit Änderungen können veröffentlicht werden."
+
+#: governance/proposals/process.py
+msgid "Only the circle's members respond."
+msgstr "Nur die Mitglieder des Kreises antworten."
 
 #: governance/proposals/process.py
 msgid "Request a meeting to object."

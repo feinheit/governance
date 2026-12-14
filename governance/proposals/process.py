@@ -201,6 +201,13 @@ def respond(proposal, user, kind, text=""):
     # Locked, with its status in the database (two last consents at once);
     # comments also while it waits for a meeting
     status = locked_status(proposal)
+    # Its circle read again: following its roles into another circle
+    # meanwhile, only that circle's members respond (decided 2026-12-14)
+    proposal.circle = Role.objects.get(
+        pk=Proposal.objects.values_list("circle", flat=True).get(pk=proposal.pk)
+    )
+    if user.pk != proposal.proposer_id and not is_member(user, proposal.circle):
+        raise ProposalError([_("Only the circle's members respond.")])
     taking_back = status == Proposal.IN_MEETING and kind == Response.CONSENT
     if kind == Response.OBJECTION:
         # Objections are tested by the facilitator, so they're raised in the
