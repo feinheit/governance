@@ -1907,6 +1907,28 @@ Deliberately not modelled:
   stay on it (pages and API, no lock); `members_changed` about a circle
   turned back by its super-circle's proposal goes to the Role Leads of
   the role it became.
+  Round of 2026-12-14 on the proposals' instructions (its bugs fixed: a
+  role renamed and moved in one proposal, or a policy retitled and moved,
+  wasn't checked for its name where it ended up (the applier kept the
+  first copy it loaded, now one instance per object); mentions of the old
+  circle's core roles came back in a moved role's texts the proposal set
+  when linking a role it adds, now they follow at the end, whatever the
+  order (decided 2026-12-14); a proposal following its roles conflicted
+  with the texts it changes when they mentioned a core role, now its
+  values follow too; problems showed the mentions' syntax; turning a
+  circle back and then moving its roles out on the pages could never be
+  adopted (the turning back goes after the moves now, `normalize()`); the
+  API took a new key added twice, names with spaces around them and a
+  move's `from` naming something else; adopted, a new role made a circle
+  read as two changes, a new role moved kept `n1` in `from` and read as a
+  raw path before). Decided 2026-12-14 and done: an accountability or
+  domain changed to a text its role already has is a problem like adding
+  it. Decided 2026-12-14: removing or moving a role or policy changed
+  meanwhile isn't a conflict (only `test` checks it's still there). Left:
+  instructions after adding something new skip the governance and
+  archived checks for it (harmless within one proposal); policies added
+  before the first role making a role a circle are refused through the
+  API, after it accepted, and the pages don't add one in that proposal.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
