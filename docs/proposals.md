@@ -58,7 +58,8 @@ has a role of that name can't be adopted. Roles which shared a name
 before stay until one is renamed; the circle's page tells its Secretary
 and Circle Leads. The same goes for the titles of a circle's policies:
 adding, renaming or moving one into a circle which already has a policy
-of that title is refused.
+of that title is refused, and for a role's accountabilities and domains:
+adding one or changing it to a text the role already has.
 
 The core roles (Circle Lead, Facilitator, Secretary, Circle Rep) stay as
 the constitution defines them: proposals don't add accountabilities or

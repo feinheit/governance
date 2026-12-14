@@ -67,7 +67,8 @@ gleich hiessen, bleiben, bis eine umbenannt wird; die Seite des Kreises
 sagt es denen, die Secretary oder Circle Lead sind. Dasselbe gilt für die
 Titel der Policies eines Kreises: eine Policy hinzuzufügen, umzubenennen
 oder in einen Kreis zu verschieben, der schon eine Policy dieses Titels
-hat, geht nicht.
+hat, geht nicht, und für die Accountabilities und Domains einer Rolle:
+eine hinzuzufügen oder in einen Text zu ändern, den die Rolle schon hat.
 
 Die Kernrollen (Circle Lead, Facilitator, Secretary, Circle Rep) bleiben,
 wie die Verfassung sie definiert: Vorschläge fügen ihnen keine

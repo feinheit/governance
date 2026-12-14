@@ -135,7 +135,8 @@ class Applier:
         # Roles named or moved: their names are unique in their circle
         # (check_names())
         self.named = set()
-        # Policies renamed or moved, whose title may be taken there
+        # Policies renamed or moved, whose title may be taken there, and
+        # accountabilities and domains changed (check_duplicates())
         self.titled = {}  # In order, as keys
         # One instance of each role and policy (get()): the sets above hold
         # the first one, which later instructions change too
@@ -278,8 +279,15 @@ class Applier:
         """What the proposal adds doesn't exist already: e.g. a copy of the
         proposal adopted in a meeting while the original was published
         (decided 2026-11-29); nor do the titles of policies it renames or
-        moves, like roles' names (decided 2026-12-09)"""
-        for obj in dict.fromkeys([*self.created.values(), *self.titled]):
+        moves, like roles' names (decided 2026-12-09), nor the texts it
+        changes accountabilities and domains to (decided 2026-12-14)"""
+        for found in dict.fromkeys([*self.created.values(), *self.titled]):
+            obj = found
+            if isinstance(found, Accountability | Domain):
+                # As they are now: changed again or removed since
+                obj = type(found).objects.filter(pk=found.pk).first()
+            if obj is None:
+                continue
             if isinstance(obj, Accountability | Domain):
                 same = type(obj).objects.filter(role=obj.role_id, text=obj.text)
             elif isinstance(obj, Policy) and obj.title.strip():
@@ -485,6 +493,7 @@ class Applier:
             obj.text = value or ""
             obj.save(update_fields=["text"])
             self.texts.append((obj, "text"))
+            self.titled[obj] = None
         else:
             self.unsupported(instruction["path"])
 

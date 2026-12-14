@@ -418,6 +418,46 @@ class ProblemsTest(TestCase):
             [],
         )
 
+    def test_unique_texts(self):
+        """Replacing an accountability or domain with a text its role has
+        already is a problem like adding it (decided 2026-12-14); swapping
+        them isn't"""
+        from governance.proposals.instructions import problems
+        from governance.roles.models import Accountability, Domain
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        soup, stew = (
+            Accountability.objects.create(role=cook, text=text, position=position)
+            for position, text in enumerate(["Soup", "Stew"])
+        )
+        _pots, pans = (
+            Domain.objects.create(role=cook, text=t) for t in ["Pots", "Pans"]
+        )
+
+        def replace(kind, obj, value):
+            return {
+                "op": "replace",
+                "path": f"/roles/{cook.pk}/{kind}/{obj.pk}",
+                "original_value": obj.text,
+                "value": value,
+            }
+
+        for instruction, problem in [
+            (replace("accountabilities", stew, "Soup"), "Cook already has Soup."),
+            (replace("domains", pans, "Pots"), "Cook already has Pots."),
+        ]:
+            with self.subTest(instruction=instruction):
+                self.assertEqual(
+                    problems(Proposal(circle=kitchen, instructions=[instruction])),
+                    [problem],
+                )
+        swap = [
+            replace("accountabilities", soup, "Stew"),
+            replace("accountabilities", stew, "Soup"),
+        ]
+        self.assertEqual(problems(Proposal(circle=kitchen, instructions=swap)), [])
+
     def test_unique_after_several_changes(self):
         """Renamed and moved in one proposal, a role's name and a policy's
         title are checked where they end up"""

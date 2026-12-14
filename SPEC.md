@@ -210,6 +210,9 @@ case, the core roles' too), checked for roles a proposal adds, renames
 or moves (`Applier.check_names()`): mentions of them would stay plain;
 duplicates from before stay until one is renamed, the circle's page
 tells its (acting) Secretary and Circle Leads (decided 2026-11-29).
+Likewise a circle's policies' titles and a role's accountabilities and
+domains, added or changed (`Applier.check_duplicates()`, decided
+2026-12-09 and 2026-12-14).
 
 **Text** is light Markdown in plain textareas, no rich text editor.
 
