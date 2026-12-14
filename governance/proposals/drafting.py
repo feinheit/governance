@@ -535,6 +535,9 @@ def editable_proposal(request, pk):
 
 
 def proposal_create(request, pk):
+    if request.method == "POST":
+        # Not in a circle removed while the request waited
+        lock_structure()
     circle = get_object_or_404(Role.objects.active().with_inside(), pk=pk)
     roles = proposer_roles(request.user, circle)
     if not roles.exists():

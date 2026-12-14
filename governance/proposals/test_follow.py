@@ -119,6 +119,58 @@ class FollowTest(TestCase):
             (proposal.status, proposal.circle), (Proposal.IN_MEETING, self.bakery)
         )
 
+    def test_drafted_while_circle_removed(self):
+        """No draft is created in a circle removed while the request waited,
+        from the page or the API"""
+        from unittest import mock
+
+        from governance.proposals import api, drafting
+
+        self.client.force_login(self.ada)
+        for module in [drafting, api]:
+            bakery = Role.objects.create(
+                name=f"Bakery {module.__name__}", is_circle=True, circle=self.kitchen
+            )
+            bakery.create_core_roles()
+            baker = Role.objects.create(name="Baker", circle=bakery)
+            Assignment.objects.create(role=baker, user=self.ada)
+            lock_structure = module.lock_structure
+
+            def removed_meanwhile(bakery=bakery, lock_structure=lock_structure):
+                if Role.objects.get(pk=bakery.pk).archived_on is None:
+                    adopt(
+                        Proposal.objects.create(
+                            circle=self.kitchen,
+                            proposer=self.bob,
+                            tension="Bakery",
+                            created_at=timezone.now(),
+                            instructions=[
+                                {"op": "remove", "path": f"/roles/{bakery.pk}"}
+                            ],
+                        )
+                    )
+                lock_structure()
+
+            with mock.patch.object(module, "lock_structure", removed_meanwhile):
+                if module is api:
+                    response = self.client.post(
+                        "/api/proposals/",
+                        {
+                            "circle_id": bakery.pk,
+                            "role_id": baker.pk,
+                            "tension": "Bread",
+                            "instructions": [],
+                        },
+                        content_type="application/json",
+                    )
+                else:
+                    response = self.client.post(
+                        f"/roles/{bakery.pk}/proposals/new/",
+                        {"role": baker.pk, "tension": "Bread"},
+                    )
+            self.assertEqual(response.status_code, 404)
+            self.assertFalse(Proposal.objects.filter(circle=bakery).exists())
+
     def test_follow(self):
         draft = self.proposal(tension="Draft")
         published = self.proposal(

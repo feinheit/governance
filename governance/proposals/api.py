@@ -292,6 +292,9 @@ def required_tension(text):
 @router.post("proposals/", response=ProposalOut)
 def proposal_create(request, data: ProposalIn):
     """A draft; ``problems`` lists what would prevent adopting it"""
+    # Not in a circle removed while the request waited; its tension locked
+    # too (added to an agenda or drafted at the same moment)
+    lock_structure()
     circle = get_object_or_404(Role.objects.active().with_inside(), pk=data.circle_id)
     role = proposer_roles(request.user, circle).filter(pk=data.role_id).first()
     if role is None:
@@ -299,8 +302,7 @@ def proposal_create(request, data: ProposalIn):
     source = None
     if data.tension_id is not None:
         # Locked: added to an agenda or drafted at the same moment, it's
-        # one or the other (the structure first, ``lock_structure()``)
-        lock_structure()
+        # one or the other
         source = (
             Tension.objects
             .open()
