@@ -1373,6 +1373,31 @@ class DraftingTest(TestCase):
         waiter.refresh_from_db()
         self.assertEqual((self.cook.is_circle, waiter.circle), (True, self.cook))
 
+    def test_turn_back_then_move_out(self):
+        """A circle turned back into a role and then emptied: its roles and
+        policies move out before it turns back, whatever the order of the
+        clicks"""
+        pantry = Role.objects.create(name="Pantry", circle=self.kitchen, is_circle=True)
+        pantry.create_core_roles()
+        shelves = Role.objects.create(name="Shelves", circle=pantry)
+        labels = Policy.objects.create(role=pantry, title="Labels")
+        proposal = self.draft()
+        self.client.post(f"/proposals/{proposal.pk}/roles/{pantry.pk}/convert/")
+        for data in [
+            {"kind": "roles", "key": shelves.pk},
+            {"kind": "policies", "key": labels.pk},
+        ]:
+            self.client.post(f"/proposals/{proposal.pk}/move/", data)
+        proposal.refresh_from_db()
+        self.assertEqual(problems(proposal), [])
+        adopt(proposal)
+        for obj in [pantry, shelves, labels]:
+            obj.refresh_from_db()
+        self.assertEqual(
+            (pantry.is_circle, shelves.circle, labels.role, labels.archived_on),
+            (False, self.kitchen, self.kitchen, None),
+        )
+
     def test_elected_role_into_a_circle(self):
         """Circles aren't elected: a role elected by policy turned into a
         circle doesn't show its Role Leads "elected until" anymore"""

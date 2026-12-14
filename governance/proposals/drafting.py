@@ -112,7 +112,9 @@ def replace_subject(proposal, key, new, *, managed_only=True):
 
 
 def normalize(instructions):
-    """One ``test`` per existing subject, first, and only if it changes"""
+    """One ``test`` per existing subject, first, and only if it changes; a
+    circle turns back into a role after the moves out of it, which it
+    needs first (``Applier.convert()``)"""
     changed = {subject_of(i["path"]) for i in instructions if i["op"] != "test"}
     result, tested = [], set()
     for instruction in instructions:
@@ -122,6 +124,22 @@ def normalize(instructions):
                 continue
             tested.add(key)
         result.append(instruction)
+    for instruction in list(result):
+        if instruction["op"] != "remove" or not (
+            match := re.fullmatch(
+                r"/roles/(\w+)/supporting_circle", instruction["path"]
+            )
+        ):
+            continue
+        moves_out = [
+            index
+            for index, other in enumerate(result)
+            if other["op"] == "move"
+            and other.get("from", "").startswith(f"/circles/{match[1]}/")
+        ]
+        if moves_out and moves_out[-1] > result.index(instruction):
+            result.remove(instruction)
+            result.insert(moves_out[-1], instruction)
     return result
 
 
