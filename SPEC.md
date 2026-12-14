@@ -1883,6 +1883,27 @@ Deliberately not modelled:
   `agenda_tensions()` builds the inbox with `can_run()` before the
   lock, somebody whose secretary role was just taken over could still
   add attendees' tensions in that moment.
+  Round of 2026-12-14 on
+  membership read after removals and checks before the lock in the API
+  and the jobs (its bugs fixed: those assigned the day their circle was
+  removed while its meeting ran missed its outputs and their items lost
+  their owner, now the members until then include the removal's ended
+  Role Leads (decided 2026-12-14); the hourly task ended a meeting which
+  became active while it waited, its adoption then never mailed; an
+  async adoption applied the version it had loaded, also when its
+  proposer had published it again meanwhile (now read again under the
+  lock and checked still due, which also covers the last consent racing
+  a member joining); a member of the old circle took back a request
+  after the proposal followed its roles meanwhile (decided 2026-12-14:
+  refused like afterwards, "Only the circle's members respond."); a
+  tension or a draft added to a circle removed meanwhile, from the pages
+  and the API; the mail about a proposal following its roles missed the
+  old circle's members when it turned back into a role). Checked fine:
+  the help and the skills on today's changes. Its risks, open: items,
+  links and notes added to or moved onto a role archived at that moment
+  stay on it (pages and API, no lock); `members_changed` about a circle
+  turned back by its super-circle's proposal goes to the Role Leads of
+  the role it became.
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
