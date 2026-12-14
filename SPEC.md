@@ -1879,7 +1879,7 @@ Deliberately not modelled:
   of governance meetings aren't reopened, their decisions are applied
   and the next items start from them, elections are added again).
   Checked fine: the forms' choices and the IDs the other POST views
-  take are limited to what their pages offer. Its risk, open:
+  take are limited to what their pages offer. Decided 2026-12-14, left:
   `agenda_tensions()` builds the inbox with `can_run()` before the
   lock, somebody whose secretary role was just taken over could still
   add attendees' tensions in that moment.
