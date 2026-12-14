@@ -945,8 +945,18 @@ def adopt(proposal):
         proposal.instructions, proposal.circle_id
     )
     for role in applier.made_circles:
+        # After its own instructions if the proposal adds it: one addition,
+        # a circle (describe())
+        position = 0
+        if {"op": "add", "path": f"/roles/{role.pk}"} in proposal.instructions:
+            position = 1 + max(
+                index
+                for index, instruction in enumerate(proposal.instructions)
+                if instruction["op"] != "move"
+                and subject_of(instruction["path"]) == f"roles/{role.pk}"
+            )
         proposal.instructions.insert(
-            0, {"op": "add", "path": f"/roles/{role.pk}/supporting_circle"}
+            position, {"op": "add", "path": f"/roles/{role.pk}/supporting_circle"}
         )
         proposal.names[f"roles/{role.pk}"] = role.name
     for circle in applier.reverted:

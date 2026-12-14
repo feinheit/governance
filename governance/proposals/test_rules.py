@@ -672,6 +672,44 @@ class DescribeTest(TestCase):
             [(c.label, c.subject, c.new) for c in moved], [("Role", "Cook", "Pantry")]
         )
 
+    def test_new_role_becoming_a_circle(self):
+        """A role added and made a circle by moving a role into it reads as
+        one addition once adopted, like before"""
+        from governance.accounts.models import User
+        from governance.proposals.describe import describe
+        from governance.proposals.instructions import adopt
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        proposal = adopt(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=User.objects.create_user("ada@example.com"),
+                tension="Stock",
+                created_at=timezone.now(),
+                instructions=[
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1/name", "value": "Pantry"},
+                    {
+                        "op": "move",
+                        "from": f"/roles/{cook.pk}",
+                        "path": f"/roles/n1/supporting_circle/roles/{cook.pk}",
+                    },
+                ],
+            )
+        )
+        self.assertEqual(
+            [
+                (c.action, c.subject, c.details)
+                for c in describe(proposal.instructions, proposal.names)
+            ],
+            [
+                ("added", "Pantry", [("Name", "Pantry"), ("Circle", "yes")]),
+                ("moved", "Cook", []),
+            ],
+        )
+
 
 class CircleRepMovedUnderOwnLeadTest(TestCase):
     def test_moved_under_its_circle_reps_lead(self):
