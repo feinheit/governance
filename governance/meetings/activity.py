@@ -88,7 +88,7 @@ def end_meeting(meeting, at=None, *, closed_by=None):
         is_completed=True
     )
     # Unprocessed tensions go (back) into the circle's inbox
-    return_to_inbox(meeting)
+    return_to_inbox(meeting, closed_by)
     # Copies left on the agenda whose original was decided while it ran
     # are withdrawn now, like those waiting (decided 2026-12-02); not when
     # the housekeeping withdrew it, the copy carries it on (decided

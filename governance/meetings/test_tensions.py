@@ -587,8 +587,12 @@ class TensionInboxTest(TestCase):
         self.kitchen.circle = anchor
         self.kitchen.save()
         meeting = self.start()
+        # Assigned today, ending the assignment deletes it
         dave = User.objects.create_user("dave@example.com", full_name="Dave")
-        Assignment.objects.create(role=self.cook, user=dave)
+        Assignment.objects.create(
+            role=self.cook, user=dave, starts_on=timezone.localdate()
+        )
+        AgendaItem.objects.create(meeting=meeting, label="Oven", owner=dave)
         with self.captureOnCommitCallbacks(execute=True):
             adopt(
                 Proposal.objects.create(
@@ -608,6 +612,8 @@ class TensionInboxTest(TestCase):
         self.assertEqual(
             outputs, {"ada@example.com", "bob@example.com", "dave@example.com"}
         )
+        # Their item keeps its owner
+        self.assertEqual(Tension.objects.get(title="Oven").owner, dave)
 
     def test_private_draft_of_somebody_deactivated(self):
         """The private tension of a deactivated person's draft withdrawn

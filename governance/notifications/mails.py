@@ -587,7 +587,7 @@ def elections_due(day=None):
     return sent
 
 
-def meeting_recipients(meeting, proposals):
+def meeting_recipients(meeting, proposals, closed_by=None):
     """The attendees, the circle's members, those its elections replaced in
     roles archived since, and for adopted proposals the
     Role Leads of the roles they changed or moved away, also when absent,
@@ -599,7 +599,7 @@ def meeting_recipients(meeting, proposals):
     if meeting.circle:
         # Ended by its circle's removal: those who were members until then
         # (decided 2026-12-13)
-        users |= Q(pk__in=members_until_today(meeting.circle)) | Q(
+        users |= Q(pk__in=members_until_today(meeting.circle, closed_by)) | Q(
             notify_all=True, is_active=True
         )
     # Those its elections replaced in roles archived since, which announce
@@ -645,7 +645,7 @@ def meeting_ended(meeting, closed_by=None):
         return 0
     proposals = [entry["proposal"] for entry in outputs["proposals"]]
     return send(
-        meeting_recipients(meeting, proposals),
+        meeting_recipients(meeting, proposals, closed_by),
         lambda: _("Outputs of the %(meeting)s") % {"meeting": meeting},
         "notifications/meeting_ended.txt",
         outputs
