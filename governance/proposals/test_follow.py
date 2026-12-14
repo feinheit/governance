@@ -341,6 +341,29 @@ class FollowTest(TestCase):
             **kwargs,
         )
 
+    def test_last_role_moved_out_mail(self):
+        """Those who knew a published proposal in a circle which turns back
+        into a role learn where it went"""
+        sam = User.objects.create_user("sam@example.com", full_name="Sam")
+        Assignment.objects.create(
+            role=self.bakery.roles.get(core_role="secretary"), user=sam
+        )
+        self.baker_proposal(
+            self.ada,
+            self.baker,
+            status=Proposal.PUBLISHED,
+            published_at=timezone.now(),
+        )
+        self.move_baker_out()
+        self.assertEqual(
+            {
+                message.to[0]
+                for message in mail.outbox
+                if message.subject.startswith("Moved to Kitchen")
+            },
+            {"ada@example.com", "sam@example.com"},
+        )
+
     def test_last_role_moved_out(self):
         """The circle's last role moved out: its proposals follow it before
         the circle turns back into a role, those whose proposer can't

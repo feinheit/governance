@@ -585,13 +585,15 @@ def follow_target(proposal):
     return role and (target, role)
 
 
-def follow(proposal, adopted=None):
+def follow(proposal, adopted=None, knew=None):
     """The proposal follows the roles and policies it changes into the
     circle they were moved to (decided 2026-11-29): a draft as it is, a
     published one as its proposer's draft (the new circle starts over),
     one waiting for a meeting waits for the new circle's; not one on a
     running meeting's agenda (removed from it or left there when the
-    meeting ends, it follows)"""
+    meeting ends, it follows); ``knew``: ``{circle pk: [user pks]}``, who
+    knew it in the circles it leaves, read before the adoption turned them
+    back into roles"""
 
     def may_follow():
         return proposal.status in {
@@ -640,13 +642,19 @@ def follow(proposal, adopted=None):
     Tension.objects.filter(proposal=proposal).update(circle=target)
     if was != Proposal.DRAFT:
         # Those who knew it learn where it went
-        transaction.on_commit(partial(mails.proposal_followed, proposal, old, adopted))
+        users = (knew or {}).get(old.pk)
+        if users is None:
+            users = list(mails.recipients(old).values_list("pk", flat=True))
+        transaction.on_commit(
+            partial(mails.proposal_followed, proposal, old, adopted, users)
+        )
     return True
 
 
-def follow_moves(circles, adopted):
+def follow_moves(circles, adopted, knew=None):
     """After adopting ``adopted``, which moved roles or policies out of the
-    ``circles``: their open proposals changing only those follow them"""
+    ``circles``: their open proposals changing only those follow them
+    (``knew``: see ``follow()``)"""
     for proposal in (
         Proposal.objects
         .filter(
@@ -657,7 +665,7 @@ def follow_moves(circles, adopted):
         .exclude(instructions=[])
         .select_related("circle", "proposer", "meeting")
     ):
-        follow(proposal, adopted)
+        follow(proposal, adopted, knew)
 
 
 def recheck_conflicts(adopted=None, only=None):

@@ -878,6 +878,13 @@ def adopt(proposal):
     proposal.names = {**proposal.names, **names_for(proposal.instructions)}
     applier = Applier(proposal)
     applier.apply(proposal.instructions)
+    # Who knew the proposals following the roles moved out, before their
+    # circles turn back into roles (finish())
+    knew = {
+        pk: list(mails.recipients(circle).values_list("pk", flat=True))
+        for pk in applier.moved_from
+        if (circle := Role.objects.filter(pk=pk).first())
+    }
     applier.finish()
     replace_keys(proposal, applier.created)
     # Like the texts (Applier.link_mentions()): the adopted proposal shows
@@ -920,7 +927,7 @@ def adopt(proposal):
 
     # Before closing the circles: proposals about their last roles moved
     # out follow them, only the others are withdrawn with the circle
-    follow_moves(applier.moved_from, proposal)
+    follow_moves(applier.moved_from, proposal, knew)
     close_circles([*applier.removed, *applier.reverted], proposal)
     update_changes(since=timezone.localdate())
     if unchanged:
