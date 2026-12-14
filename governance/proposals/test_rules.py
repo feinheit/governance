@@ -87,6 +87,79 @@ class ProblemsTest(TestCase):
                     [problem],
                 )
 
+    def test_new_keys_once(self):
+        """A key of something new is added once (the API takes any
+        instructions): else the later one replaced the earlier, unchecked"""
+        from governance.proposals.instructions import problems
+        from governance.roles.models import Accountability
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        baker = Role.objects.create(name="Baker", circle=kitchen)
+        Accountability.objects.create(role=cook, text="Soup")
+        for instructions, problem in [
+            (
+                [
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1/name", "value": "Waiter"},
+                ],
+                "The proposal adds n1 more than once.",
+            ),
+            (
+                [
+                    {
+                        "op": "add",
+                        "path": f"/roles/{cook.pk}/accountabilities/n1",
+                        "value": "Soup",
+                    },
+                    {
+                        "op": "add",
+                        "path": f"/roles/{baker.pk}/accountabilities/n1",
+                        "value": "Bread",
+                    },
+                ],
+                "The proposal adds n1 more than once.",
+            ),
+        ]:
+            with self.subTest(instructions=instructions):
+                self.assertIn(
+                    problem,
+                    problems(Proposal(circle=kitchen, instructions=instructions)),
+                )
+
+    def test_names_stripped(self):
+        """Names and titles don't keep spaces around them (the API takes
+        them): "Baker " was another name than "Baker", mentions of both
+        stayed plain"""
+        from governance.proposals.instructions import adopt, problems
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Role.objects.create(name="Baker", circle=kitchen)
+        rename = {
+            "op": "replace",
+            "path": f"/roles/{cook.pk}/name",
+            "original_value": "Cook",
+        }
+        self.assertEqual(
+            problems(
+                Proposal(circle=kitchen, instructions=[rename | {"value": "Baker "}])
+            ),
+            ["Kitchen already has a role named Baker."],
+        )
+        adopt(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=User.objects.create_user("ada@example.com"),
+                tension="Soup",
+                created_at=timezone.now(),
+                instructions=[rename | {"value": " Chef "}],
+            )
+        )
+        cook.refresh_from_db()
+        self.assertEqual(cook.name, "Chef")
+
     def test_no_empty_names(self):
         """Names, titles, accountabilities and domains aren't emptied, e.g.
         from the API; purposes and policies' bodies may be empty"""

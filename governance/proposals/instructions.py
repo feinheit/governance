@@ -207,6 +207,15 @@ class Applier:
         (self.roles if kind == "roles" else self.policies).add(obj)
         return obj
 
+    def new(self, kind, key):
+        """Whether the key of something new is new: added twice (the API
+        takes any instructions), the later one replaced the earlier
+        unchecked"""
+        if f"{kind}/{key}" in self.created:
+            self.problem(_("The proposal adds %(key)s more than once."), key=key)
+            return False
+        return True
+
     def check_value(self, label, value):
         if isinstance(value, str) and MARKERS.search(value):
             self.problem(_("%(label)s still contains conflict markers."), label=label)
@@ -317,6 +326,8 @@ class Applier:
         if op == "test":
             self.get(kind, key)
         elif op == "add":
+            if not self.new(kind, key):
+                return
             # Empty until the following instructions set its name or title
             if kind == "roles":
                 # Roles inside a role make it a circle (constitution
@@ -361,6 +372,9 @@ class Applier:
 
     def set_field(self, obj, field, instruction):
         value = instruction.get("value")
+        if field in {"name", "title"} and value:
+            # Like the forms: "Baker " would be another role than "Baker"
+            value = value.strip()
         label = f"{obj}: {field}"
         if (
             field in {"name", "title"}
@@ -431,6 +445,8 @@ class Applier:
             )
             return
         if op == "add":
+            if not self.new(kind, key):
+                return
             obj = model.objects.create(
                 role=role,
                 text=value or "",

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:01+0100\n"
+"POT-Creation-Date: 2026-12-14 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1293,6 +1293,11 @@ msgstr "%(policy)s ist eine Policy von %(role)s für ihre Domains, die Rolle än
 #, python-format
 msgid "%(object)s isn't governed by %(circle)s."
 msgstr "%(object)s gehört nicht zur Governance von %(circle)s."
+
+#: governance/proposals/instructions.py
+#, python-format
+msgid "The proposal adds %(key)s more than once."
+msgstr "Der Vorschlag fügt %(key)s mehrmals hinzu."
 
 #: governance/proposals/instructions.py
 #, python-format
