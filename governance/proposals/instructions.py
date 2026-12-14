@@ -140,6 +140,9 @@ class Applier:
         # One instance of each role and policy (get()): the sets above hold
         # the first one, which later instructions change too
         self.loaded = {}
+        # Roles and policies moved: (object, circle it left first, circle
+        # it ends up in), their mentions follow at the end (follow_moves())
+        self.moves = {}
 
     def problem(self, message, **kwargs):
         # Once, even if several instructions refer to the missing role
@@ -226,6 +229,7 @@ class Applier:
         for instruction in instructions:
             self.apply_one(instruction)
         self.link_mentions()
+        self.follow_moves()
         for kind, obj in self.created.items():
             if (
                 obj is not None
@@ -537,10 +541,39 @@ class Applier:
                 return
             self.shrunk.add(obj.circle)
             self.moved_from.add(obj.circle_id)
-            old = obj.circle
+            self.moved(obj, obj.circle)
             obj.circle = target
             obj.save(update_fields=["circle"])
             self.named.add(obj)
+        elif obj.domain_id:
+            # Like the policies of roles for their domains, which get()
+            # refuses: the policy stays with the role holding the domain
+            self.problem(
+                _("%(policy)s regulates a domain of %(role)s and stays with it."),
+                policy=obj,
+                role=obj.role,
+            )
+        else:
+            self.moved_from.add(obj.role_id)
+            self.moved(obj, obj.role)
+            obj.role = target
+            obj.save(update_fields=["role"])
+            self.grown.add(target)
+            self.titled[obj] = None
+
+    def moved(self, obj, old):
+        key = (type(obj), obj.pk)
+        self.moves[key] = (obj, self.moves.get(key, (obj, old))[1])
+
+    def follow_moves(self):
+        """Mentions of the core roles of the circles roles and policies left
+        as mentions of their new circle's, after the proposal set their
+        texts (also after moving them) and linked them (link_mentions())"""
+        for obj, old in self.moves.values():
+            obj.refresh_from_db()
+            if isinstance(obj, Policy):
+                follow_mentions([(obj, "body")], old, obj.role)
+                continue
             follow_mentions(
                 [
                     (obj, "purpose"),
@@ -554,24 +587,8 @@ class Applier:
                     *((item, "description") for item in obj.checklistitems.all()),
                 ],
                 old,
-                target,
+                obj.circle,
             )
-        elif obj.domain_id:
-            # Like the policies of roles for their domains, which get()
-            # refuses: the policy stays with the role holding the domain
-            self.problem(
-                _("%(policy)s regulates a domain of %(role)s and stays with it."),
-                policy=obj,
-                role=obj.role,
-            )
-        else:
-            self.moved_from.add(obj.role_id)
-            old = obj.role
-            obj.role = target
-            obj.save(update_fields=["role"])
-            self.grown.add(target)
-            self.titled[obj] = None
-            follow_mentions([(obj, "body")], old, target)
 
     def unsupported(self, path):
         self.problem(_("The app can't apply %(path)s yet."), path=path)

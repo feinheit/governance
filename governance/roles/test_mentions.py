@@ -207,6 +207,69 @@ class MovedMentionsTest(TestCase):
 
         self.assertEqual(list(diff_items(items(text), items(moved))), [])
 
+    def test_texts_set_by_the_proposal_follow(self):
+        """Texts the moving proposal sets follow too, also when they mention
+        a role it adds, and whatever the order of its instructions"""
+        from django.utils import timezone
+
+        from governance.accounts.models import User
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+        from governance.roles.models import Accountability
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        new = bakery.roles.get(core_role="facilitator")
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        accountability = Accountability.objects.create(role=cook, text="Soup")
+        text = "Ask @Facilitator and @Pantry"
+        adopt(
+            Proposal.objects.create(
+                circle=kitchen,
+                proposer=User.objects.create_user("ada@example.com"),
+                tension="Bread",
+                created_at=timezone.now(),
+                instructions=[
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1/name", "value": "Pantry"},
+                    {
+                        "op": "replace",
+                        "path": f"/roles/{cook.pk}/aim",
+                        "original_value": "",
+                        "value": text,
+                    },
+                    {
+                        "op": "replace",
+                        "path": f"/roles/{cook.pk}/accountabilities/{accountability.pk}",
+                        "original_value": "Soup",
+                        "value": text,
+                    },
+                    {
+                        "op": "move",
+                        "path": f"/roles/{bakery.pk}/supporting_circle/roles/{cook.pk}",
+                        "from": f"/roles/{cook.pk}",
+                    },
+                    # A role added and moved, then given a purpose
+                    {"op": "add", "path": "/roles/n2"},
+                    {"op": "add", "path": "/roles/n2/name", "value": "Oven"},
+                    {
+                        "op": "move",
+                        "path": f"/roles/{bakery.pk}/supporting_circle/roles/n2",
+                        "from": "/roles/n2",
+                    },
+                    {"op": "add", "path": "/roles/n2/aim", "value": text},
+                ],
+            )
+        )
+        pantry = Role.objects.get(name="Pantry")
+        moved = f"Ask @[Facilitator](role:{new.pk}) and @[Pantry](role:{pantry.pk})"
+        cook.refresh_from_db()
+        accountability.refresh_from_db()
+        oven = Role.objects.get(name="Oven")
+        self.assertEqual([cook.purpose, accountability.text, oven.purpose], [moved] * 3)
+
 
 class AdHocMentionsTest(TestCase):
     def test_shared_names_via_invited_roles(self):
