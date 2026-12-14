@@ -314,6 +314,78 @@ class ProblemsTest(TestCase):
             [],
         )
 
+    def test_unique_after_several_changes(self):
+        """Renamed and moved in one proposal, a role's name and a policy's
+        title are checked where they end up"""
+        from governance.proposals.instructions import problems
+        from governance.roles.models import Policy
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        kitchen.create_core_roles()
+        Role.objects.create(name="Waiter", circle=kitchen)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        bakery = Role.objects.create(name="Bakery", is_circle=True, circle=kitchen)
+        bakery.create_core_roles()
+        Role.objects.create(name="Baker", circle=bakery)
+        oven = Role.objects.create(name="Oven", circle=bakery)
+        Policy.objects.create(role=bakery, title="Tea")
+        noise = Policy.objects.create(role=kitchen, title="Noise")
+        for instructions, problem in [
+            (
+                [
+                    {
+                        "op": "replace",
+                        "path": f"/roles/{cook.pk}/name",
+                        "original_value": "Cook",
+                        "value": "Baker",
+                    },
+                    {
+                        "op": "move",
+                        "path": f"/roles/{bakery.pk}/supporting_circle/roles/{cook.pk}",
+                        "from": f"/roles/{cook.pk}",
+                    },
+                ],
+                "Bakery already has a role named Baker.",
+            ),
+            (
+                [
+                    {
+                        "op": "move",
+                        "path": f"/roles/{oven.pk}",
+                        "from": f"/circles/{bakery.pk}/roles/{oven.pk}",
+                    },
+                    {
+                        "op": "replace",
+                        "path": f"/roles/{oven.pk}/name",
+                        "original_value": "Oven",
+                        "value": "Waiter",
+                    },
+                ],
+                "Kitchen already has a role named Waiter.",
+            ),
+            (
+                [
+                    {
+                        "op": "replace",
+                        "path": f"/policies/{noise.pk}/title",
+                        "original_value": "Noise",
+                        "value": "Tea",
+                    },
+                    {
+                        "op": "move",
+                        "path": f"/roles/{bakery.pk}/supporting_circle/policies/{noise.pk}",
+                        "from": f"/policies/{noise.pk}",
+                    },
+                ],
+                "Bakery already has Tea.",
+            ),
+        ]:
+            with self.subTest(instructions=instructions):
+                self.assertEqual(
+                    problems(Proposal(circle=kitchen, instructions=instructions)),
+                    [problem],
+                )
+
     def test_added_texts_come_last(self):
         """New accountabilities come after the existing ones, also after
         earlier ones were removed"""

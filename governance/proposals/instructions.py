@@ -137,6 +137,9 @@ class Applier:
         self.named = set()
         # Policies renamed or moved, whose title may be taken there
         self.titled = {}  # In order, as keys
+        # One instance of each role and policy (get()): the sets above hold
+        # the first one, which later instructions change too
+        self.loaded = {}
 
     def problem(self, message, **kwargs):
         # Once, even if several instructions refer to the missing role
@@ -155,7 +158,12 @@ class Applier:
             # None if adding it was refused, which is the problem
             return self.created.get(f"{kind}/{key}")
         model = Role if kind == "roles" else Policy
-        obj = model.objects.filter(pk=key).first()
+        if (obj := self.loaded.get((kind, key))) is not None:
+            # Changed since, also through querysets (archived)
+            obj.refresh_from_db()
+        else:
+            obj = model.objects.filter(pk=key).first()
+            self.loaded[kind, key] = obj
         if obj is None or (obj.archived_on and not allow_archived):
             self.problem(
                 _("%(object)s doesn't exist anymore."),
