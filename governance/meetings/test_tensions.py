@@ -615,6 +615,56 @@ class TensionInboxTest(TestCase):
         # Their item keeps its owner
         self.assertEqual(Tension.objects.get(title="Oven").owner, dave)
 
+    def test_added_while_circle_removed(self):
+        """No tension lands in the inbox of a circle removed while the request
+        waited, where nobody would see it, from the page or the API"""
+        from unittest import mock
+
+        from governance.meetings import api, tensions
+        from governance.proposals.instructions import adopt
+
+        anchor = Role.objects.create(name="Example Ltd", is_circle=True)
+        anchor.create_core_roles()
+        self.client.force_login(self.bob)
+        for module, path in [(tensions, "tensions/new/"), (api, "tensions/")]:
+            circle = Role.objects.create(
+                name=f"Kitchen {path}", is_circle=True, circle=anchor
+            )
+            circle.create_core_roles()
+            Assignment.objects.create(
+                role=Role.objects.create(name="Cook", circle=circle), user=self.bob
+            )
+            lock_structure = getattr(module, "lock_structure", lambda: None)
+
+            def removed_meanwhile(circle=circle, lock_structure=lock_structure):
+                adopt(
+                    Proposal.objects.create(
+                        circle=anchor,
+                        proposer=self.ada,
+                        tension="Kitchen",
+                        created_at=timezone.now(),
+                        instructions=[{"op": "remove", "path": f"/roles/{circle.pk}"}],
+                    )
+                )
+                lock_structure()
+
+            with mock.patch.object(
+                module, "lock_structure", removed_meanwhile, create=True
+            ):
+                if module is api:
+                    response = self.client.post(
+                        f"/api/roles/{circle.pk}/{path}",
+                        {"title": "Knives"},
+                        content_type="application/json",
+                    )
+                else:
+                    response = self.client.post(
+                        f"/roles/{circle.pk}/{path}",
+                        {"circle": circle.pk, "title": "Knives"},
+                    )
+            self.assertEqual(response.status_code, 403)
+            self.assertFalse(Tension.objects.filter(circle=circle).exists())
+
     def test_private_draft_of_somebody_deactivated(self):
         """The private tension of a deactivated person's draft withdrawn
         with its circle stays private, the draft was never published

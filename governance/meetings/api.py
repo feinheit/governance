@@ -14,6 +14,7 @@ from django.utils import timezone
 from ninja import Router, Schema
 from ninja.errors import HttpError
 
+from governance.locking import lock_structure
 from governance.meetings.models import AgendaItem, Meeting, Tension
 from governance.meetings.outputs import meeting_outputs
 from governance.meetings.tensions import (
@@ -404,7 +405,9 @@ def tensions(request, pk: int):
 
 @router.post("roles/{int:pk}/tensions/", response=TensionOut)
 def tension_create(request, pk: int, data: TensionIn):
-    """A tension of the user's in the circle's inbox"""
+    """A tension of the user's in the circle's inbox; not into a circle
+    removed while the request waited"""
+    lock_structure()
     circle = _inbox_circle(request, pk)
     return _save_tension(Tension(circle=circle, owner=request.user), data.dict())
 

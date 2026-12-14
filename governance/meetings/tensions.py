@@ -210,6 +210,10 @@ def _done(request, circle):
 
 
 def tension_form(request, pk=None, circle_pk=None):
+    if request.method == "POST" and not pk:
+        # Not into a circle removed while the request waited (changing one
+        # locks it, ``locked()``)
+        lock_structure()
     if pk:
         tension = get_object_or_404(locked(request, Tension.objects), pk=pk)
         circle = tension.circle
