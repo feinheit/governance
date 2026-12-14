@@ -44,3 +44,25 @@ class SummaryTest(SimpleTestCase):
                 ("moved", "Role", "Pastry", "Bakery"),
             ],
         )
+
+    @translation.override("en")
+    def test_moving_a_new_role(self):
+        """A role the proposal adds and moves reads as a move (the API's
+        order; the forms only move existing roles)"""
+        instructions = [
+            {"op": "add", "path": "/roles/n1"},
+            {"op": "add", "path": "/roles/n1/name", "value": "Oven"},
+            {
+                "op": "move",
+                "path": "/roles/4/supporting_circle/roles/n1",
+                "from": "/roles/n1",
+            },
+        ]
+        names = {"roles/4": "Bakery", "roles/n1": "Oven"}
+        self.assertEqual(
+            [
+                (c.action, c.label, c.subject, c.new)
+                for c in describe(instructions, names)
+            ],
+            [("added", "Role", "Oven", ""), ("moved", "Role", "Oven", "Bakery")],
+        )

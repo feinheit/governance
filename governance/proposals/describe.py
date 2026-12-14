@@ -76,8 +76,8 @@ def describe(instructions, names):  # noqa: C901
             continue
 
         if match := re.fullmatch(
-            # Also into a circle the proposal creates (n1)
-            r"/roles/(\d+|n\d+)/supporting_circle/(roles|policies)/(\d+)",
+            # Also into a circle the proposal creates (n1), also one it adds
+            r"/roles/(\d+|n\d+)/supporting_circle/(roles|policies)/(\d+|n\d+)",
             path,
         ):
             key = f"{match[2]}/{match[3]}"
