@@ -325,6 +325,14 @@ def try_adopting(proposal):
 def adopt_published(proposal):
     if locked_status(proposal) != Proposal.PUBLISHED:
         return False
+    # Read again under the lock: taken back, changed and published again
+    # meanwhile, its new round decides, adopted in the version it is now
+    proposal.refresh_from_db()
+    if not (
+        (proposal.deadline and proposal.deadline <= timezone.now())
+        or everybody_consented(proposal)
+    ):
+        return False
     # Like publishing and adopting in a meeting: the proposer may have left
     # the role since (decided 2026-11-29); not those imported from
     # GlassFrog, without role

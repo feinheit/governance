@@ -54,6 +54,38 @@ class ProcessTest(TestCase):
             **kwargs,
         )
 
+    def test_published_again_while_due(self):
+        """The hourly task doesn't adopt a due proposal in the version it
+        loaded when its proposer took it back, changed and published it
+        again meanwhile: its new round decides"""
+        from unittest import mock
+
+        from governance.proposals import process
+
+        proposal = publish(self.proposal())
+        Proposal.objects.filter(pk=proposal.pk).update(
+            deadline=timezone.now() - dt.timedelta(hours=1)
+        )
+        locked_status = process.locked_status
+
+        def published_again(p, **kwargs):
+            if not getattr(published_again, "done", False):
+                published_again.done = True
+                other = Proposal.objects.get(pk=p.pk)
+                process.back_to_draft(other)
+                other.instructions[1]["value"] = "Chef de cuisine"
+                other.save()
+                publish(other)
+            return locked_status(p, **kwargs)
+
+        with mock.patch.object(process, "locked_status", published_again):
+            adopt_due_proposals()
+        proposal.refresh_from_db()
+        self.cook.refresh_from_db()
+        self.assertEqual(
+            (proposal.status, self.cook.name), (Proposal.PUBLISHED, "Cook")
+        )
+
     def test_adopted_twice_at_once(self):
         """Two requests (or a click and the hourly task) adopting the same
         proposal: the second one changes nothing"""
