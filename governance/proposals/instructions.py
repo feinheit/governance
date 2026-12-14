@@ -810,9 +810,18 @@ def follow_mentions(texts, old, new):
     """Mentions of ``old``'s core roles as mentions of ``new``'s in the
     texts of what moved there: "@Facilitator" meant the circle's (decided
     2026-11-29)"""
+    follow = mentions_follower(old, new)
+    for obj, field in texts:
+        text = getattr(obj, field) or ""
+        if (moved := follow(text)) != text:
+            setattr(obj, field, moved)
+            obj.save(update_fields=[field])
+
+
+def mentions_follower(old, new):
+    """A function rewriting mentions of ``old``'s core roles in a text as
+    mentions of ``new``'s"""
     core = dict(old.roles.active().exclude(core_role="").values_list("pk", "core_role"))
-    if not core:
-        return
     targets = {
         core_role: (pk, name)
         for pk, name, core_role in new.roles
@@ -827,11 +836,10 @@ def follow_mentions(texts, old, new):
             return f"@[{name}](role:{pk})"
         return match[0]
 
-    for obj, field in texts:
-        text = getattr(obj, field) or ""
-        if (moved := MENTION.sub(replace, text)) != text:
-            setattr(obj, field, moved)
-            obj.save(update_fields=[field])
+    def follow(text):
+        return MENTION.sub(replace, text) if core and text else text
+
+    return follow
 
 
 def next_position(model, role):

@@ -21,6 +21,7 @@ from governance.proposals.instructions import (
     NEW_KEY,
     ProposalError,
     adopt,
+    mentions_follower,
     problems,
     subject_of,
 )
@@ -617,7 +618,24 @@ def follow(proposal, adopted=None, knew=None):
         # publishing it (decided 2026-11-29); one waiting for a meeting
         # comes from one of them, the secretary may change it there
         role = None
-    fields = {"circle": target, "role": role, "conflicting": False}
+    # Mentions of the old circle's core roles too, like the roles' texts
+    # did (instructions.follow_mentions()), else they'd conflict
+    follow_text = mentions_follower(old, target)
+    instructions = [
+        instruction
+        | {
+            key: follow_text(instruction[key])
+            for key in ["value", "original_value"]
+            if isinstance(instruction.get(key), str)
+        }
+        for instruction in proposal.instructions
+    ]
+    fields = {
+        "circle": target,
+        "role": role,
+        "conflicting": False,
+        "instructions": instructions,
+    }
     if was == Proposal.PUBLISHED:
         # The new circle starts over
         if not transition(

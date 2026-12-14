@@ -431,3 +431,27 @@ class FollowTest(TestCase):
         self.assertEqual(list(Tension.objects.open()), [tension])
         tension.refresh_from_db()
         self.assertEqual(tension.circle, self.bakery)
+
+    def test_mentions_follow(self):
+        """A proposal following its role mentions the new circle's core roles
+        where it mentioned the old one's, like the role's texts: else it
+        conflicts with them"""
+        old, new = (
+            circle.roles.get(core_role="facilitator")
+            for circle in [self.kitchen, self.bakery]
+        )
+        self.soup.text = f"Soup for @[Facilitator](role:{old.pk})"
+        self.soup.save()
+        proposal = self.proposal()
+        proposal.instructions[1] |= {
+            "original_value": self.soup.text,
+            "value": f"Stew for @[Facilitator](role:{old.pk})",
+        }
+        proposal.save()
+        self.move_cook()
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.circle, self.bakery)
+        self.assertEqual(problems(proposal), [])
+        self.assertEqual(
+            proposal.instructions[1]["value"], f"Stew for @[Facilitator](role:{new.pk})"
+        )
