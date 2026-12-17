@@ -13,5 +13,5 @@
       {% translate "Adopted" %}: <a href="{{ adopted_url }}">{{ adopted }}</a>
     </p>
   {% endif %}
-  {% if proposal.status != "draft" or user.pk == proposal.proposer_id %}{% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}{% endif %}
+  {% translate "Open the proposal" as label %}{% include "notifications/_button.html" with label=label %}
 {% endblock content %}

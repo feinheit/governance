@@ -160,7 +160,6 @@ class NotificationsTest(TestCase):
         for send in [
             lambda: mails.proposal_back_to_draft(proposal),
             lambda: mails.proposal_conflicting(proposal, ["Gone"], None),
-            lambda: mails.proposal_followed(proposal, self.kitchen, None),
         ]:
             mail.outbox = []
             send()
@@ -181,10 +180,10 @@ class NotificationsTest(TestCase):
             created_at=timezone.now(),
         )
         mails.proposal_followed(proposal, self.kitchen, None)
-        to_ada = next(m for m in mail.outbox if m.to == ["ada@example.com"])
-        self.assertNotIn("None", to_ada.body)
-        self.assertIn("moved from Kitchen to Example Ltd", to_ada.body)
-        self.assertNotIn("None", to_ada.alternatives[0][0])
+        (to_eve,) = mail.outbox
+        self.assertNotIn("None", to_eve.body)
+        self.assertIn("moved from Kitchen to Example Ltd", to_eve.body)
+        self.assertNotIn("None", to_eve.alternatives[0][0])
 
     def test_html_language(self):
         """The HTML is in the recipient's language"""

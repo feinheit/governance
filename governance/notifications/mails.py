@@ -123,20 +123,12 @@ def proposal_back_to_draft(proposal):
     )
 
 
-def proposal_followed(proposal, old, adopted, knew=None):
+def proposal_followed(proposal, old, adopted):
     """``adopted`` moved the roles or policies it changes from ``old`` to
-    its circle, it followed them; those who knew it in ``old`` (``knew``,
-    read when it followed: ``old`` may turn back into a role before the
-    mail goes out) and its proposer learn where it went, the new circle's
-    Secretary (or whoever stands in) about one waiting for its meeting,
-    like a request for one"""
-    if knew is None:
-        knew = list(recipients(old).values_list("pk", flat=True))
-    users = Q(pk__in=knew) | Q(pk=proposal.proposer_id)
-    if proposal.status == proposal.IN_MEETING:
-        users |= Q(pk__in=acting_secretaries(proposal.circle))
+    its circle, it followed them: its proposer learns where it went (the
+    others find it there, decided 2026-12-17)"""
     return send(
-        User.objects.filter(users),
+        User.objects.filter(pk=proposal.proposer_id),
         lambda: (
             _(gettext_noop("Moved to %(circle)s: %(proposal)s"))
             % {"circle": proposal.circle, "proposal": proposal}

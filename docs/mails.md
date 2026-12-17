@@ -26,7 +26,7 @@ same content as text.
 | The circle or role it belongs to is removed or turns back into a role (also drafts) | The proposer |
 | It waited three months for a meeting and is the proposer's draft again | The proposer |
 | A copy waiting for a meeting is withdrawn because its original was adopted or withdrawn meanwhile (also when the meeting it was on ends) | Who made the copy |
-| It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The members of the circle it left, "everything", the proposer; waiting for a meeting also the new circle's Secretary (else the Facilitator, else the Circle Leads) |
+| It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The proposer |
 
 Who wrote a response doesn't get it, except taking back a request (the
 new deadline). Consents send nothing, the mail

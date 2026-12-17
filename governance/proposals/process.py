@@ -586,15 +586,13 @@ def follow_target(proposal):
     return role and (target, role)
 
 
-def follow(proposal, adopted=None, knew=None):
+def follow(proposal, adopted=None):
     """The proposal follows the roles and policies it changes into the
     circle they were moved to (decided 2026-11-29): a draft as it is, a
     published one as its proposer's draft (the new circle starts over),
     one waiting for a meeting waits for the new circle's; not one on a
     running meeting's agenda (removed from it or left there when the
-    meeting ends, it follows); ``knew``: ``{circle pk: [user pks]}``, who
-    knew it in the circles it leaves, read before the adoption turned them
-    back into roles"""
+    meeting ends, it follows)"""
 
     def may_follow():
         return proposal.status in {
@@ -659,20 +657,13 @@ def follow(proposal, adopted=None, knew=None):
 
     Tension.objects.filter(proposal=proposal).update(circle=target)
     if was != Proposal.DRAFT:
-        # Those who knew it learn where it went
-        users = (knew or {}).get(old.pk)
-        if users is None:
-            users = list(mails.recipients(old).values_list("pk", flat=True))
-        transaction.on_commit(
-            partial(mails.proposal_followed, proposal, old, adopted, users)
-        )
+        transaction.on_commit(partial(mails.proposal_followed, proposal, old, adopted))
     return True
 
 
-def follow_moves(circles, adopted, knew=None):
+def follow_moves(circles, adopted):
     """After adopting ``adopted``, which moved roles or policies out of the
-    ``circles``: their open proposals changing only those follow them
-    (``knew``: see ``follow()``)"""
+    ``circles``: their open proposals changing only those follow them"""
     for proposal in (
         Proposal.objects
         .filter(
@@ -683,7 +674,7 @@ def follow_moves(circles, adopted, knew=None):
         .exclude(instructions=[])
         .select_related("circle", "proposer", "meeting")
     ):
-        follow(proposal, adopted, knew)
+        follow(proposal, adopted)
 
 
 def recheck_conflicts(adopted=None, only=None):

@@ -221,19 +221,18 @@ class FollowTest(TestCase):
         self.move_cook()
         bobs.refresh_from_db()
         self.assertEqual((bobs.circle, bobs.role), (self.bakery, self.cook))
-        # Kitchen's members learn where the ones they knew went, not drafts
-        subjects = {m.subject for m in mail.outbox}
-        self.assertIn("Moved to Bakery: Published", subjects)
-        self.assertIn("Moved to Bakery: Waiting", subjects)
-        self.assertFalse([s for s in subjects if "Draft" in s])
-        # Bakery's Secretary learns that one waits for Bakery's meeting
+        # Their proposer learns where they went, not about drafts (the
+        # others find them there, decided 2026-12-17)
         self.assertEqual(
-            {
-                m.subject
+            sorted(
+                (m.to[0], m.subject)
                 for m in mail.outbox
-                if m.to == ["sam@example.com"] and m.subject.startswith("Moved")
-            },
-            {"Moved to Bakery: Waiting"},
+                if m.subject.startswith("Moved")
+            ),
+            [
+                ("ada@example.com", "Moved to Bakery: Published"),
+                ("ada@example.com", "Moved to Bakery: Waiting"),
+            ],
         )
 
         # Also changing what stays, or without a role in Bakery: a conflict
@@ -342,8 +341,9 @@ class FollowTest(TestCase):
         )
 
     def test_last_role_moved_out_mail(self):
-        """Those who knew a published proposal in a circle which turns back
-        into a role learn where it went"""
+        """The proposer of a published proposal in a circle which turns back
+        into a role learns where it went, not the circle's members (decided
+        2026-12-17)"""
         sam = User.objects.create_user("sam@example.com", full_name="Sam")
         Assignment.objects.create(
             role=self.bakery.roles.get(core_role="secretary"), user=sam
@@ -361,7 +361,7 @@ class FollowTest(TestCase):
                 for message in mail.outbox
                 if message.subject.startswith("Moved to Kitchen")
             },
-            {"ada@example.com", "sam@example.com"},
+            {"ada@example.com"},
         )
 
     def test_last_role_moved_out(self):
