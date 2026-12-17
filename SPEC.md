@@ -1932,6 +1932,29 @@ Deliberately not modelled:
   archived checks for it (harmless within one proposal); policies added
   before the first role making a role a circle are refused through the
   API, after it accepted, and the pages don't add one in that proposal.
+  Round of 2026-12-17 on identity over time (names and things reused or
+  coming back; its bugs fixed: mentions of a circle's core roles in roles
+  moved out of it didn't follow when the same adoption removed the
+  circle or turned it back, a proposal following them conflicted; notes,
+  links and items could be added to a role removed while the request
+  waited). Decided 2026-12-17: mentions of archived roles are marked
+  "archived"; a text a proposal sets mentioning a role it removes and adds
+  again under the same name keeps pointing at the archived one (a rule
+  for it was added and reverted, too rare). The round ended in a
+  simplification (decided 2026-12-17, worse is better, see `AGENTS.md`):
+  mails go to the circle's recipients, those whose roles change get "Your
+  roles" from every source (proposals and elections at once, no stored
+  `ended_role_leads`, no undoing elections for the net result), no
+  recipients of their own for moves into sub-circles, archived domain
+  policies, proposals following their roles (the proposer only) or
+  requests taken back (not the Secretary). Rough edges accepted: two
+  mails (the proposal's and "Your roles"), a corrected election mails
+  twice, members absent from a meeting whose circle turns back or is
+  removed get "Your roles" but not the outputs, someone assigned the
+  day their circle is removed loses their items' ownership, a Circle
+  Lead keeping a circle turned back at its meeting's end reads "Your
+  roles: Bakery" as if new. Next: copies of async proposals become
+  independent proposals (reviewed 2026-12-17, a plan of four commits).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

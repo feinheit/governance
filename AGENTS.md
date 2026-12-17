@@ -73,6 +73,14 @@ async proposals and meetings, restructuring (moving, removing, circles
 turning back into roles), assignments, elections, domain policies, mails,
 the history, the API and `gov`.
 
+A simple model with rough edges beats special rules (worse is better,
+decided 2026-12-17): fix what loses or corrupts data or blocks
+governance, preferably by simplifying; an odd or missing mail, a stale
+link or a display quirk in a rare combination is a rough edge, recorded
+in `SPEC.md`, not a reason for another field, flag or branch. Mails go
+to the circle's recipients and, through "Your roles", to those whose
+roles change; no recipients computed for one case.
+
 1. A fresh agent reads `SPEC.md`, this file, the code and the tests,
    read-only and without our hypotheses. Tell it what's covered already
    (the scenario tests below, `git log --grep=Test:`) and to separate
