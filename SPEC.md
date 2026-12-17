@@ -748,9 +748,10 @@ of the role, a policy with another one's title is a problem,
 the original stays on offer for agendas (copied again, the copies
 conflict with each other once one is adopted), the meeting shows the
 concerns raised on the copy only (those on the original are a click
-away), lists mark copies, the status filters (pages, API, `gov`) follow the shown status
-(`Proposal.shown_status_q()`, originals closed by their copy before
-2026-12-17) (decided 2026-11-29); removed, the copy
+away); pages, lists, the API and `gov` show a copy like any proposal
+and its original with its own status (decided 2026-12-17, before: lists
+marked copies, the original's page linked them, an original closed by
+its copy was shown adopted); removed, the copy
 is their draft (decided 2026-11-29). The select starts empty. Removing
 the item puts them back (`AgendaItem.proposal_status`, waiting ones and
 tensions turned into proposals wait for the next meeting, none of them

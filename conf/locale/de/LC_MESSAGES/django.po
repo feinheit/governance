@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:24+0100\n"
+"POT-Creation-Date: 2026-12-17 09:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -3477,36 +3477,13 @@ msgid "Move into %(circle)s"
 msgstr "Nach %(circle)s verschieben"
 
 #: governance/templates/proposals/_proposal_row.html
-msgid "copy"
-msgstr "Kopie"
-
-#: governance/templates/proposals/_proposal_row.html
 #: governance/templates/proposals/proposal_detail.html
 msgid "conflict"
 msgstr "Konflikt"
 
 #: governance/templates/proposals/proposal_detail.html
-#, python-format
-msgid "Adopted unchanged in <a href=\"%(meeting_url)s\">%(meeting)s</a>, see <a href=\"%(url)s\">the proposal adopted there</a>."
-msgstr "Unverändert angenommen in <a href=\"%(meeting_url)s\">%(meeting)s</a>, siehe <a href=\"%(url)s\">den dort angenommenen Vorschlag</a>."
-
-#: governance/templates/proposals/proposal_detail.html
-#, python-format
-msgid "A copy is on the agenda of <a href=\"%(meeting_url)s\">%(meeting)s</a> (<a href=\"%(url)s\">the copy</a>)."
-msgstr "Eine Kopie ist auf der Agenda von <a href=\"%(meeting_url)s\">%(meeting)s</a> (<a href=\"%(url)s\">die Kopie</a>)."
-
-#: governance/templates/proposals/proposal_detail.html
-#, python-format
-msgid "A copy waits for a meeting (<a href=\"%(url)s\">the copy</a>)."
-msgstr "Eine Kopie wartet auf ein Meeting (<a href=\"%(url)s\">die Kopie</a>)."
-
-#: governance/templates/proposals/proposal_detail.html
 msgid "changed by"
 msgstr "geändert von"
-
-#: governance/templates/proposals/proposal_detail.html
-msgid "copy of the proposal by"
-msgstr "Kopie des Vorschlags von"
 
 #: governance/templates/proposals/proposal_detail.html
 msgid "from the role"

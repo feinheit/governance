@@ -47,13 +47,7 @@ def echo_proposal(proposal):
             ("ID", proposal["id"]),
             ("Circle", f"{proposal['circle']} ({proposal['circle_id']})"),
             ("Proposer", proposal["proposer"]),
-            (
-                "Status",
-                # Its copy adopted unchanged in a meeting
-                f"adopted (as #{proposal['adopted_as']})"
-                if proposal.get("adopted_as")
-                else proposal["status"],
-            ),
+            ("Status", proposal["status"]),
             # Older servers don't say
             (
                 "Meeting",
@@ -66,12 +60,6 @@ def echo_proposal(proposal):
                 )
                 if proposal.get("meeting_id")
                 else "",
-            ),
-            # Older servers don't know copies
-            ("Copy of", proposal.get("copied_from") or ""),
-            (
-                "Copies in meetings",
-                ", ".join(str(pk) for pk in proposal.get("copies", [])),
             ),
             ("Published", _day(proposal["published_at"])),
             (
@@ -166,14 +154,7 @@ def proposals(ctx, circle, role, status, as_json):
             link(proposal["title"], proposal["url"]),
             proposal["circle"],
             proposal["proposer"] or "",
-            (
-                "changed directly"
-                if proposal.get("is_direct")
-                else "adopted"
-                if proposal.get("adopted_as")
-                else proposal["status"]
-            )
-            + (" (copy)" if proposal.get("copied_from") else ""),
+            "changed directly" if proposal.get("is_direct") else proposal["status"],
         )
     console.print(table)
 

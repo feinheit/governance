@@ -347,32 +347,6 @@ class Proposal(models.Model):
             self.status != self.DRAFT and not self.withdrawn_as_draft
         ) or self.proposer_id == user.pk
 
-    @classmethod
-    def shown_status_q(cls, status):
-        """Filters by the status shown (``shown_status``): adopted includes
-        the originals adopted as their copy, withdrawn doesn't"""
-        if status == cls.ADOPTED:
-            return models.Q(status=cls.ADOPTED) | models.Q(closed_by_copy=True)
-        if status == cls.WITHDRAWN:
-            return models.Q(status=cls.WITHDRAWN, closed_by_copy=False)
-        return models.Q(status=status)
-
-    @property
-    def shown_status(self):
-        """Adopted when its copy was adopted unchanged (``closed_by_copy``),
-        else its status: for the badges"""
-        return self.ADOPTED if self.closed_by_copy else self.status
-
-    def get_shown_status_display(self):
-        return dict(self.STATUS_CHOICES)[self.shown_status]
-
-    @property
-    def adopted_as(self):
-        """The copy adopted in a meeting instead of it"""
-        if self.closed_by_copy:
-            return self.copies.filter(status=self.ADOPTED).first()
-        return None
-
     def lock(self):
         """The structure, then its row, like ``adopt()`` (the other order
         would deadlock with an adoption changing it at the same moment,

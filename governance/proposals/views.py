@@ -115,7 +115,7 @@ def proposal_list(request):
     if role_id := filters.get("role"):
         proposals = proposals.filter(roles=role_id)
     if status := filters.get("status"):
-        proposals = proposals.filter(Proposal.shown_status_q(status))
+        proposals = proposals.filter(status=status)
     page = Paginator(proposals.distinct(), 50).get_page(request.GET.get("page"))
     return render(
         request,
@@ -235,11 +235,6 @@ def proposal_detail(request, pk):
         context["can_withdraw"] = (
             proposal.proposer_id == request.user.pk and "amended_in" not in context
         )
-    # Somebody else brought a copy of it into a meeting (agenda_add())
-    # (waiting for the next one once that meeting ended)
-    context["copies_in_meetings"] = proposal.copies.filter(
-        status=Proposal.IN_MEETING
-    ).select_related("meeting")
     context["can_draft_again"] = process.may_draft_again(proposal, request.user)
     return render(request, "proposals/proposal_detail.html", context)
 

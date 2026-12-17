@@ -6,20 +6,6 @@
   <div class="wb-page-header">
     <div>
       <h1>{{ proposal }}</h1>
-      {% if proposal.adopted_as %}
-        <p class="small mb-1">
-          {% with adopted=proposal.adopted_as %}{% blocktranslate with url=adopted.get_absolute_url meeting_url=adopted.meeting.get_absolute_url meeting=adopted.meeting %}Adopted unchanged in <a href="{{ meeting_url }}">{{ meeting }}</a>, see <a href="{{ url }}">the proposal adopted there</a>.{% endblocktranslate %}{% endwith %}
-        </p>
-      {% endif %}
-      {% for copy in copies_in_meetings %}
-        <p class="small mb-1">
-          {% if copy.meeting.is_running %}
-            {% blocktranslate with url=copy.get_absolute_url meeting_url=copy.meeting.get_absolute_url meeting=copy.meeting %}A copy is on the agenda of <a href="{{ meeting_url }}">{{ meeting }}</a> (<a href="{{ url }}">the copy</a>).{% endblocktranslate %}
-          {% else %}
-            {% blocktranslate with url=copy.get_absolute_url %}A copy waits for a meeting (<a href="{{ url }}">the copy</a>).{% endblocktranslate %}
-          {% endif %}
-        </p>
-      {% endfor %}
       <div class="wb-meta">
         <span><span class="wb-meta-label">{% translate "circle" %}</span> <a
             href="{{ proposal.circle.get_absolute_url }}"
@@ -29,18 +15,14 @@
               class="wb-meta-label"
             >{% if proposal.is_direct %}{% translate "changed by" %}{% else %}{% translate "proposer" %}{% endif %}</span>
             <a href="{{ proposal.proposer.get_absolute_url }}">{{ proposal.proposer }}</a></span>{% endif %}
-        {% if proposal.copied_from %}<span><span class="wb-meta-label">{% translate "copy of the proposal by" %}</span>
-            <a
-              href="{{ proposal.copied_from.get_absolute_url }}"
-            >{{ proposal.copied_from.proposer|default:proposal.copied_from }}</a></span>{% endif %}
         {% if proposal.role %}<span><span class="wb-meta-label">{% translate "from the role" %}</span> <a
               href="{{ proposal.role.get_absolute_url }}"
             >{{ proposal.role }}</a></span>{% endif %}
         <span><span class="wb-meta-label">{% translate "status" %}</span> {% if proposal.is_direct %}<span
               class="badge wb-tone-neutral"
             >{% translate "Changed directly" %}</span>{% else %}<span
-              class="badge {{ proposal.shown_status|tone }}"
-            >{{ proposal.get_shown_status_display }}</span>{% endif %}{% if proposal.is_conflicting %}
+              class="badge {{ proposal.status|tone }}"
+            >{{ proposal.get_status_display }}</span>{% endif %}{% if proposal.is_conflicting %}
             <span class="badge {{ "conflicting"|tone }}">{% translate "conflict" %}</span>{% endif %}</span>
         {# The latest that happened: created, published, adopted or withdrawn #}
         {% if not proposal.published_at and not proposal.decided_at %}<span><span
@@ -61,7 +43,7 @@
             >{{ proposal.adopted_on|date:"SHORT_DATE_FORMAT" }}</time></span>{% endif %}
         {% if proposal.decided_at %}<span><span
               class="wb-meta-label"
-            >{% if proposal.shown_status == "withdrawn" %}{% translate "withdrawn" %}{% elif proposal.is_direct %}{% translate "changed" %}{% else %}{% translate "adopted" %}{% endif %}</span>
+            >{% if proposal.status == "withdrawn" %}{% translate "withdrawn" %}{% elif proposal.is_direct %}{% translate "changed" %}{% else %}{% translate "adopted" %}{% endif %}</span>
             {{ proposal.decided_at|timestamp }}</span>{% endif %}
         {% if proposal.meeting %}<span><span class="wb-meta-label">{% translate "meeting" %}</span>
             <a
