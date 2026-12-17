@@ -161,7 +161,7 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   zu wählen. Wird dieselbe Rolle im Meeting
   nochmals festgehalten, ersetzt das das frühere Ergebnis, als wäre es
   nie festgehalten worden. Gewählte und Abgelöste erfahren davon, wenn
-  das Meeting endet. Anstehende Wahlen sind in den
+  sie festgehalten wird (eine Korrektur schreibt nochmals). Anstehende Wahlen sind in den
   Rollen des Kreises mit "Wahl fällig" markiert, Facilitators erhalten montags eine Erinnerung.
   Beim Start eines Governance Meetings kommen sie auf die Agenda ("Wahl:
   Secretary", in der Sprache aller, die sie lesen, mit dem aktuellen

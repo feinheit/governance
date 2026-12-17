@@ -1675,16 +1675,17 @@ class ProcessingTest(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(f"/agenda/{self.item.pk}/adopt/")
         self.assertEqual(mail.outbox, [])  # Not during the meeting
-        record_election(
-            self.meeting,
-            self.kitchen.roles.get(core_role="facilitator"),
-            self.eve,
-            timezone.localdate(),
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            record_election(
+                self.meeting,
+                self.kitchen.roles.get(core_role="facilitator"),
+                self.eve,
+                timezone.localdate(),
+            )
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(f"/meetings/{self.meeting.pk}/end/")
-        # Ada isn't a member anymore, Eve replaced her as Facilitator; the
-        # election's own mails go out now too
+        # Ada isn't a member anymore, Eve replaced her as Facilitator, which
+        # was mailed when recorded
         outputs = [m for m in mail.outbox if m.subject.startswith("Outputs")]
         self.assertEqual(
             sorted(m.to[0] for m in outputs), ["bob@example.com", "eve@example.com"]

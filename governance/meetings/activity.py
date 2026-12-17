@@ -62,7 +62,6 @@ def end_meeting(meeting, at=None, *, closed_by=None, inactive_before=None):
     ``closed_by``: the proposal removing its circle or turning it back into
     a role, which the outputs name; ``inactive_before``: only when inactive
     since, checked under the lock (the hourly task)"""
-    from governance.meetings.elections import announce_elections
     from governance.meetings.tensions import return_to_inbox
     from governance.proposals.instructions import revert_after_meeting
     from governance.proposals.process import follow, given_back, withdraw_copies
@@ -120,9 +119,7 @@ def end_meeting(meeting, at=None, *, closed_by=None, inactive_before=None):
         "circle", "proposer", "meeting"
     ):
         follow(proposal)
-    # Not the elections of core roles archived by turning back
     revert_after_meeting(meeting)
-    announce_elections(meeting)
     transaction.on_commit(partial(mails.meeting_ended, meeting, closed_by))
     return True
 

@@ -162,7 +162,7 @@ circle.
   without electing anybody. Recording the same
   role again in the meeting replaces the earlier result, as if it had
   never been recorded. Those elected and those replaced hear about it
-  when the meeting ends. Due elections are
+  when it's recorded (a correction mails again). Due elections are
   marked "election due" in the circle's roles, facilitators get a reminder on Mondays.
   Starting a governance meeting puts them on its agenda ("Election:
   Secretary", in each reader's language with the role's current name),

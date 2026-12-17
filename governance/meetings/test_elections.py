@@ -306,7 +306,8 @@ class ElectionsTest(TestCase):
             dt.date(2027, 12, 31),
         )
         # Nobody after all; the outputs say so, Bob hears he lost the role
-        self.client.post(url, {"role": self.rep.pk, "user": ""})
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(url, {"role": self.rep.pk, "user": ""})
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(f"/meetings/{self.meeting.pk}/end/")
         outputs = next(m for m in mail.outbox if m.subject.startswith("Outputs"))
@@ -422,8 +423,8 @@ class ElectionsTest(TestCase):
 
     def test_corrected_back(self):
         """A result corrected back to the Role Lead in the meeting undoes it: Ada
-        keeps her assignment with the new term, the role mails go out when
-        the meeting ends, only the net change (none here)"""
+        keeps her assignment with the new term; each recording mails what it
+        changed (decided 2026-12-17)"""
         from governance.meetings.activity import end_meeting
 
         Assignment.objects.create(role=self.facilitator, user=self.ada)
@@ -447,7 +448,16 @@ class ElectionsTest(TestCase):
             ),
             [(self.ada.pk, dt.date(2026, 1, 1), None, dt.date(2027, 12, 31))],
         )
-        self.assertEqual(mail.outbox, [])
+        self.assertEqual(
+            [(m.to[0], m.subject) for m in mail.outbox],
+            [
+                ("ada@example.com", "Your roles: no longer Secretary (Kitchen)"),
+                ("bob@example.com", "Your roles: Secretary (Kitchen)"),
+                ("ada@example.com", "Your roles: Secretary (Kitchen)"),
+                ("bob@example.com", "Your roles: no longer Secretary (Kitchen)"),
+            ],
+        )
+        mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(self.meeting)
         self.assertEqual(
@@ -499,9 +509,9 @@ class ElectionsTest(TestCase):
             [(self.ada.pk, "Minutes", today, None, dt.date(2027, 12, 31))],
         )
 
-    def test_elected_announced_when_the_meeting_ends(self):
-        """The meeting's elections are announced when it ends, with the
-        result recorded last"""
+    def test_elected_announced_when_recorded(self):
+        """Elections are announced when recorded, a correction too, not
+        again when the meeting ends (decided 2026-12-17)"""
         from governance.meetings.activity import end_meeting
 
         eve = User.objects.create_user("eve@example.com", full_name="Eve")
@@ -519,22 +529,23 @@ class ElectionsTest(TestCase):
                         "term_ends_on": "2027-12-31",
                     },
                 )
-        self.assertEqual(mail.outbox, [])
         self.assertFalse(
             Assignment.objects.filter(role=self.secretary, user=self.bob).exists()
         )
+        self.assertEqual(
+            [(m.to[0], m.subject) for m in mail.outbox],
+            [
+                ("ada@example.com", "Your roles: no longer Secretary (Kitchen)"),
+                ("bob@example.com", "Your roles: Secretary (Kitchen)"),
+                ("bob@example.com", "Your roles: no longer Secretary (Kitchen)"),
+                ("eve@example.com", "Your roles: Secretary (Kitchen)"),
+            ],
+        )
+        mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(self.meeting)
         self.assertEqual(
-            sorted(
-                (m.to[0], m.subject)
-                for m in mail.outbox
-                if m.subject.startswith("Your roles")
-            ),
-            [
-                ("ada@example.com", "Your roles: no longer Secretary (Kitchen)"),
-                ("eve@example.com", "Your roles: Secretary (Kitchen)"),
-            ],
+            [m.subject for m in mail.outbox if m.subject.startswith("Your roles")], []
         )
 
     def test_not_announced_when_the_circle_turns_back(self):
@@ -763,9 +774,9 @@ class ElectionsTest(TestCase):
         )
 
     def test_replaced_in_a_removed_role(self):
-        """Somebody replaced by an election gets the outputs also when the
-        meeting removed the role meanwhile (their only one in the circle,
-        decided 2026-11-29)"""
+        """Somebody replaced by an election hears about it when it's
+        recorded, also when the meeting removes the role afterwards; not the
+        outputs (decided 2026-12-17)"""
         from governance.meetings.activity import end_meeting
         from governance.proposals.instructions import adopt
         from governance.proposals.models import Proposal
@@ -776,9 +787,14 @@ class ElectionsTest(TestCase):
         )
         Assignment.objects.create(role=taster, user=yan, starts_on=dt.date(2026, 1, 1))
         self.client.force_login(self.ada)
-        self.client.post(
-            f"/meetings/{self.meeting.pk}/elections/",
-            {"role": taster.pk, "user": self.bob.pk, "term_ends_on": "2027-12-31"},
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(
+                f"/meetings/{self.meeting.pk}/elections/",
+                {"role": taster.pk, "user": self.bob.pk, "term_ends_on": "2027-12-31"},
+            )
+        self.assertIn(
+            ("yan@example.com", "Your roles: no longer Taster (Kitchen)"),
+            [(m.to[0], m.subject) for m in mail.outbox],
         )
         adopt(
             Proposal.objects.create(
@@ -795,10 +811,7 @@ class ElectionsTest(TestCase):
         mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(self.meeting)
-        self.assertIn(
-            "yan@example.com",
-            [m.to[0] for m in mail.outbox if m.subject.startswith("Outputs")],
-        )
+        self.assertNotIn("yan@example.com", [m.to[0] for m in mail.outbox])
 
 
 class ElectionsAndRestructuringTest(TestCase):

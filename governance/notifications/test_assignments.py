@@ -223,11 +223,9 @@ class AssignmentMailsTest(TestCase):
         )
         with self.captureOnCommitCallbacks(execute=True):
             record_election(meeting, facilitator, self.eve, dt.date(2027, 12, 1))
-        self.assertEqual(self.outbox(), [])  # When the meeting ends
-        with self.captureOnCommitCallbacks(execute=True):
-            end_meeting(meeting)
+        # When recorded (decided 2026-12-17)
         self.assertEqual(
-            [m for m in self.outbox() if not m[1].startswith("Outputs")],
+            self.outbox(),
             [
                 ("bob@example.com", "Members of Kitchen: Eve joined"),
                 ("eve@example.com", "Your roles: Facilitator (Kitchen)"),
@@ -314,7 +312,6 @@ class AdoptedMailsTest(TestCase):
     def test_turned_back_from_above_at_its_meetings_end(self):
         """The circle's own meeting ran: it turns back when the meeting ends,
         the super-circle's mail went out before"""
-        from governance.meetings.activity import end_meeting
         from governance.proposals.instructions import adopt
 
         meeting = Meeting.objects.create(
@@ -341,7 +338,6 @@ class AdoptedMailsTest(TestCase):
         """The super-circle's meeting empties the circle while both meetings
         run: those losing its core roles hear about it once, when the
         circle's meeting ends, not again from the super-circle's outputs"""
-        from governance.meetings.activity import end_meeting
         from governance.proposals.instructions import adopt
         from governance.proposals.models import Proposal
 
@@ -374,7 +370,6 @@ class AdoptedMailsTest(TestCase):
         self.assertNotIn("eve@example.com", [m.to[0] for m in mail.outbox])
 
     def test_meeting(self):
-        from governance.meetings.activity import end_meeting
         from governance.proposals.instructions import adopt
         from governance.proposals.models import Proposal
 

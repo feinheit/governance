@@ -877,13 +877,10 @@ sub-circles' Secretaries and Circle Leads like adopting async). A
 circle emptied by its super-circle while its own meeting ran turns back
 when that meeting ends: those losing its core roles get the mail about
 their roles then. Like GlassFrog, assignments, removals, elections
-and deactivations (`notifications.role_leads.announce()`; elections when the
-meeting ends, the results after corrections only, not those of core
-roles archived by the circle turning back then nor of roles removed
-meanwhile (the outputs list them, "the role doesn't exist anymore",
-decided 2026-11-07; those the elections replaced there get the outputs,
-decided 2026-11-29):
-`elections.announce_elections()`, decided 2026-11-07) tell people the roles
+and deactivations (`notifications.role_leads.announce()`; elections when
+recorded, a correction mails what it changed: no undoing them to
+announce the net result when the meeting ends, decided 2026-12-17) tell
+people the roles
 they get (with their focus) and lose (not the circle's role in the super-circle, which
 follows the core roles), and the circle's Secretaries (else whoever fills the role, 5.3.6) who joined and
 left the circle; changing a Role Lead's focus tells the Role Lead
@@ -894,9 +891,13 @@ the proposer's answers to everybody who got the proposal (the members,
 2026-11-29), requests for
 a meeting to the proposer and the circle's Secretary (else who stands
 in), who prepares the meeting (also further requests while it waits);
-the last request taken back to everybody who got the proposal and the
-Secretary (`mails.proposal_back_to_async()`); consents stay silent until
-adopting.
+the last request taken back to everybody who got the proposal, not the
+Secretary, who doesn't need it to decide on a meeting
+(`mails.proposal_back_to_async()`, decided 2026-12-17); consents stay
+silent until adopting. Proposals' mails go to the circle's recipients:
+not also to the Secretaries and Circle Leads of sub-circles roles move
+into or out of, nor to the sub-circles archived domain policies applied
+to (decided 2026-12-17: rare, the members get them, worse is better).
 Not configurable, people filter their mails; the
 only setting is `User.notify_all` ("everything in all circles").
 `MAIL_COPIES`, copies of every mail to verify them, was removed once

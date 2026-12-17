@@ -51,13 +51,14 @@ Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht h
 
 | Wann | Wer eine Mail erhält |
 |---|---|
-| Ein Meeting endet, mit Ergebnissen oder Notizen, oder weil sein Kreis entfernt oder wieder zur Rolle wurde (mit dem Vorschlag, der das tat) | Die Teilnehmenden (bei einem Ad-hoc Tactical Meeting nur sie), die Mitglieder des Kreises (die bis zu seiner Entfernung), "Alles", wer durch seine Wahlen eine Rolle verloren hat, die inzwischen entfernt ist; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert, entfernt oder weggeschoben haben |
+| Ein Meeting endet, mit Ergebnissen oder Notizen, oder weil sein Kreis entfernt oder wieder zur Rolle wurde (mit dem Vorschlag, der das tat) | Die Teilnehmenden (bei einem Ad-hoc Tactical Meeting nur sie), die Mitglieder des Kreises (die bis zu seiner Entfernung), "Alles"; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert, entfernt oder weggeschoben haben |
 | Wahlen stehen an (montags) | Wer Facilitator ist (sonst Secretary, sonst die Circle Leads), in jedem Kreis mit Amtszeiten, die in 14 Tagen enden, unbesetzten gewählten Rollen (nicht Circle Rep, die Rolle darf unbesetzt bleiben) oder Rollen ohne Amtszeit |
 
 Im Meeting angenommene Vorschläge und Wahlen kommen mit seinen
 Ergebnissen, wenn es endet ("Meeting beenden", oder drei Stunden nach
 der letzten Aktivität), nicht einzeln; das Original einer unverändert
-angenommenen Kopie erhält seine Mail sofort.
+angenommenen Kopie erhält seine Mail sofort. Gewählte und Abgelöste
+erhalten "Deine Rollen", wenn die Wahl festgehalten wird.
 
 ## Keine Mails
 

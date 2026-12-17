@@ -17,10 +17,7 @@ from governance.history.update import update_today
 from governance.locking import locking_structure
 from governance.meetings.access import can_run
 from governance.meetings.models import Election, Meeting
-from governance.notifications.role_leads import (
-    announce_changes,
-    role_leads_and_members,
-)
+from governance.notifications.role_leads import announce
 from governance.roles.assignments import affected_circles, sync_circle_role_leads
 from governance.roles.constitution import FACILITATOR, LEAD, REP, SECRETARY
 from governance.roles.models import Assignment, Role
@@ -62,8 +59,13 @@ def records_election(meeting, item):
 @transaction.atomic
 def record_election(meeting, role, user, term_ends_on):
     """The elected person holds the role until the term ends, nobody (the
-    Circle Rep only) ends its assignment; announced when the meeting ends
-    (``announce_elections()``)"""
+    Circle Rep only) ends its assignment; announced at once, a correction
+    announces what it changed (decided 2026-12-17)"""
+    with announce(affected_circles(role)):
+        return _record_election(meeting, role, user, term_ends_on)
+
+
+def _record_election(meeting, role, user, term_ends_on):
     day = since = timezone.localdate()
     # Recorded again in the meeting (a correction, a second vote): the
     # latest result replaces the earlier one, the role has one Role Lead
@@ -155,42 +157,6 @@ def undo_circle_role_leads(circle, day):
     ).exclude(user__in=held.values("user")):
         assignment.ends_on = None
         assignment.save(update_fields=["ends_on"])
-
-
-class _Undone(Exception):
-    pass
-
-
-def announce_elections(meeting):
-    """When the meeting ends: the people about the roles they got and lost
-    in its elections, the Secretaries about people joining and leaving (a
-    Circle Rep in the super-circle), the results after corrections only"""
-    # Not those of roles removed meanwhile, their proposal told the Role Leads
-    elections = list(
-        meeting.elections
-        .filter(role__archived_on=None)
-        .select_related("role__circle")
-        .order_by("-pk")
-    )
-    if not elections:
-        return
-    circles = {
-        circle
-        for election in elections
-        for circle in affected_circles(election.role)
-        if circle is not None
-    }
-    day = timezone.localdate()
-    # The state before the elections, other changes stay
-    try:
-        with transaction.atomic():
-            for election in elections:
-                undo_election(election, day)
-            before = role_leads_and_members(circles)
-            raise _Undone
-    except _Undone:
-        pass
-    announce_changes(circles, before, role_leads_and_members(circles))
 
 
 def due_elections(circles, *, day=None):
