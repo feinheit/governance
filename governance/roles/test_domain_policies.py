@@ -292,8 +292,8 @@ class DomainPoliciesTest(TestCase):
 
     def test_archived_by_governance(self):
         """A proposal removing the domain lists the policies it archived
-        once adopted, and tells everybody the policies applied to, like
-        their changes (decided 2026-12-09)"""
+        once adopted, mailed like any proposal: not to the sub-circles the
+        policies applied to too (decided 2026-12-17)"""
         from django.utils import timezone
 
         from governance.proposals.describe import describe
@@ -328,76 +328,11 @@ class DomainPoliciesTest(TestCase):
         )
         self.client.force_login(self.bob)
         self.assertContains(self.client.get(proposal.get_absolute_url()), "Access")
-        # The sub-circle's members and who wants to know everything too
         self.assertEqual(
             sorted(address for message in mail.outbox for address in message.to),
-            [
-                "ada@example.com",
-                "bob@example.com",
-                "eve@example.com",
-                "max@example.com",
-            ],
+            ["ada@example.com", "bob@example.com", "max@example.com"],
         )
         self.assertIn("Access", mail.outbox[0].body)
-        # Adopted in a meeting, its outputs go to them too
-        from governance.meetings.models import Meeting
-        from governance.notifications.mails import meeting_recipients
-
-        meeting = Meeting.objects.create(circle=self.web, kind=Meeting.GOVERNANCE)
-        self.assertIn(self.eve, meeting_recipients(meeting, [proposal]))
-
-    def test_archived_then_moved_in_the_meeting(self):
-        """A meeting removing the domain and then moving its role into a
-        sub-circle tells everybody the policies applied to when archived,
-        not only the sub-circle's"""
-        from django.utils import timezone
-
-        from governance.meetings.models import Meeting
-        from governance.notifications.mails import meeting_recipients
-        from governance.proposals.instructions import adopt
-
-        design = Role.objects.create(name="Design", is_circle=True, circle=self.web)
-        design.create_core_roles()
-        zoe = User.objects.create_user("zoe@example.com", full_name="Zoe")
-        Assignment.objects.create(
-            role=Role.objects.create(name="Painter", circle=design), user=zoe
-        )
-        Policy.objects.create(role=self.admin, domain=self.servers, title="Access")
-        meeting = Meeting.objects.create(
-            circle=self.web, kind=Meeting.GOVERNANCE, started_at=timezone.now()
-        )
-        proposals = [
-            adopt(
-                Proposal.objects.create(
-                    circle=self.web,
-                    proposer=self.bob,
-                    meeting=meeting,
-                    status=Proposal.IN_MEETING,
-                    tension=tension,
-                    created_at=timezone.now(),
-                    instructions=[instruction],
-                )
-            )
-            for tension, instruction in [
-                (
-                    "No servers anymore",
-                    {
-                        "op": "remove",
-                        "path": f"/roles/{self.admin.pk}/domains/{self.servers.pk}",
-                        "original_value": "Server access",
-                    },
-                ),
-                (
-                    "Hosting does it",
-                    {
-                        "op": "move",
-                        "path": f"/roles/{self.hosting.pk}/supporting_circle/roles/{self.admin.pk}",
-                        "from": f"/roles/{self.admin.pk}",
-                    },
-                ),
-            ]
-        ]
-        self.assertIn(zoe, meeting_recipients(meeting, proposals))
 
     def test_history_says_changed_directly(self):
         """No proposal went through the process, the history says so"""

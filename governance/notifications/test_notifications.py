@@ -525,15 +525,16 @@ class AffectedTest(TestCase):
         )
 
     def test_moved_into_a_sub_circle(self):
-        """The Secretary of the circle a role moves into invites it to its
-        meetings, its Circle Leads want to know; not its other members"""
+        """A move mails the circle's members like any change, not the
+        Secretary and Circle Leads of a deeper sub-circle the role moves
+        into (decided 2026-12-17): its Secretary sees the role there"""
         from governance.meetings.activity import end_meeting
         from governance.meetings.models import Meeting
         from governance.proposals.instructions import adopt
 
-        ada, eve, sam, lou, hal = (
+        ada, eve, sam, lou = (
             User.objects.create_user(f"{name}@example.com", full_name=name)
-            for name in ["ada", "eve", "sam", "lou", "hal"]
+            for name in ["ada", "eve", "sam", "lou"]
         )
         kitchen = Role.objects.create(name="Kitchen", is_circle=True)
         kitchen.create_core_roles()
@@ -546,9 +547,6 @@ class AffectedTest(TestCase):
         oven.create_core_roles()
         Assignment.objects.create(role=oven.roles.get(core_role="secretary"), user=sam)
         Assignment.objects.create(role=oven.roles.get(core_role="lead"), user=lou)
-        Assignment.objects.create(
-            role=Role.objects.create(name="Heater", circle=oven), user=hal
-        )
         dishwasher = Role.objects.create(name="Dishwasher", circle=kitchen)
         Assignment.objects.create(role=dishwasher, user=eve)
 
@@ -567,15 +565,12 @@ class AffectedTest(TestCase):
                 ],
             )
 
-        expected = [
-            "ada@example.com",
-            "eve@example.com",
-            "lou@example.com",
-            "sam@example.com",
-        ]
+        # Eve held the role moved away: a member until then
         with self.captureOnCommitCallbacks(execute=True):
-            adopt(move(cook))
-        self.assertEqual(sorted(m.to[0] for m in mail.outbox), expected)
+            adopt(move(dishwasher))
+        self.assertEqual(
+            sorted(m.to[0] for m in mail.outbox), ["ada@example.com", "eve@example.com"]
+        )
 
         mail.outbox = []
         meeting = Meeting.objects.create(
@@ -583,72 +578,9 @@ class AffectedTest(TestCase):
         )
         meeting.attendees.set([ada])
         with self.captureOnCommitCallbacks(execute=True):
-            adopt(move(dishwasher, meeting))
+            adopt(move(cook, meeting))
             end_meeting(meeting)
-        self.assertEqual(sorted(m.to[0] for m in mail.outbox), expected)
-
-        # Without Secretary, whoever fills the role hears it (5.3.6)
-        Assignment.objects.filter(user=sam).delete()
-        Assignment.objects.create(
-            role=oven.roles.get(core_role="facilitator"), user=hal
-        )
-        mail.outbox = []
-        porter = Role.objects.create(name="Porter", circle=kitchen)
-        with self.captureOnCommitCallbacks(execute=True):
-            adopt(move(porter))
-        self.assertEqual(
-            sorted(m.to[0] for m in mail.outbox),
-            ["ada@example.com", "hal@example.com", "lou@example.com"],
-        )
-
-    def test_moved_out_of_a_sub_circle(self):
-        """Like moving into it: the sub-circle's Secretary and Circle Leads
-        hear about it"""
-        from governance.proposals.instructions import adopt
-
-        ada, sam, lou, hal = (
-            User.objects.create_user(f"{name}@example.com", full_name=name)
-            for name in ["ada", "sam", "lou", "hal"]
-        )
-        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
-        kitchen.create_core_roles()
-        Assignment.objects.create(
-            role=Role.objects.create(name="Cook", circle=kitchen), user=ada
-        )
-        bakery = Role.objects.create(name="Bakery", circle=kitchen, is_circle=True)
-        bakery.create_core_roles()
-        Assignment.objects.create(
-            role=bakery.roles.get(core_role="secretary"), user=sam
-        )
-        Assignment.objects.create(role=bakery.roles.get(core_role="lead"), user=lou)
-        Role.objects.create(name="Baker", circle=bakery)
-        oven = Role.objects.create(name="Oven", circle=bakery)
-        Assignment.objects.create(role=oven, user=hal)
-        with self.captureOnCommitCallbacks(execute=True):
-            adopt(
-                Proposal.objects.create(
-                    circle=kitchen,
-                    proposer=ada,
-                    tension="Ovens",
-                    created_at=timezone.now(),
-                    instructions=[
-                        {
-                            "op": "move",
-                            "path": f"/roles/{oven.pk}",
-                            "from": f"/circles/{bakery.pk}/roles/{oven.pk}",
-                        }
-                    ],
-                )
-            )
-        self.assertEqual(
-            sorted(m.to[0] for m in mail.outbox),
-            [
-                "ada@example.com",
-                "hal@example.com",
-                "lou@example.com",
-                "sam@example.com",
-            ],
-        )
+        self.assertEqual([m.to[0] for m in mail.outbox], ["ada@example.com"])
 
     def test_nothing_for_people_who_left(self):
         from governance.proposals.instructions import adopt

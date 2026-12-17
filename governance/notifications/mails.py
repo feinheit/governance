@@ -1,7 +1,6 @@
 """Mails to the subscribers of circles, see section 5 of SPEC.md"""
 
 import logging
-import re
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
@@ -15,16 +14,10 @@ from governance.proposals.describe import describe
 from governance.roles.constitution import FACILITATOR, SECRETARY
 from governance.roles.permissions import (
     acting_secretaries,
-    circle_leads,
     members,
     members_until_today,
     standing_in,
 )
-
-
-# Into a sub-circle (any depth, 5.2) and out of one, ``Applier.move()``
-MOVED_INTO = re.compile(r"/roles/(\d+)/supporting_circle/(?:roles|policies)/\d+")
-MOVED_OUT_OF = re.compile(r"/circles/(\d+)/(?:roles|policies)/\d+")
 
 
 def recipients(circle):
@@ -278,35 +271,6 @@ def response_given(response):
     )
 
 
-def moved_between(proposals):
-    """The (acting) Secretaries and Circle Leads of the sub-circles the
-    proposals moved roles or policies into or out of: the Secretary invites
-    them to meetings"""
-    from governance.roles.models import Role
-
-    pks = {
-        match[1]
-        for proposal in proposals
-        for instruction in proposal.instructions
-        if instruction["op"] == "move"
-        for match in [
-            MOVED_INTO.fullmatch(instruction["path"]),
-            MOVED_OUT_OF.fullmatch(instruction.get("from", "")),
-        ]
-        if match
-    }
-    circles = list(Role.objects.filter(pk__in=pks))
-    # Also whoever fills an unfilled Secretary (5.3.6)
-    return Q(
-        pk__in=[
-            user.pk
-            for circle in circles
-            for users in [acting_secretaries(circle), circle_leads(circle)]
-            for user in users
-        ]
-    )
-
-
 def proposal_adopted(proposal, members_before=()):
     """``members_before``: the members when adopting began, e.g. the Role Leads
     of roles the proposal moved away; also those losing roles with it (like
@@ -314,9 +278,7 @@ def proposal_adopted(proposal, members_before=()):
     return send(
         everybody(proposal)
         | User.objects.active().filter(pk__in=members_before)
-        | proposal.ended_role_leads.all()
-        | User.objects.filter(moved_between([proposal]))
-        | User.objects.filter(domain_policies_archived([proposal])),
+        | proposal.ended_role_leads.all(),
         lambda: (
             _("Adopted in %(circle)s: %(proposal)s")
             % {"circle": proposal.circle, "proposal": proposal}
@@ -356,63 +318,6 @@ def circle_and_below(circle, user_id):
         | Q(pk=user_id)
         | Q(pk__in=[user.pk for circle in circles for user in members(circle)])
     )
-
-
-def domain_policies_archived(proposals):
-    """Everybody the policies of roles for their domains which the proposals
-    archived applied to, who got their changes (``domain_policy_changed()``,
-    decided 2026-12-09)"""
-    from governance.roles.models import Policy, Role
-
-    # In the order adopted: a meeting's later proposals may move the role
-    proposals = sorted(
-        proposals, key=lambda p: (p.decided_at is None, p.decided_at, p.pk)
-    )
-    archived_by = {
-        int(match[1]): index
-        for index, proposal in enumerate(proposals)
-        for instruction in proposal.instructions
-        if instruction["op"] == "remove"
-        and (match := re.fullmatch(r"/policies/(\d+)", instruction["path"]))
-    }
-    if not archived_by:
-        return Q(pk__in=[])
-    policies = (
-        Policy.objects
-        .filter(pk__in=archived_by, archived_on__isnull=False)
-        .filter(Q(domain__isnull=False) | ~Q(domain_text=""))
-        .select_related("role")
-    )
-    circles = Role.objects.filter(
-        pk__in=[
-            circle_moved_from(policy.role, proposals[archived_by[policy.pk] + 1 :])
-            or policy.role.circle_id
-            for policy in policies
-        ]
-    )
-    return Q(
-        pk__in=[
-            user.pk for circle in circles for user in circle_and_below(circle, None)
-        ]
-    )
-
-
-def circle_moved_from(role, proposals):
-    """The pk of the circle the first of the proposals moved the role out
-    of, ``None`` if none moved it"""
-    for proposal in proposals:
-        for instruction in proposal.instructions:
-            if instruction["op"] != "move":
-                continue
-            path, source = instruction["path"], instruction.get("from", "")
-            if MOVED_INTO.fullmatch(path) and path.endswith(f"/roles/{role.pk}"):
-                # Into a sub-circle of the proposal's circle
-                return proposal.circle_id
-            if (match := MOVED_OUT_OF.fullmatch(source)) and source.endswith(
-                f"/roles/{role.pk}"
-            ):
-                return int(match[1])
-    return None
 
 
 def domain_policy_changed(proposal):
@@ -624,9 +529,7 @@ def meeting_recipients(meeting, proposals, closed_by=None):
             proposal__in=proposals
         ).values("user")
     )
-    return User.objects.filter(
-        users | moved_between(proposals) | domain_policies_archived(proposals)
-    )
+    return User.objects.filter(users)
 
 
 def meeting_ended(meeting, closed_by=None):
