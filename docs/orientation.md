@@ -118,9 +118,7 @@ role's whole name typed after `@` becomes a link
 when saving too; when several roles have the name (like Facilitator),
 the one of the circle (of the proposal, tension, meeting or role; a
 circle's own for its strategy, notes and items). Roles a
-proposal adds or renames become links when it's adopted; its texts
-mentioning a role it removes mention the role of that name it adds in
-the circle instead, without one it can't be adopted. Not in code
+proposal adds or renames become links when it's adopted. Not in code
 (`` `@Name` ``) and links.
 
 Short forms (strategy, metrics, checklist items, links, notes, policies of a

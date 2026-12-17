@@ -69,28 +69,27 @@ def link_mentions(text, circle_id=None, preferred=()):
     return "".join(result) + text[position:]
 
 
-def _names(ids, *, archived=True):
+def _names(ids):
     """The roles' current names by ID, "(archived)" after those of archived
     roles: readers would land on them without noticing, a new role may have
     the name by now (decided 2026-12-17)"""
     from governance.roles.models import Role
 
     return {
-        pk: f"{name} ({gettext('archived')})" if archived and archived_on else name
+        pk: f"{name} ({gettext('archived')})" if archived_on else name
         for pk, name, archived_on in Role.objects.filter(pk__in=ids).values_list(
             "pk", "name", "archived_on"
         )
     }
 
 
-def plain_mentions(text, *, archived=True):
+def plain_mentions(text):
     """The mentions as "@" and the roles' current names, e.g. for titles and
-    the subjects of mails (``archived``: "(archived)" after archived roles'
-    names)"""
+    the subjects of mails ("(archived)" after archived roles' names)"""
     ids = {int(match[2]) for match in MENTION.finditer(text)}
     if not ids:
         return text
-    names = _names(ids, archived=archived)
+    names = _names(ids)
     return MENTION.sub(lambda match: f"@{names.get(int(match[2]), match[1])}", text)
 
 

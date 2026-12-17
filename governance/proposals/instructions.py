@@ -144,17 +144,11 @@ class Applier:
         # Roles and policies moved: (object, circle it left first, circle
         # it ends up in), their mentions follow at the end (follow_moves())
         self.moves = {}
-        # Roles removed whose mentions in the texts set mention the role of
-        # that name added in their circle (mentions_of_removed())
-        self.repointed = {}  # ID → role
 
     def problem(self, message, **kwargs):
         # Texts as they read (pages, mails, the API), not their mentions'
-        # syntax; the problems say which roles are removed
-        kwargs = {
-            key: plain_mentions(str(value), archived=False)
-            for key, value in kwargs.items()
-        }
+        # syntax
+        kwargs = {key: plain_mentions(str(value)) for key, value in kwargs.items()}
         # Once, even if several instructions refer to the missing role
         if (problem := message % kwargs) not in self.problems:
             self.problems.append(problem)
@@ -249,7 +243,6 @@ class Applier:
             self.apply_one(instruction)
         self.link_mentions()
         self.follow_moves()
-        self.mentions_of_removed()
         for kind, obj in self.created.items():
             if (
                 obj is not None
@@ -514,49 +507,6 @@ class Applier:
             if text != getattr(obj, field):
                 setattr(obj, field, text)
                 obj.save(update_fields=[field])
-
-    def mentions_of_removed(self):
-        """Mentions of roles the proposal removes in the texts it sets: linked
-        when saving the draft, before the proposal added a role of that name
-        in their circle, which they mention instead, else it's a problem
-        (decided 2026-12-17)"""
-        removed = {role.pk: role for role in self.removed}
-        if not removed:
-            return
-        added = {
-            (role.circle_id, role.name.strip().casefold()): role
-            for kind, role in self.created.items()
-            if kind.startswith("roles/") and role is not None
-        }
-        for obj, field in self.texts:
-            if obj.pk is None:  # Removed again
-                continue
-            obj.refresh_from_db(fields=[field])
-            owner = obj if isinstance(obj, (Role, Policy)) else obj.role
-            if type(owner).objects.filter(pk=owner.pk, archived_on=None).exists():
-                text = getattr(obj, field)
-                setattr(
-                    obj,
-                    field,
-                    MENTION.sub(
-                        partial(self.repoint, removed, added, owner, text), text
-                    ),
-                )
-                if getattr(obj, field) != text:
-                    obj.save(update_fields=[field])
-
-    def repoint(self, removed, added, owner, text, match):
-        if (role := removed.get(int(match[2]))) is None:
-            return match[0]
-        if (new := added.get((role.circle_id, role.name.strip().casefold()))) is None:
-            self.problem(
-                _("%(label)s mentions %(role)s, which the proposal removes."),
-                label=f"{owner}: {text}",
-                role=role,
-            )
-            return match[0]
-        self.repointed[role.pk] = new
-        return f"@[{new.name}](role:{new.pk})"
 
     def apply_to_supporting_circle(self, instruction, key):
         """Turns a role into a circle (``add``) or back (``remove``)"""
@@ -1005,24 +955,6 @@ def adopt(proposal):
     }
     applier.finish()
     replace_keys(proposal, applier.created)
-    if applier.repointed:
-        # Like its texts
-        proposal.instructions = [
-            {
-                **instruction,
-                "value": MENTION.sub(
-                    lambda match: (
-                        f"@[{new.name}](role:{new.pk})"
-                        if (new := applier.repointed.get(int(match[2])))
-                        else match[0]
-                    ),
-                    instruction["value"],
-                ),
-            }
-            if isinstance(instruction.get("value"), str)
-            else instruction
-            for instruction in proposal.instructions
-        ]
     # Like the texts (Applier.link_mentions()): the adopted proposal shows
     # what was adopted
     proposal.instructions = link_mentions_in_instructions(

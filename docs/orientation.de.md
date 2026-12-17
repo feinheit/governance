@@ -119,9 +119,7 @@ wird auch beim Speichern zum Link; heissen mehrere Rollen so (wie
 Facilitator), die des Kreises (des Vorschlags, der Spannung, des
 Meetings oder der Rolle; eines Kreises eigene für seine Strategie,
 Notizen und Punkte). Rollen, die ein Vorschlag hinzufügt oder umbenennt, werden zu
-Links, wenn er angenommen wird; erwähnen seine Texte eine Rolle, die er
-entfernt, erwähnen sie stattdessen die Rolle mit diesem Namen, die er im
-Kreis hinzufügt, ohne sie kann er nicht angenommen werden. Nicht in Code (`` `@Name` ``) und Links.
+Links, wenn er angenommen wird. Nicht in Code (`` `@Name` ``) und Links.
 
 Kurze Formulare (Strategie, Metriken, Checklisten-Punkte, Links, Notizen, Policies
 einer Domain, Einstellungen, Zuweisen, Fokus und Entfernen, die Spannung
