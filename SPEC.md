@@ -1973,6 +1973,13 @@ Deliberately not modelled:
   without title both add is added twice (`check_duplicates()` compares
   titles); originals closed by their copy before show withdrawn and
   offer "Draft again" (whose draft conflicts at once).
+  Round of 2026-12-17 on that simplification (no bugs counting; done:
+  the help and the spec still named the removed recipients and the
+  adoption's mail in meetings, a role turned into a circle or back was
+  announced as lost or new). Left: past meetings' outputs may list an
+  original closed by its copy as withdrawn next to the copy, copies made
+  before have no "Copied from"; `announce()` reads the members of every
+  circle below the one adopting twice (not measured, fine at our size).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
