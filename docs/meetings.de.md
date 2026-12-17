@@ -98,15 +98,14 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
 - **Agenda**: eine Spannung in ein, zwei Wörtern, oder einer deiner
   Vorschläge (wartende, asynchron veröffentlichte, Entwürfe); wer Secretary ist, sieht auch die "Vorschläge anderer", getrennt aufgeführt
   (andere bitten dich mit "im Meeting besprechen", deinen einzubringen).
-  Der asynchrone Vorschlag einer anderen Person kommt als deine Kopie
-  ("Kopie des Vorschlags von", die Seite des Originals verlinkt sie): der veröffentlichte läuft weiter und wird
-  an seiner Frist angenommen. Die Kopie ist ein eigener Vorschlag: ist
-  einer der beiden angenommen, gerät der andere in Konflikt wie bei jeder
-  anderen Änderung (ein veröffentlichter geht als Entwurf zurück an die
-  Person, die ihn vorgeschlagen hat), ausser ihre Änderungen
-  überschneiden sich nicht. Eine Kopie kommt nicht auf eine Agenda, auf der ihr
-  Original ist (umgekehrt bringt die vorschlagende Person das Original
-  auf eine Agenda mit einer Kopie). "Entfernen"
+  Der asynchrone Vorschlag einer anderen Person kommt als deine Kopie,
+  deren Spannung mit "Kopiert von #123" und einem Link zum Original
+  endet: der veröffentlichte läuft weiter und wird an seiner Frist
+  angenommen. Die Kopie ist ein eigener Vorschlag, als hättest du ihn
+  eingegeben: ist einer der beiden angenommen, gerät der andere in
+  Konflikt wie bei jeder anderen Änderung (ein veröffentlichter geht als
+  Entwurf zurück an die Person, die ihn vorgeschlagen hat), ausser ihre
+  Änderungen überschneiden sich nicht. "Entfernen"
   legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner
   behält seine Frist (und wird gleich angenommen, wenn alle anderen
   inzwischen zugestimmt haben); wurde er im Meeting behandelt, ist er wieder dein

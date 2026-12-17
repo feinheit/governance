@@ -689,7 +689,8 @@ class MeetingsTest(TestCase):
         self.assertEqual(
             (published.status, published.meeting), (Proposal.PUBLISHED, None)
         )
-        copy = published.copies.get()
+        copy = meeting.agenda_items.get(proposal__tension__startswith="Async").proposal
+        self.assertNotEqual(copy, published)
         self.assertEqual(
             (copy.proposer, copy.status, copy.meeting),
             (self.bob, Proposal.IN_MEETING, meeting),

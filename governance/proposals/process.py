@@ -429,9 +429,6 @@ def draft_again(proposal, proposer=None):
         instructions=proposal.instructions,
         names=proposal.names,
         created_at=timezone.now(),
-        # Still a copy of somebody else's proposal: adopted, it closes it
-        # (decided 2026-12-02)
-        copied_from=proposal.copied_from,
     )
     # Into the circle its roles moved to, like open drafts; its role only
     # while the proposer may still propose from it there, else they choose

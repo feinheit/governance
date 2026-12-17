@@ -261,18 +261,9 @@ def current_context(request, meeting):
             "change_groups": group_changes(changes),
             # What it proposes now, while the secretary amends it
             "summary": summarize(changes),
-            # Concerns of the members who requested the meeting, for a copy
-            # also those raised on the original, which the meeting may adopt
-            # with it (process.close_original())
+            # Concerns of the members who requested the meeting
             "concerns": Response.objects
-            .filter(
-                pk__in=[
-                    r.pk
-                    for p in [proposal, proposal.copied_from]
-                    if p is not None
-                    for r in requests(p)
-                ]
-            )
+            .filter(pk__in=[r.pk for r in requests(proposal)])
             .exclude(text="")
             .select_related("user")
             .order_by("created_at"),
@@ -721,20 +712,6 @@ def agenda_context(request, meeting):
     }
     if can_add and meeting.kind == Meeting.GOVERNANCE:
         on_agenda = [item.proposal_id for item in items if item.proposal_id]
-        # Nor copies of those on it (a copy taken off it is its copier's
-        # draft): one of them is processed
-        on_agenda += Proposal.objects.filter(copied_from__in=on_agenda).values_list(
-            "pk", flat=True
-        )
-        # Not others' proposals whose copy is on the agenda or waits for a
-        # meeting (agenda_add()): that one is brought instead; the proposer
-        # brings their own, e.g. edited since (decided 2026-12-02)
-        on_agenda += (
-            Proposal.objects
-            .filter(copies__status=Proposal.IN_MEETING)
-            .exclude(proposer=request.user)
-            .values_list("pk", flat=True)
-        )
         # One's own proposals, also async ones (re-proposed at the meeting,
         # 5.3): others ask their proposers by requesting a meeting. Those
         # running the meeting also bring others' proposals waiting for one
@@ -797,14 +774,13 @@ def agenda_add(request, pk):
             and Proposal.objects
             .visible_to(request.user)
             .filter(pk=proposal_id, circle=meeting.circle)
-            .filter(
-                ~Q(status__in=[Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING])
-                | (Q(copies__status=Proposal.IN_MEETING) & ~Q(proposer=request.user))
+            .exclude(
+                status__in=[Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING]
             )
             .exists()
         ):
-            # Adopted, withdrawn or its copy brought in since the page
-            # offered it: a 404 would be dropped silently (htmx)
+            # Adopted or withdrawn since the page offered it: a 404 would be
+            # dropped silently (htmx)
             messages.error(request, changed)
             return redirect(meeting)
         proposal = get_object_or_404(context["addable_proposals"], pk=proposal_id)
@@ -816,17 +792,23 @@ def agenda_add(request, pk):
         if status == Proposal.PUBLISHED and proposal.proposer_id != request.user.pk:
             # Somebody else's async proposal: the meeting works on a copy of
             # their own, like their own draft brought in; the published one
-            # goes on, conflicting once the copy is adopted (decided
-            # 2026-11-29)
+            # goes on (decided 2026-11-29). The copy is a proposal of its
+            # own, whichever is adopted first makes the other conflict; its
+            # tension says where it comes from, in the language of who
+            # copies it (decided 2026-12-17)
+            note = gettext("Copied from [#%(id)s](%(url)s): %(title)s") % {
+                "id": proposal.pk,
+                "url": proposal.get_absolute_url(),
+                "title": proposal,
+            }
             proposal = Proposal(
                 circle=proposal.circle,
                 proposer=request.user,
                 role=proposer_roles(request.user, proposal.circle).first(),
-                tension=proposal.tension,
+                tension="\n\n".join(filter(None, [proposal.tension.rstrip(), note])),
                 instructions=proposal.instructions,
                 names=proposal.names,
                 created_at=timezone.now(),
-                copied_from=proposal,
                 # Created waiting, on this agenda
                 status=Proposal.IN_MEETING,
                 meeting=meeting,

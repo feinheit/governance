@@ -215,31 +215,6 @@ class ProcessingTest(TestCase):
         tension.refresh_from_db()
         self.assertEqual(tension.status, Proposal.IN_MEETING)
 
-    def test_own_proposal_while_a_copy_waits(self):
-        """The proposer brings their own proposal into a meeting also while
-        somebody's copy of it waits, e.g. after taking it back to edit it
-        (decided 2026-12-02); others are steered to the copy"""
-        original = Proposal.objects.create(
-            circle=self.kitchen,
-            proposer=self.eve,
-            role=self.cook,
-            tension="Better name, edited",
-            created_at=timezone.now(),
-            instructions=self.proposal.instructions,
-            names=self.proposal.names,
-        )
-        self.proposal.proposer = self.bob
-        self.proposal.copied_from = original
-        self.proposal.save()
-        self.item.delete()
-        add = f"/meetings/{self.meeting.pk}/agenda/add/"
-        self.client.force_login(self.eve)
-        self.client.post(add, {"proposal": original.pk})
-        original.refresh_from_db()
-        self.assertEqual(
-            (original.status, original.meeting), (Proposal.IN_MEETING, self.meeting)
-        )
-
     def test_amended_copy_adopted(self):
         """A copy amended in the meeting so that it doesn't overlap its
         original anymore: adopted, the original goes on like any other
@@ -281,60 +256,6 @@ class ProcessingTest(TestCase):
         )
         self.assertEqual(mail.outbox, [])
 
-    def test_copy_drafted_again(self):
-        """A copy discarded and drafted again stays a copy of its original
-        (decided 2026-12-02): adopted unchanged later, it closes it"""
-        from governance.proposals.process import draft_again, withdraw
-
-        original = Proposal.objects.create(
-            circle=self.kitchen,
-            proposer=self.eve,
-            role=self.cook,
-            tension="Better name",
-            status=Proposal.PUBLISHED,
-            created_at=timezone.now(),
-            instructions=self.proposal.instructions,
-        )
-        self.proposal.proposer = self.bob
-        self.proposal.copied_from = original
-        self.proposal.save()
-        withdraw(self.proposal)
-        self.assertEqual(draft_again(self.proposal).copied_from, original)
-
-    def test_copy_and_original_not_on_one_agenda(self):
-        """A copy taken off the agenda (its copier's draft) doesn't come back
-        while its original is on the agenda itself"""
-        self.item.delete()
-        self.proposal.delete()
-        original = Proposal.objects.create(
-            circle=self.kitchen,
-            proposer=self.eve,
-            role=self.cook,
-            tension="Better name",
-            status=Proposal.IN_MEETING,
-            created_at=timezone.now(),
-            instructions=[{"op": "add", "path": "/roles/n1/name", "value": "Baker"}],
-        )
-        copy = Proposal.objects.create(
-            circle=self.kitchen,
-            proposer=self.bob,
-            role=self.cook,
-            tension="Better name",
-            created_at=timezone.now(),
-            instructions=original.instructions,
-            copied_from=original,
-        )
-        add = f"/meetings/{self.meeting.pk}/agenda/add/"
-        self.client.force_login(self.bob)
-        self.client.post(add, {"proposal": original.pk})
-        self.assertNotContains(
-            self.client.get(self.meeting.get_absolute_url()),
-            f'<option value="{copy.pk}"',
-        )
-        self.client.post(add, {"proposal": copy.pk})
-        copy.refresh_from_db()
-        self.assertEqual(copy.status, Proposal.DRAFT)
-
     def test_copy_waiting_when_its_original_is_adopted(self):
         """A copy waiting for a meeting conflicts like any other proposal
         when its original is adopted meanwhile, nobody gets a mail about it
@@ -363,7 +284,7 @@ class ProcessingTest(TestCase):
         self.client.post(
             f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
         )
-        copy = Proposal.objects.get(copied_from=original)
+        copy = self.meeting.agenda_items.get().proposal
         end_meeting(self.meeting)
         mail.outbox = []
         with self.captureOnCommitCallbacks(execute=True):
@@ -402,7 +323,7 @@ class ProcessingTest(TestCase):
         self.client.post(
             f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
         )
-        copy = Proposal.objects.get(copied_from=original)
+        copy = self.meeting.agenda_items.get().proposal
         with self.captureOnCommitCallbacks(execute=True):
             adopt(original)
         copy.refresh_from_db()
@@ -575,33 +496,23 @@ class ProcessingTest(TestCase):
             (published.status, published.deadline, published.meeting),
             (Proposal.PUBLISHED, deadline, None),
         )
-        copy = Proposal.objects.get(copied_from=published)
+        item = self.meeting.agenda_items.get()
+        copy = item.proposal
+        self.assertNotEqual(copy, published)
         self.assertEqual(
             (copy.proposer, copy.status, copy.meeting, copy.instructions),
             (self.bob, Proposal.IN_MEETING, self.meeting, published.instructions),
         )
-        item = self.meeting.agenda_items.get()
-        self.assertEqual(item.proposal, copy)
-        # Not twice
-        self.assertContains(
-            self.client.post(add, {"proposal": published.pk}, follow=True),
-            "The proposal has changed meanwhile.",
+        # A proposal of its own: its tension says where it comes from
+        # (decided 2026-12-17)
+        self.assertEqual(
+            copy.tension,
+            f"Better name\n\nCopied from [#{published.pk}]"
+            f"({published.get_absolute_url()}): Better name",
         )
-        self.assertEqual(Proposal.objects.filter(copied_from=published).count(), 1)
         self.assertContains(
             self.client.get(copy.get_absolute_url()), published.get_absolute_url()
         )
-        # The original's page tells about the copy and its meeting
-        self.client.force_login(self.eve)
-        response = self.client.get(published.get_absolute_url())
-        self.assertContains(response, "A copy is on the agenda of")
-        self.assertContains(response, copy.get_absolute_url())
-        # So do the API and gov
-        data = self.client.get(f"/api/proposals/{published.pk}/").json()
-        self.assertEqual(data["copies"], [copy.pk])
-        data = self.client.get(f"/api/proposals/{copy.pk}/").json()
-        self.assertEqual(data["copied_from"], published.pk)
-        self.client.force_login(self.bob)
 
         # Removed: the secretary's draft, the published one goes on
         self.client.post(f"/agenda/{item.pk}/remove/")
@@ -657,43 +568,6 @@ class ProcessingTest(TestCase):
             names={f"roles/{self.cook.pk}": "Cook"},
         )
 
-    def test_copy_left_waiting(self):
-        """The meeting ended with the copy on its agenda: the copy waits,
-        the original's page says so, the next meeting doesn't copy the
-        original again; concerns raised on the original show when the
-        meeting processes the copy"""
-        from governance.meetings.activity import end_meeting
-        from governance.proposals.models import Response
-        from governance.proposals.process import respond
-
-        original = self.original()
-        self.client.force_login(self.bob)
-        self.client.post(
-            f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": original.pk}
-        )
-        copy = original.copies.get()
-        # Ada's concern about the original, the meeting processing the copy
-        # shows it
-        respond(original, self.ada, Response.MEETING, "Too fancy")
-        item = self.meeting.agenda_items.get()
-        self.client.post(f"/agenda/{item.pk}/process/")
-        self.assertContains(
-            self.client.get(self.meeting.get_absolute_url()), "Too fancy"
-        )
-        end_meeting(self.meeting)
-        response = self.client.get(original.get_absolute_url())
-        self.assertNotContains(response, "A copy is on the agenda")
-        self.assertContains(response, "A copy waits for a meeting")
-        self.assertContains(response, copy.get_absolute_url())
-        later = Meeting.objects.create(
-            circle=self.kitchen,
-            kind=Meeting.GOVERNANCE,
-            started_at=timezone.now(),
-            secretary=self.bob,
-        )
-        self.client.post(f"/meetings/{later.pk}/agenda/add/", {"proposal": original.pk})
-        self.assertEqual(original.copies.count(), 1)
-
     def test_amended_copy(self):
         """A copy the meeting amended: its original conflicts, its proposer
         gets it back to merge"""
@@ -709,7 +583,7 @@ class ProcessingTest(TestCase):
         self.client.post(
             f"/meetings/{self.meeting.pk}/agenda/add/", {"proposal": published.pk}
         )
-        copy = Proposal.objects.get(copied_from=published)
+        copy = self.meeting.agenda_items.get().proposal
         copy.instructions[0]["value"] = "Head chef"
         copy.save()
         item = self.meeting.agenda_items.get()

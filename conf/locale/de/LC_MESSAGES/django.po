@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:22+0100\n"
+"POT-Creation-Date: 2026-12-17 09:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -849,6 +849,11 @@ msgstr "Meeting beenden"
 #: governance/meetings/views.py
 msgid "The proposal has changed meanwhile."
 msgstr "Der Vorschlag hat sich inzwischen geändert."
+
+#: governance/meetings/views.py
+#, python-format
+msgid "Copied from [#%(id)s](%(url)s): %(title)s"
+msgstr "Kopiert von [#%(id)s](%(url)s): %(title)s"
 
 #: governance/meetings/views.py
 msgid "The election can't be added anymore."
