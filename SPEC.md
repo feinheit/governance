@@ -1949,9 +1949,12 @@ Deliberately not modelled:
   mails (the proposal's and "Your roles"), a corrected election mails
   twice, members absent from a meeting whose circle turns back or is
   removed get "Your roles" but not the outputs, someone assigned the
-  day their circle is removed loses their items' ownership, a Circle
-  Lead keeping a circle turned back at its meeting's end reads "Your
-  roles: Bakery" as if new. Done 2026-12-17: copies of async proposals
+  day their circle is removed loses their items' ownership. Done
+  2026-12-17: a role turned into a circle or back stays its Role Leads',
+  "Your roles" names only the core roles they get or lose ("Circle Lead
+  (Cook)", "no longer Circle Lead (Bakery)"), not the role as lost or
+  new (`announce()` leaves out roles which are circles afterwards). Done
+  2026-12-17: copies of async proposals
   are independent proposals, as if typed again (no `copied_from`,
   `closed_by_copy`, `orphaned`, shown status, `adopted_as` or the mails
   about originals adopted as a copy and copies withdrawn; the copy's

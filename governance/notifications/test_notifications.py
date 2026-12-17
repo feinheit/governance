@@ -13,6 +13,7 @@ from governance.proposals.process import (
     respond,
     retract,
 )
+from governance.roles.constitution import LEAD
 from governance.roles.models import Assignment, Role
 
 
@@ -463,6 +464,61 @@ class AffectedTest(TestCase):
                 ("ada@example.com", "Adopted in Kitchen: Machines"),
                 ("eve@example.com", "Adopted in Kitchen: Machines"),
                 ("eve@example.com", "Your roles: no longer Dishwasher (Kitchen)"),
+            ],
+        )
+
+    def test_role_turned_into_a_circle(self):
+        """Its Role Leads keep it and lead the new circle"""
+        from governance.proposals.instructions import adopt
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        Assignment.objects.create(role=cook, user=ada)
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Grows",
+            created_at=timezone.now(),
+            instructions=[{"op": "add", "path": f"/roles/{cook.pk}/supporting_circle"}],
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(proposal)
+        self.assertEqual(
+            sorted((m.to[0], m.subject) for m in mail.outbox),
+            [
+                ("ada@example.com", "Adopted in Kitchen: Grows"),
+                ("ada@example.com", "Your roles: Circle Lead (Cook)"),
+            ],
+        )
+
+    def test_circle_turned_back_into_a_role(self):
+        """Its Circle Leads keep the role and lose the core roles"""
+        from governance.proposals.instructions import adopt
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        bakery = Role.objects.create(name="Bakery", circle=kitchen, is_circle=True)
+        bakery.create_core_roles()
+        lead = bakery.roles.get(core_role=LEAD)
+        Assignment.objects.create(role=lead, user=ada)
+        Assignment.objects.create(role=bakery, user=ada)
+        proposal = Proposal.objects.create(
+            circle=kitchen,
+            proposer=ada,
+            tension="Shrinks",
+            created_at=timezone.now(),
+            instructions=[
+                {"op": "remove", "path": f"/roles/{bakery.pk}/supporting_circle"}
+            ],
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(proposal)
+        self.assertEqual(
+            sorted((m.to[0], m.subject) for m in mail.outbox),
+            [
+                ("ada@example.com", "Adopted in Kitchen: Shrinks"),
+                ("ada@example.com", "Your roles: no longer Circle Lead (Bakery)"),
             ],
         )
 
