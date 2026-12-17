@@ -1980,6 +1980,21 @@ Deliberately not modelled:
   original closed by its copy as withdrawn next to the copy, copies made
   before have no "Copied from"; `announce()` reads the members of every
   circle below the one adopting twice (not measured, fine at our size).
+- **Circle Leads as the circle's role** (idea, 2026-12-17, not yet): no
+  assignments of the Circle Lead core role, the Role Leads of a circle's
+  role in the super-circle are its Circle Leads (assigned there by the
+  super-circle's Circle Leads), the Rep added when reading like the
+  Circle Leads above (`role_leads()`, `assignments_on()`). Removes the
+  copy kept in sync (`sync_circle_role_leads()`,
+  `undo_circle_role_leads()`, the history's `without_following()`, the
+  copying in `Applier.convert()`, most of `announce()`'s filter of
+  circles' roles), about 100 lines, adds back about 40–50 and a
+  migration merging the assignments, the history recomputed and checked
+  against past days; about 100 places in the tests assign the Circle
+  Lead role. Held off: a small net removal, the risk in the history over
+  existing data. Revisit when the sync causes another bug (it did twice:
+  a Circle Rep corrected after midnight, roles turned into circles and
+  back announced as lost and new).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
