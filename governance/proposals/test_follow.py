@@ -455,3 +455,60 @@ class FollowTest(TestCase):
         self.assertEqual(
             proposal.instructions[1]["value"], f"Stew for @[Facilitator](role:{new.pk})"
         )
+
+    def test_mentions_follow_out_of_a_circle_turning_back(self):
+        """Its last role moved out, the circle turns back into a role: a
+        proposal following the role mentions the new circle's core roles like
+        the role's texts, else it conflicts with them"""
+        old, new = (
+            circle.roles.get(core_role="facilitator")
+            for circle in [self.bakery, self.kitchen]
+        )
+        bread = Accountability.objects.create(
+            role=self.baker, text=f"Bread for @[Facilitator](role:{old.pk})"
+        )
+        proposal = self.baker_proposal(self.ada, self.baker)
+        proposal.instructions[0] = {
+            "op": "replace",
+            "path": f"/roles/{self.baker.pk}/accountabilities/{bread.pk}/description",
+            "original_value": bread.text,
+            "value": f"Cake for @[Facilitator](role:{old.pk})",
+        }
+        proposal.save()
+        self.move_baker_out()
+        bread.refresh_from_db()
+        proposal.refresh_from_db()
+        self.assertEqual(bread.text, f"Bread for @[Facilitator](role:{new.pk})")
+        self.assertEqual(proposal.circle, self.kitchen)
+        self.assertEqual(problems(proposal), [])
+
+    def test_mentions_follow_out_of_a_circle_removed(self):
+        """Roles moved out of a circle the proposal removes (the form removing
+        a circle) mention the new circle's core roles"""
+        old, new = (
+            circle.roles.get(core_role="facilitator")
+            for circle in [self.bakery, self.kitchen]
+        )
+        self.baker.purpose = f"Bread for @[Facilitator](role:{old.pk})"
+        self.baker.save()
+        adopt(
+            Proposal.objects.create(
+                circle=self.kitchen,
+                proposer=self.bob,
+                role=self.cook,
+                tension="Bread",
+                status=Proposal.PUBLISHED,
+                created_at=timezone.now(),
+                instructions=[
+                    {
+                        "op": "move",
+                        "path": f"/roles/{self.baker.pk}",
+                        "from": f"/circles/{self.bakery.pk}/roles/{self.baker.pk}",
+                    },
+                    {"op": "remove", "path": f"/roles/{self.bakery.pk}"},
+                ],
+            )
+        )
+        self.baker.refresh_from_db()
+        self.assertEqual(self.baker.circle, self.kitchen)
+        self.assertEqual(self.baker.purpose, f"Bread for @[Facilitator](role:{new.pk})")

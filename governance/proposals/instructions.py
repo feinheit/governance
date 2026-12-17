@@ -852,8 +852,9 @@ def follow_mentions(texts, old, new):
 
 def mentions_follower(old, new):
     """A function rewriting mentions of ``old``'s core roles in a text as
-    mentions of ``new``'s"""
-    core = dict(old.roles.active().exclude(core_role="").values_list("pk", "core_role"))
+    mentions of ``new``'s; those archived too: moving the roles out
+    archived them when it removed the circle or turned it back"""
+    core = dict(old.roles.exclude(core_role="").values_list("pk", "core_role"))
     targets = {
         core_role: (pk, name)
         for pk, name, core_role in new.roles
