@@ -127,7 +127,7 @@ circle.
   objection round and tests them, the secretary integrates the valid
   ones by amending the proposal; the notes keep what matters. "Adopt"
   (at the bottom, like "Discard") applies the change right away, the
-  mail comes at the end of the meeting.
+  mail comes at the end of the meeting ("Your roles" at once).
 - **The same role several times**: if a proposal adopted earlier changed
   a role or policy the current one changes too, the meeting shows the
   conflict before adopting. The secretary opens the role in the proposal

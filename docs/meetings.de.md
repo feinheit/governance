@@ -125,7 +125,8 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
 - **Einwände** werden nicht festgehalten: Wer Facilitator ist, fragt in der Einwandrunde danach und prüft sie, wer Secretary ist, arbeitet die
   gültigen in den Vorschlag ein; die Notizen halten fest, was wichtig
   ist. "Annehmen" (zuunterst, wie "Verwerfen") wendet die
-  Änderung sofort an, die Mail kommt am Ende des Meetings.
+  Änderung sofort an, die Mail kommt am Ende des Meetings ("Deine
+  Rollen" sofort).
 - **Dieselbe Rolle mehrmals**: hat ein früher angenommener Vorschlag eine
   Rolle oder Policy geändert, die auch der aktuelle ändert, zeigt das
   Meeting den Konflikt vor dem Annehmen. Wer Secretary ist, öffnet die Rolle

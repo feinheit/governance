@@ -54,8 +54,9 @@ Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht h
 
 Im Meeting angenommene Vorschläge und Wahlen kommen mit seinen
 Ergebnissen, wenn es endet ("Meeting beenden", oder drei Stunden nach
-der letzten Aktivität), nicht einzeln. Gewählte und Abgelöste
-erhalten "Deine Rollen", wenn die Wahl festgehalten wird.
+der letzten Aktivität), nicht einzeln. Wer dadurch Rollen bekommt
+oder verliert, erhält "Deine Rollen" sofort, wenn der Vorschlag
+angenommen oder die Wahl festgehalten wird.
 
 ## Keine Mails
 

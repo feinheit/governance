@@ -520,9 +520,8 @@ rule.
   proposal removing them lists them, `consequences()`, like a removed
   circle's policies, and once adopted records them as removed, so that
   its page, its mail, the API and `gov` list them,
-  `record_archived_policies()`; its mail and the meeting's outputs also
-  go to whoever got the policies' changes, `domain_policies_archived()`,
-  decided 2026-12-09); removing the domain keeps its text on its
+  `record_archived_policies()`; its mail goes to the circle's
+  recipients only, decided 2026-12-17); removing the domain keeps its text on its
   policies (`Policy.domain_text`, also read by the history). Only the role changes them:
   the circle's proposals don't, they may remove the domain. A role
   becoming a circle keeps them as the circle's own policies, which its
@@ -865,9 +864,7 @@ problems), those back to the draft because a proposal adopted meanwhile
 conflicts (`mails.proposal_conflicting()`, with the problems; those
 waiting three months only to their proposer, `mails.proposal_expired()`), adopted ones with the diff (also to
 the proposer, and to the members before adopting, e.g. the Role Leads of
-roles the proposal removes or moves away, and the Secretaries, who
-invite them to meetings, and Circle Leads of the sub-circles it moves
-roles or policies into or out of, `mails.moved_between()`), domain policy changes (section 3), strategy changes (to the members of the circle and its sub-circles, like domain policies; each save, merging quick edits is for later), and when a meeting ends
+roles the proposal removes or moves away), domain policy changes (section 3), strategy changes (to the members of the circle and its sub-circles, like domain policies; each save, merging quick edits is for later), and when a meeting ends
 its outputs (adopted proposals, elections, notes, tactical outcomes;
 ended by its circle's removal or turning back into a role, also without
 any, naming the proposal, `end_meeting(closed_by=)`, decided 2026-12-08;

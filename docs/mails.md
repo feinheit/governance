@@ -53,8 +53,9 @@ These mails and those about policies for domains name who changed them, unless i
 
 Proposals adopted and elections held in a meeting come with its outputs
 when it ends ("End the meeting", or three hours after the last
-activity), not one by one. Those elected or replaced get "Your roles" when the
-election is recorded.
+activity), not one by one. Those getting or losing roles through them get
+"Your roles" at once, when the proposal is adopted or the election
+recorded.
 
 ## No mails
 

@@ -32,8 +32,7 @@ privat, wenn nur du sie sehen sollst (siehe [Meetings](meetings.de.md));
 
 Unter "Änderungen vorschlagen" fügst du Rollen und Policies hinzu, änderst
 oder entfernst sie, verschiebst sie in einen Sub-Kreis (auch tiefer
-unten) oder aus einem heraus in den Kreis (Secretary und Circle Leads
-des Sub-Kreises bekommen die Mail dazu; Policies, die eine Domain
+unten) oder aus einem heraus in den Kreis (Policies, die eine Domain
 regeln, bleiben bei ihr), oder machst eine Rolle zum Kreis und zurück. Der Entwurf zeigt alles als Vergleich (in geänderten Texten die
 entfernten Wörter rot, die hinzugefügten grün), dazu,
 was das Annehmen bewirken würde oder weshalb es so nicht geht. Die
