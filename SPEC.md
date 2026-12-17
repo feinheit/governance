@@ -184,7 +184,10 @@ accountability texts are known where proposals or `roles.json` have them.
   for people added by mistake (decided 2026-11-28).
 
 **Mentions**: texts store `@[Name](role:ID)` and render the current name
-as a link; textareas autocomplete "@" (`mentions.js`, `GET /api/roles/`).
+as a link, those of archived roles followed by a gray badge "archived"
+(mails too, "(archived)" in plain texts, subjects and the API's
+`mentions`, which `gov` shows; not in proposals' problems, which say
+it): a new role may have the name by now (decided 2026-12-17); textareas autocomplete "@" (`mentions.js`, `GET /api/roles/`).
 "@Name" typed without picking it (or through the API) becomes a mention
 when saved (`link_mentions()`: the tension and the texts of pending
 proposals' changes, tensions, outcomes, minutes, responses, the policies

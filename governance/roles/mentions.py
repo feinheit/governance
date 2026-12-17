@@ -11,6 +11,7 @@ import re
 from collections import defaultdict
 
 from django.urls import reverse
+from django.utils.translation import gettext
 
 
 MENTION = re.compile(r"@\[([^\]]*)\]\(role:(\d+)\)")
@@ -68,15 +69,28 @@ def link_mentions(text, circle_id=None, preferred=()):
     return "".join(result) + text[position:]
 
 
-def plain_mentions(text):
-    """The mentions as "@" and the roles' current names, e.g. for titles and
-    the subjects of mails"""
+def _names(ids, *, archived=True):
+    """The roles' current names by ID, "(archived)" after those of archived
+    roles: readers would land on them without noticing, a new role may have
+    the name by now (decided 2026-12-17)"""
     from governance.roles.models import Role
 
+    return {
+        pk: f"{name} ({gettext('archived')})" if archived and archived_on else name
+        for pk, name, archived_on in Role.objects.filter(pk__in=ids).values_list(
+            "pk", "name", "archived_on"
+        )
+    }
+
+
+def plain_mentions(text, *, archived=True):
+    """The mentions as "@" and the roles' current names, e.g. for titles and
+    the subjects of mails (``archived``: "(archived)" after archived roles'
+    names)"""
     ids = {int(match[2]) for match in MENTION.finditer(text)}
     if not ids:
         return text
-    names = dict(Role.objects.filter(pk__in=ids).values_list("pk", "name"))
+    names = _names(ids, archived=archived)
     return MENTION.sub(lambda match: f"@{names.get(int(match[2]), match[1])}", text)
 
 
@@ -84,17 +98,18 @@ def mentioned_names(*texts):
     """The current names of the roles the texts mention, by ID (strings,
     like keys in JSON): the API's texts keep their mentions, clients show
     them as "@" and the name"""
-    from governance.roles.models import Role
-
     ids = {int(match[2]) for text in texts for match in MENTION.finditer(text)}
-    return {
-        str(pk): name
-        for pk, name in Role.objects.filter(pk__in=ids).values_list("pk", "name")
-    }
+    return {str(pk): name for pk, name in _names(ids).items()} if ids else {}
+
+
+# The title marking links to archived roles, which the ``markdown`` filter
+# turns into a badge after the link
+ARCHIVED_TITLE = "archived"
 
 
 def render_mentions(text):
-    """Markdown links with the roles' current names"""
+    """Markdown links with the roles' current names, those to archived roles
+    with the title ``ARCHIVED_TITLE``"""
     from governance.roles.models import Role
 
     ids = {int(match[2]) for match in MENTION.finditer(text)}
@@ -106,7 +121,10 @@ def render_mentions(text):
         role = roles.get(int(match[2]))
         if role is None:
             return f"@{match[1]}"
-        return f"[@{role.name}]({reverse('role', kwargs={'pk': role.pk})})"
+        url = reverse("role", kwargs={"pk": role.pk})
+        if role.archived_on:
+            return f'[@{role.name}]({url} "{ARCHIVED_TITLE}")'
+        return f"[@{role.name}]({url})"
 
     return MENTION.sub(link, text)
 

@@ -1,8 +1,13 @@
 from django.test import TestCase
 
-from governance.roles.mentions import link_mentions, render_mentions
+from governance.roles.mentions import (
+    link_mentions,
+    mentioned_names,
+    plain_mentions,
+    render_mentions,
+)
 from governance.roles.models import Role
-from governance.templatetags.governance import markdown
+from governance.templatetags.governance import mail_markdown, markdown, plain
 
 
 class MentionsTest(TestCase):
@@ -19,6 +24,32 @@ class MentionsTest(TestCase):
         self.assertIn(
             f'<a href="/roles/{cook.pk}/">@Chef</a>',
             markdown(f"@[Cook](role:{cook.pk})"),
+        )
+
+    def test_archived(self):
+        # Mentions of archived roles are marked: a new role may have the
+        # name by now (decided 2026-12-17)
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(
+            name="Cook", circle=kitchen, archived_on="2026-01-01"
+        )
+        waiter = Role.objects.create(name="Waiter", circle=kitchen)
+        text = f"@[Cook](role:{cook.pk}) and @[Waiter](role:{waiter.pk})"
+        with self.assertNumQueries(1):
+            html = markdown(text)
+        self.assertIn(
+            f'<a href="/roles/{cook.pk}/">@Cook</a>'
+            ' <span class="badge wb-tone-neutral">archived</span> and'
+            f' <a href="/roles/{waiter.pk}/">@Waiter</a>',
+            html,
+        )
+        self.assertIn(">archived</span>", mail_markdown(text))
+        self.assertIn('style="background: #eceef2', mail_markdown(text))
+        self.assertEqual(plain(text), "@Cook (archived) and @Waiter")
+        self.assertEqual(plain_mentions(text), "@Cook (archived) and @Waiter")
+        self.assertEqual(
+            mentioned_names(text),
+            {str(cook.pk): "Cook (archived)", str(waiter.pk): "Waiter"},
         )
 
     def test_link_plain_mentions(self):

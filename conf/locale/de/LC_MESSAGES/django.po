@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 07:44+0100\n"
+"POT-Creation-Date: 2026-12-17 08:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1992,6 +1992,10 @@ msgstr "Diesen Link löschen?"
 #: governance/roles/editing.py
 msgid "Delete this note?"
 msgstr "Diese Notiz löschen?"
+
+#: governance/roles/mentions.py governance/templatetags/governance.py
+msgid "archived"
+msgstr "archiviert"
 
 #: governance/roles/models.py
 msgid "name"

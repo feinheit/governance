@@ -9,7 +9,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext
 from markdown_it import MarkdownIt
 
-from governance.roles.mentions import render_mentions
+from governance.roles.mentions import ARCHIVED_TITLE, render_mentions
 
 
 register = template.Library()
@@ -19,9 +19,29 @@ _markdown = MarkdownIt("commonmark", {"html": False, "linkify": True, "breaks": 
 _markdown.enable(["linkify", "strikethrough"])
 
 
+# Mentions of archived roles (``render_mentions()``)
+_ARCHIVED_MENTION = re.compile(rf'(<a href="[^"]*") title="{ARCHIVED_TITLE}">(.*?)</a>')
+
+
+def _render(text, archived):
+    """The Markdown text as HTML, ``archived`` after mentions of archived
+    roles"""
+    return _ARCHIVED_MENTION.sub(
+        lambda match: f"{match[1]}>{match[2]}</a> {archived}",
+        _markdown.render(render_mentions(str(text or ""))),
+    )
+
+
 @register.filter
 def markdown(text):
-    return mark_safe(_markdown.render(render_mentions(str(text or ""))))
+    return mark_safe(
+        _render(
+            text,
+            format_html(
+                '<span class="badge wb-tone-neutral">{}</span>', gettext("archived")
+            ),
+        )
+    )
 
 
 @register.filter(name="diff")
@@ -36,7 +56,9 @@ def diff_filter(old, new):
 def plain(text):
     """The text without Markdown and mention syntax, e.g. for snippets: not
     escaped, templates escape it (text mails don't)"""
-    return " ".join(html.unescape(strip_tags(markdown(text))).split())
+    return " ".join(
+        html.unescape(strip_tags(_render(text, f"({gettext('archived')})"))).split()
+    )
 
 
 @register.filter
@@ -68,6 +90,10 @@ MAIL_STYLES = {
     ),
     'class="wb-diff-ins"': (
         'style="background: #dcf3e4; color: #146c43; text-decoration: none"'
+    ),
+    'class="badge wb-tone-neutral"': (
+        'style="background: #eceef2; color: #4a525c; border-radius: 4px;'
+        ' padding: 1px 5px; font-size: 12px"'
     ),
 }
 # Markdown's blocks the size of the mail's text, close together

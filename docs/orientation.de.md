@@ -113,7 +113,8 @@ Struktur an einem früheren Tag, zurück bis 2018.
 
 Texte sind einfaches Markdown (`**fett**`, Listen mit `-`, Links). Mit
 `@` erwähnst du eine Rolle: das Feld schlägt Namen vor, der Link zeigt
-immer den aktuellen Namen der Rolle. Der ganze Name einer Rolle nach `@`
+immer den aktuellen Namen der Rolle, "archiviert" danach, wenn die Rolle
+archiviert ist. Der ganze Name einer Rolle nach `@`
 wird auch beim Speichern zum Link; heissen mehrere Rollen so (wie
 Facilitator), die des Kreises (des Vorschlags, der Spannung, des
 Meetings oder der Rolle; eines Kreises eigene für seine Strategie,

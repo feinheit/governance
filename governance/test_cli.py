@@ -1250,8 +1250,14 @@ class CLITest(TestCase):
         AgendaItem.objects.create(
             meeting=meeting, label="Bread", outcome=f"@[Baker](role:{baker.pk}): ovens"
         )
+        output = self.gov("meetings", "show", meeting.pk).output
+        self.assertIn("@Baker: archived", output)
+        # Mentions of archived roles say so (decided 2026-12-17)
+        self.assertIn("@Baker (archived): ovens", output)
+        tea.body = f"Ask @[Baker](role:{baker.pk})"
+        tea.save()
         self.assertIn(
-            "@Baker: archived", self.gov("meetings", "show", meeting.pk).output
+            "Ask @Baker (archived)", self.gov("policies", "show", tea.pk).output
         )
         # An election of a role removed (or a circle turned back) since
         meeting.kind = Meeting.GOVERNANCE

@@ -150,8 +150,11 @@ class Applier:
 
     def problem(self, message, **kwargs):
         # Texts as they read (pages, mails, the API), not their mentions'
-        # syntax
-        kwargs = {key: plain_mentions(str(value)) for key, value in kwargs.items()}
+        # syntax; the problems say which roles are removed
+        kwargs = {
+            key: plain_mentions(str(value), archived=False)
+            for key, value in kwargs.items()
+        }
         # Once, even if several instructions refer to the missing role
         if (problem := message % kwargs) not in self.problems:
             self.problems.append(problem)

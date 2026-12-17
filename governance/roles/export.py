@@ -4,19 +4,9 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from governance.roles.mentions import MENTION
+from governance.roles.mentions import plain_mentions
 from governance.roles.models import Assignment, Role
 from governance.roles.permissions import filled_by
-
-
-def plain_mentions(text):
-    from governance.roles.models import Role
-
-    roles = Role.objects.in_bulk({int(m[2]) for m in MENTION.finditer(text or "")})
-    return MENTION.sub(
-        lambda m: f"@{roles[int(m[2])].name}" if int(m[2]) in roles else f"@{m[1]}",
-        text or "",
-    )
 
 
 def governance_markdown(*, with_people=False):
