@@ -1700,8 +1700,9 @@ class ProcessingTest(TestCase):
         self.assertIn("Facilitator: Eve", body)
 
     def test_outputs_reach_role_leads_of_removed_roles(self):
-        """Somebody absent whose role the meeting removes still gets the
-        outputs, like when adopting async"""
+        """Somebody absent whose role the meeting removes hears about it at
+        once, like from assigning, not from the outputs (decided
+        2026-12-17)"""
         max_ = User.objects.create_user("max@example.com", full_name="Max")
         waiter = Role.objects.create(name="Waiter", circle=self.kitchen)
         Assignment.objects.create(
@@ -1713,10 +1714,20 @@ class ProcessingTest(TestCase):
         self.proposal.instructions = [{"op": "remove", "path": f"/roles/{waiter.pk}"}]
         self.proposal.save()
         self.client.force_login(self.bob)
-        self.client.post(f"/agenda/{self.item.pk}/adopt/")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f"/agenda/{self.item.pk}/adopt/")
+        self.assertEqual(
+            [(m.to[0], m.subject) for m in mail.outbox],
+            [
+                ("max@example.com", "Your roles: no longer Waiter (Kitchen)"),
+                ("bob@example.com", "Members of Kitchen: Max left"),
+            ],
+        )
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(f"/meetings/{self.meeting.pk}/end/")
-        self.assertIn("max@example.com", [m.to[0] for m in mail.outbox])
+        self.assertNotIn(
+            "max@example.com", [m.to[0] for m in mail.outbox if "Outputs" in m.subject]
+        )
 
     def test_async_concerns(self):
         """Concerns from requesting a meeting are context"""

@@ -337,7 +337,9 @@ class AdoptedMailsTest(TestCase):
     def test_turned_back_while_the_super_circles_meeting_runs(self):
         """The super-circle's meeting empties the circle while both meetings
         run: those losing its core roles hear about it once, when the
-        circle's meeting ends, not again from the super-circle's outputs"""
+        circle's meeting ends, not again from the super-circle's outputs;
+        its Secretary (or who stands in) about who left when the
+        super-circle adopted it"""
         from governance.proposals.instructions import adopt
         from governance.proposals.models import Proposal
 
@@ -363,7 +365,13 @@ class AdoptedMailsTest(TestCase):
             )
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(bakery_meeting)
-        self.assertEqual([m.to[0] for m in mail.outbox], ["eve@example.com"])
+        self.assertEqual(
+            [(m.to[0], m.subject) for m in mail.outbox],
+            [
+                ("eve@example.com", "Members of Bakery: Bob left"),
+                ("eve@example.com", "Your roles: no longer Facilitator (Bakery)"),
+            ],
+        )
         mail.outbox = []
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(kitchen_meeting)
@@ -377,19 +385,26 @@ class AdoptedMailsTest(TestCase):
             circle=self.kitchen, kind=Meeting.GOVERNANCE, started_at=timezone.now()
         )
         meeting.attendees.set([self.ada])
-        adopt(
-            self.proposal(
-                [{"op": "remove", "path": f"/roles/{self.bakery.pk}"}],
-                status=Proposal.IN_MEETING,
-                meeting=meeting,
+        with self.captureOnCommitCallbacks(execute=True):
+            adopt(
+                self.proposal(
+                    [{"op": "remove", "path": f"/roles/{self.bakery.pk}"}],
+                    status=Proposal.IN_MEETING,
+                    meeting=meeting,
+                )
             )
+        # At once, the outputs when the meeting ends (decided 2026-12-17)
+        self.assertEqual(
+            sorted((m.to[0], m.subject) for m in mail.outbox),
+            [
+                ("bob@example.com", "Your roles: no longer Baker (Bakery)"),
+                ("eve@example.com", "Your roles: no longer Facilitator (Bakery)"),
+            ],
         )
+        mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(meeting)
-        self.assertEqual(
-            sorted(m.to[0] for m in mail.outbox),
-            ["ada@example.com", "bob@example.com", "eve@example.com"],
-        )
+        self.assertEqual([m.to[0] for m in mail.outbox], ["ada@example.com"])
 
 
 class WithdrawnMailsTest(TestCase):

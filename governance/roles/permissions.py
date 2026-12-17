@@ -265,27 +265,23 @@ def members(circle):
     )
 
 
-def members_until_today(circle, closed_by=None):
+def members_until_today(circle):
     """The circle's members; removed while its meeting ran (the meeting ends
     after the removal ended the assignments), those who held its roles
-    until today and the Role Leads the removal ended (``closed_by``, also
-    those assigned today, whose assignments it deleted; decided
-    2026-12-14)"""
+    until today (not those assigned today, whose assignments the removal
+    deleted: they got "Your roles", decided 2026-12-17)"""
     if not circle.archived_on:
         return members(circle)
     day = timezone.localdate()
     from governance.accounts.models import User
 
-    held = Q(
+    return User.objects.active().filter(
         pk__in=Assignment.objects.filter(
             Q(starts_on__isnull=True) | Q(starts_on__lte=day),
             Q(ends_on__isnull=True) | Q(ends_on__gte=day),
             role__circle=circle,
         ).values("user")
     )
-    if closed_by is not None:
-        held |= Q(pk__in=closed_by.ended_role_leads.values("pk"))
-    return User.objects.active().filter(held)
 
 
 def is_member(user, circle):

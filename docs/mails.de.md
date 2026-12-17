@@ -41,8 +41,8 @@ das Veröffentlichen ihn gleich an: nur die Mail zum Annehmen.
 |---|---|
 | Eine Policy einer Rolle für ihre Domains kommt dazu, ändert sich oder wird entfernt | Die Mitglieder des Kreises und seiner Sub-Kreise, "Alles", wer sie geändert hat; archiviert ein Vorschlag sie mit ihrer Domain, ihrer Rolle oder einem Kreis, führt seine Mail (oder die Ergebnisse des Meetings) sie als entfernt auf |
 | Die Circle Leads ändern die Strategie des Kreises | Dieselben |
-| Du erhältst eine Rolle oder gibst sie ab (Zuweisen, Entfernen, eine Wahl, ein Kreis wird wieder zur Rolle) | Du, alle deine Änderungen in einer Mail |
-| Jemand kommt in einen Kreis oder verlässt ihn durch Zuweisen, Entfernen, eine Wahl oder einen Kreis, der wieder zur Rolle wird (angenommene Vorschläge haben eigene Mails) | Wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
+| Du erhältst eine Rolle oder gibst sie ab (Zuweisen, Entfernen, eine Wahl, ein angenommener Vorschlag, ein Kreis wird wieder zur Rolle) | Du, alle deine Änderungen in einer Mail |
+| Jemand kommt in einen Kreis oder verlässt ihn durch Zuweisen, Entfernen, eine Wahl, einen angenommenen Vorschlag oder einen Kreis, der wieder zur Rolle wird | Wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
 | Dein Fokus in einer Rolle ändert sich | Du |
 
 Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht hat, ausser du selbst.
@@ -51,7 +51,7 @@ Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht h
 
 | Wann | Wer eine Mail erhält |
 |---|---|
-| Ein Meeting endet, mit Ergebnissen oder Notizen, oder weil sein Kreis entfernt oder wieder zur Rolle wurde (mit dem Vorschlag, der das tat) | Die Teilnehmenden (bei einem Ad-hoc Tactical Meeting nur sie), die Mitglieder des Kreises (die bis zu seiner Entfernung), "Alles"; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert, entfernt oder weggeschoben haben |
+| Ein Meeting endet, mit Ergebnissen oder Notizen, oder weil sein Kreis entfernt oder wieder zur Rolle wurde (mit dem Vorschlag, der das tat) | Die Teilnehmenden (bei einem Ad-hoc Tactical Meeting nur sie), die Mitglieder des Kreises (die bis zu seiner Entfernung), "Alles"; bei angenommenen Vorschlägen auch wer Rollen hat, die sie geändert oder weggeschoben haben |
 | Wahlen stehen an (montags) | Wer Facilitator ist (sonst Secretary, sonst die Circle Leads), in jedem Kreis mit Amtszeiten, die in 14 Tagen enden, unbesetzten gewählten Rollen (nicht Circle Rep, die Rolle darf unbesetzt bleiben) oder Rollen ohne Amtszeit |
 
 Im Meeting angenommene Vorschläge und Wahlen kommen mit seinen

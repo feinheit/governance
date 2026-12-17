@@ -12,7 +12,6 @@ constitution's rules raise ``ProposalError`` with all problems found.
 """
 
 import re
-from contextlib import nullcontext
 from functools import partial
 
 from django.db import transaction
@@ -126,7 +125,6 @@ class Applier:
         # follow them (process.follow_moves())
         self.moved_from = set()
         self.made_circles = []  # Automatically, by adding roles inside
-        self.ended_users = set()
         # Circle Reps leading their circle afterwards resign (5.1.1)
         self.ended_reps = []
         # Texts set, (object, field): mentions of roles added or renamed
@@ -657,8 +655,6 @@ class Applier:
         self.removed.append(role)
 
     def end_assignment(self, assignment):
-        # Those losing roles hear about the proposal, also deeper inside
-        self.ended_users.add(assignment.user_id)
         assignment.end(self.day)
 
     def make_circle(self, role):
@@ -811,11 +807,8 @@ def revert_after_meeting(meeting):
         # holding its first meeting before it has roles
         return
     applier = Applier(proposal)
-    # The meeting's outputs tell those losing the core roles about its own
-    # proposals; a super-circle's proposal was mailed before, so they hear
-    # about it like from an assignment
-    own = proposal.meeting_id == meeting.pk
-    with nullcontext() if own else announce([circle, circle.circle]):
+    # Those losing the core roles hear about it like from assigning
+    with announce([circle, circle.circle]):
         applier.convert(circle, to_circle=False)
     proposal.instructions.append({
         "op": "remove",
@@ -826,10 +819,6 @@ def revert_after_meeting(meeting):
     proposal.save(update_fields=["instructions", "names"])
     proposal.roles.add(circle, *applier.roles)
     proposal.policies.add(*applier.policies)
-    if own:
-        # For the meeting's outputs; announced otherwise, not again in
-        # the mail of a super-circle's meeting still running
-        proposal.ended_role_leads.add(*applier.ended_users)
     close_circles([circle], proposal)
     update_changes(since=timezone.localdate())
     from governance.proposals.process import recheck_conflicts
@@ -944,16 +933,19 @@ def adopt(proposal):
     # renamed meanwhile, the proposal and its mail would name what nobody
     # knows anymore (decided 2026-11-29)
     proposal.names = {**proposal.names, **names_for(proposal.instructions)}
-    applier = Applier(proposal)
-    applier.apply(proposal.instructions)
-    # Who knew the proposals following the roles moved out, before their
-    # circles turn back into roles (finish())
-    knew = {
-        pk: list(mails.recipients(circle).values_list("pk", flat=True))
-        for pk in applier.moved_from
-        if (circle := Role.objects.filter(pk=pk).first())
-    }
-    applier.finish()
+    # Those getting and losing roles hear about it like from assigning
+    # (decided 2026-12-17), also deeper inside
+    with announce([proposal.circle, *proposal.circle.sub_circles()]):
+        applier = Applier(proposal)
+        applier.apply(proposal.instructions)
+        # Who knew the proposals following the roles moved out, before their
+        # circles turn back into roles (finish())
+        knew = {
+            pk: list(mails.recipients(circle).values_list("pk", flat=True))
+            for pk in applier.moved_from
+            if (circle := Role.objects.filter(pk=pk).first())
+        }
+        applier.finish()
     replace_keys(proposal, applier.created)
     # Like the texts (Applier.link_mentions()): the adopted proposal shows
     # what was adopted
@@ -999,8 +991,6 @@ def adopt(proposal):
     )
     proposal.reverting_circles.add(*applier.deferred)
     proposal.policies.add(*applier.policies)
-    # For the mails (assignments started today are deleted)
-    proposal.ended_role_leads.add(*applier.ended_users)
     from governance.proposals.process import follow_moves, recheck_conflicts
 
     # Before closing the circles: proposals about their last roles moved

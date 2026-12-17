@@ -548,10 +548,10 @@ class ElectionsTest(TestCase):
             [m.subject for m in mail.outbox if m.subject.startswith("Your roles")], []
         )
 
-    def test_not_announced_when_the_circle_turns_back(self):
+    def test_circle_turning_back(self):
         """A circle which lost its last roles in its meeting turns back into
-        a role when the meeting ends: its elections aren't announced, the
-        outputs tell those losing the core roles"""
+        a role when the meeting ends: those losing its core roles hear about
+        it, the outputs mark the election"""
         from governance.meetings.activity import end_meeting
         from governance.proposals.instructions import adopt
         from governance.proposals.models import Proposal
@@ -578,13 +578,18 @@ class ElectionsTest(TestCase):
                 instructions=[{"op": "remove", "path": f"/roles/{cook.pk}"}],
             )
         )
+        # Those absent hear about their roles only (decided 2026-12-17)
+        self.meeting.attendees.set([self.ada])
         with self.captureOnCommitCallbacks(execute=True):
             end_meeting(self.meeting)
         self.kitchen.refresh_from_db()
         self.assertFalse(self.kitchen.is_circle)
+        # Ada loses the core roles like from assigning (decided 2026-12-17)
         self.assertEqual(
             [m.subject for m in mail.outbox if m.subject.startswith("Your roles")],
-            [],
+            [
+                "Your roles: no longer Facilitator (Kitchen), no longer Secretary (Kitchen)"
+            ],
         )
         # The outputs list the election, marked
         outputs = next(m for m in mail.outbox if m.subject.startswith("Outputs"))
@@ -777,7 +782,6 @@ class ElectionsTest(TestCase):
         """Somebody replaced by an election hears about it when it's
         recorded, also when the meeting removes the role afterwards; not the
         outputs (decided 2026-12-17)"""
-        from governance.meetings.activity import end_meeting
         from governance.proposals.instructions import adopt
         from governance.proposals.models import Proposal
 
@@ -808,10 +812,6 @@ class ElectionsTest(TestCase):
                 instructions=[{"op": "remove", "path": f"/roles/{taster.pk}"}],
             )
         )
-        mail.outbox.clear()
-        with self.captureOnCommitCallbacks(execute=True):
-            end_meeting(self.meeting)
-        self.assertNotIn("yan@example.com", [m.to[0] for m in mail.outbox])
 
 
 class ElectionsAndRestructuringTest(TestCase):

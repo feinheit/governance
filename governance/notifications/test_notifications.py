@@ -485,8 +485,14 @@ class AffectedTest(TestCase):
         )
         with self.captureOnCommitCallbacks(execute=True):
             adopt(proposal)
+        # And about the role, like when removed from it (decided 2026-12-17)
         self.assertEqual(
-            sorted(m.to[0] for m in mail.outbox), ["ada@example.com", "eve@example.com"]
+            sorted((m.to[0], m.subject) for m in mail.outbox),
+            [
+                ("ada@example.com", "Adopted in Kitchen: Machines"),
+                ("eve@example.com", "Adopted in Kitchen: Machines"),
+                ("eve@example.com", "Your roles: no longer Dishwasher (Kitchen)"),
+            ],
         )
 
     def test_role_leads_since_today_of_roles_removed_in_a_meeting(self):
@@ -526,8 +532,8 @@ class AffectedTest(TestCase):
 
     def test_moved_into_a_sub_circle(self):
         """A move mails the circle's members like any change, not the
-        Secretary and Circle Leads of a deeper sub-circle the role moves
-        into (decided 2026-12-17): its Secretary sees the role there"""
+        Circle Leads of a deeper sub-circle the role moves into; its
+        Secretary hears about who joins (decided 2026-12-17)"""
         from governance.meetings.activity import end_meeting
         from governance.meetings.models import Meeting
         from governance.proposals.instructions import adopt
@@ -565,11 +571,17 @@ class AffectedTest(TestCase):
                 ],
             )
 
-        # Eve held the role moved away: a member until then
+        # Eve held the role moved away: a member until then; the Secretary
+        # of the circle she joins hears about it like from assigning
         with self.captureOnCommitCallbacks(execute=True):
             adopt(move(dishwasher))
         self.assertEqual(
-            sorted(m.to[0] for m in mail.outbox), ["ada@example.com", "eve@example.com"]
+            sorted((m.to[0], m.subject) for m in mail.outbox),
+            [
+                ("ada@example.com", "Adopted in Kitchen: Ovens"),
+                ("eve@example.com", "Adopted in Kitchen: Ovens"),
+                ("sam@example.com", "Members of Oven: eve joined"),
+            ],
         )
 
         mail.outbox = []
@@ -580,7 +592,13 @@ class AffectedTest(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             adopt(move(cook, meeting))
             end_meeting(meeting)
-        self.assertEqual([m.to[0] for m in mail.outbox], ["ada@example.com"])
+        self.assertEqual(
+            sorted((m.to[0], m.subject) for m in mail.outbox),
+            [
+                ("ada@example.com", "Outputs of the governance meeting Kitchen"),
+                ("sam@example.com", "Members of Oven: ada joined"),
+            ],
+        )
 
     def test_nothing_for_people_who_left(self):
         from governance.proposals.instructions import adopt

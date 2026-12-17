@@ -150,7 +150,7 @@ def inbox(user, meeting):
     return tensions.filter(owner=user)
 
 
-def return_to_inbox(meeting, closed_by=None):
+def return_to_inbox(meeting):
     """The agenda's items left unprocessed when the meeting ends go into the
     circle's inbox, those of proposals wait for the next meeting anyway,
     elections are added again while they're due"""
@@ -170,9 +170,7 @@ def return_to_inbox(meeting, closed_by=None):
         Q(agenda_item__is_completed=False) | ~Q(proposal=None),
         agenda_item__meeting=meeting,
     ).update(agenda_item=None)
-    circle_members = (
-        set(members_until_today(meeting.circle, closed_by)) if typed else set()
-    )
+    circle_members = set(members_until_today(meeting.circle)) if typed else set()
     for item in typed:
         # Guests' and those deactivated meanwhile couldn't use them: the
         # secretary's (decided 2026-12-04)

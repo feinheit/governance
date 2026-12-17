@@ -577,7 +577,7 @@ class TensionInboxTest(TestCase):
     def test_circle_removed_outputs(self):
         """A meeting ended by its circle's removal mails its outputs to those
         who were members until then, also those who joined while it ran
-        (decided 2026-12-13)"""
+        (decided 2026-12-13), not those assigned today (decided 2026-12-17)"""
         from django.core import mail
 
         from governance.proposals.instructions import adopt
@@ -609,11 +609,15 @@ class TensionInboxTest(TestCase):
         outputs = {
             message.to[0] for message in mail.outbox if str(meeting) in message.subject
         }
-        self.assertEqual(
-            outputs, {"ada@example.com", "bob@example.com", "dave@example.com"}
+        self.assertEqual(outputs, {"ada@example.com", "bob@example.com"})
+        # Assigned today, Dave's assignment was deleted: he hears about it
+        # from "Your roles", his item has no owner anymore (decided
+        # 2026-12-17, rare)
+        self.assertIn(
+            ("dave@example.com", "Your roles: no longer Cook (Kitchen)"),
+            [(m.to[0], m.subject) for m in mail.outbox],
         )
-        # Their item keeps its owner
-        self.assertEqual(Tension.objects.get(title="Oven").owner, dave)
+        self.assertIsNone(Tension.objects.get(title="Oven").owner)
 
     def test_added_while_circle_removed(self):
         """No tension lands in the inbox of a circle removed while the request

@@ -40,8 +40,8 @@ adopts it right away: only the mail about adopting.
 |---|---|
 | A role's policy for its domains is added, changed or removed | The members of the circle and of its sub-circles, "everything", who changed it; archived by a proposal removing its domain, its role or a circle, the proposal's mail (or the meeting's outputs) lists it as removed |
 | The Circle Leads change the circle's strategy | The same |
-| You get or lose a role (assigning, removing, an election, a circle turning back into a role) | You, about all your changes at once |
-| People join or leave a circle through assigning, removing, an election or a circle turning back into a role (adopted proposals have their own mails) | The circle's Secretary (else the Facilitator, else the Circle Leads) |
+| You get or lose a role (assigning, removing, an election, an adopted proposal, a circle turning back into a role) | You, about all your changes at once |
+| People join or leave a circle through assigning, removing, an election, an adopted proposal or a circle turning back into a role | The circle's Secretary (else the Facilitator, else the Circle Leads) |
 | Your focus in a role changes | You |
 
 These mails and those about policies for domains name who changed them, unless it was you.
@@ -50,7 +50,7 @@ These mails and those about policies for domains name who changed them, unless i
 
 | When | Who gets a mail |
 |---|---|
-| A meeting ends, with outputs or notes, or because its circle was removed or turned back into a role (saying by which proposal) | The attendees (of an ad hoc tactical meeting only they), the circle's members (those until its removal), "everything"; for adopted proposals also the Role Leads of roles they changed, removed or moved away |
+| A meeting ends, with outputs or notes, or because its circle was removed or turned back into a role (saying by which proposal) | The attendees (of an ad hoc tactical meeting only they), the circle's members (those until its removal), "everything"; for adopted proposals also the Role Leads of roles they changed or moved away |
 | Elections are due (Mondays) | The Facilitator (else the Secretary, else the Circle Leads) of each circle with terms ending within 14 days, unfilled elected roles (not the Circle Rep, which may stay unfilled) or roles held without a term |
 
 Proposals adopted and elections held in a meeting come with its outputs

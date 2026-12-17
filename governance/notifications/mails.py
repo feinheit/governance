@@ -273,12 +273,10 @@ def response_given(response):
 
 def proposal_adopted(proposal, members_before=()):
     """``members_before``: the members when adopting began, e.g. the Role Leads
-    of roles the proposal moved away; also those losing roles with it (like
-    ``meeting_ended()``)"""
+    of roles the proposal moved away (those losing roles get "Your roles"
+    too)"""
     return send(
-        everybody(proposal)
-        | User.objects.active().filter(pk__in=members_before)
-        | proposal.ended_role_leads.all(),
+        everybody(proposal) | User.objects.active().filter(pk__in=members_before),
         lambda: (
             _("Adopted in %(circle)s: %(proposal)s")
             % {"circle": proposal.circle, "proposal": proposal}
@@ -488,18 +486,17 @@ def elections_due(day=None):
     return sent
 
 
-def meeting_recipients(meeting, proposals, closed_by=None):
+def meeting_recipients(meeting, proposals):
     """The attendees, the circle's members, and for adopted proposals the
     Role Leads of the roles they changed or moved away, also when absent,
     like adopting async (members before adopting)"""
-    from governance.proposals.models import Proposal
     from governance.roles.models import Assignment
 
     users = Q(pk__in=meeting.attendees.all())
     if meeting.circle:
         # Ended by its circle's removal: those who were members until then
         # (decided 2026-12-13)
-        users |= Q(pk__in=members_until_today(meeting.circle, closed_by)) | Q(
+        users |= Q(pk__in=members_until_today(meeting.circle)) | Q(
             notify_all=True, is_active=True
         )
     if not proposals:
@@ -508,16 +505,10 @@ def meeting_recipients(meeting, proposals, closed_by=None):
     users |= Q(
         pk__in=Assignment.objects
         .filter(role__changed_by_proposals__in=proposals)
-        # Those of archived roles are the proposals' ``ended_role_leads``
+        # Those of archived roles got "Your roles"
         .filter(role__archived_on=None)
         .filter(Q(ends_on=None) | Q(ends_on__gte=started))
         .values("user")
-    ) | Q(
-        # Also roles archived with them, e.g. inside a removed circle,
-        # and assignments deleted because they started the same day
-        pk__in=Proposal.ended_role_leads.through.objects.filter(
-            proposal__in=proposals
-        ).values("user")
     )
     return User.objects.filter(users)
 
@@ -534,7 +525,7 @@ def meeting_ended(meeting, closed_by=None):
         return 0
     proposals = [entry["proposal"] for entry in outputs["proposals"]]
     return send(
-        meeting_recipients(meeting, proposals, closed_by),
+        meeting_recipients(meeting, proposals),
         lambda: _("Outputs of the %(meeting)s") % {"meeting": meeting},
         "notifications/meeting_ended.txt",
         outputs

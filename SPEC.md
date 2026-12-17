@@ -559,9 +559,9 @@ rule.
   2026-11-28); the app gives them no rights in
   meetings the other members don't have, except the secretary amending. An
   assignment removed on the day it started was a mistake and is deleted.
-  Adopted proposals record whose assignments they ended
-  (`Proposal.ended_role_leads`), so that the meeting's outputs reach them
-  too. A circle's role follows its Circle Leads and Reps. Nobody leading a
+  Those whose assignments an adopted proposal ends or starts get the
+  mail about their roles like from assigning (decided 2026-12-17, before
+  `Proposal.ended_role_leads` brought them the outputs). A circle's role follows its Circle Leads and Reps. Nobody leading a
   circle, also from above, is its Circle Rep (5.1.1): not elected, and
   when assigning or removing would make a Circle Rep lead their circle,
   the page warns and then ends the Circle Rep's assignment
@@ -871,9 +871,8 @@ its outputs (adopted proposals, elections, notes, tactical outcomes;
 ended by its circle's removal or turning back into a role, also without
 any, naming the proposal, `end_meeting(closed_by=)`, decided 2026-12-08;
 also to the attendees and, like adopting async, the Role Leads of roles
-the adopted proposals changed, removed or moved away, also deeper inside:
-roles of a removed circle, core roles of a circle turned back, and the
-sub-circles' Secretaries and Circle Leads like adopting async). A
+the adopted proposals changed or moved away; those losing roles get the
+mail about their roles when adopted, decided 2026-12-17). A
 circle emptied by its super-circle while its own meeting ran turns back
 when that meeting ends: those losing its core roles get the mail about
 their roles then. Like GlassFrog, assignments, removals, elections
@@ -884,7 +883,7 @@ people the roles
 they get (with their focus) and lose (not the circle's role in the super-circle, which
 follows the core roles), and the circle's Secretaries (else whoever fills the role, 5.3.6) who joined and
 left the circle; changing a Role Lead's focus tells the Role Lead
-(`mails.focus_changed()`, nobody else, decided 2026-11-07). Assigning, removing, changing the focus and a role's policies for its domains name who did it ("Ada assigned you the role Cook in Kitchen.", "Changed by Ada."), not to themselves; elections and deactivations name nobody (decided 2026-11-11). Changes by adopted proposals are in their mails. Responses to proposals
+(`mails.focus_changed()`, nobody else, decided 2026-11-07). Assigning, removing, changing the focus and a role's policies for its domains name who did it ("Ada assigned you the role Cook in Kitchen.", "Changed by Ada."), not to themselves; elections and deactivations name nobody (decided 2026-11-11). Adopted proposals mail it too, besides their own mail (decided 2026-12-17). Responses to proposals
 (`mails.response_given()`): questions and comments go to the proposer,
 the proposer's answers to everybody who got the proposal (the members,
 "Everything"; an answer may matter to everybody deciding, decided
