@@ -1954,8 +1954,25 @@ Deliberately not modelled:
   removed get "Your roles" but not the outputs, someone assigned the
   day their circle is removed loses their items' ownership, a Circle
   Lead keeping a circle turned back at its meeting's end reads "Your
-  roles: Bakery" as if new. Next: copies of async proposals become
-  independent proposals (reviewed 2026-12-17, a plan of four commits).
+  roles: Bakery" as if new. Done 2026-12-17: copies of async proposals
+  are independent proposals, as if typed again (no `copied_from`,
+  `closed_by_copy`, `orphaned`, shown status, `adopted_as` or the mails
+  about originals adopted as a copy and copies withdrawn; the copy's
+  tension ends with "Copied from #123: title", in the language of who
+  copied it; `transition(keep_copies=)` is `release=`). Rough edges
+  accepted: a copy adopted sends its published original back to its
+  proposer's draft with the conflict mail ("Conflict", not "Adopted"),
+  the proposer withdraws it; an original whose changes don't overlap
+  the amended copy's anymore goes on and is adopted at its deadline;
+  the other one waiting for a meeting (copy or original) is only marked
+  conflicting until a meeting discards it or it expires, nobody gets a
+  mail; the original stays on offer for agendas, it can be copied twice
+  (also by a double click) or be on one agenda with its copy, the second
+  one conflicts once the first is adopted; concerns raised on the
+  original aren't shown with the copy (the note links it); a policy
+  without title both add is added twice (`check_duplicates()` compares
+  titles); originals closed by their copy before show withdrawn and
+  offer "Draft again" (whose draft conflicts at once).
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.

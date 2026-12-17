@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:26+0100\n"
+"POT-Creation-Date: 2026-12-17 09:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1473,22 +1473,6 @@ msgid "Who proposed it before somebody took it on in a meeting; removed from the
 msgstr "Wer den Vorschlag gemacht hat, bevor ihn jemand im Meeting übernahm; von der Agenda entfernt, geht er dorthin zurück."
 
 #: governance/proposals/models.py
-msgid "closed by its copy"
-msgstr "durch seine Kopie geschlossen"
-
-#: governance/proposals/models.py
-msgid "Its copy was adopted unchanged in a meeting: shown as adopted, withdrawn so that only the copy counts."
-msgstr "Seine Kopie wurde unverändert in einem Meeting angenommen: als angenommen angezeigt, zurückgezogen, damit nur die Kopie zählt."
-
-#: governance/proposals/models.py
-msgid "copied from"
-msgstr "kopiert von"
-
-#: governance/proposals/models.py
-msgid "Somebody else's async proposal brought into a meeting: the meeting works on a copy, the published proposal goes on."
-msgstr "Der asynchrone Vorschlag einer anderen Person, in ein Meeting eingebracht: das Meeting arbeitet an einer Kopie, der veröffentlichte Vorschlag läuft weiter."
-
-#: governance/proposals/models.py
 msgid "role of the proposer"
 msgstr "Rolle der vorschlagenden Person"
 
@@ -1548,14 +1532,6 @@ msgstr "als Entwurf zurückgezogen"
 #: governance/proposals/models.py
 msgid "Withdrawn with its circle while it was a draft: it stays private to its proposer."
 msgstr "Mit seinem Kreis zurückgezogen, als er ein Entwurf war: nur sichtbar für die Person, die ihn vorgeschlagen hat."
-
-#: governance/proposals/models.py
-msgid "orphaned"
-msgstr "verwaist"
-
-#: governance/proposals/models.py
-msgid "Withdrawn by the housekeeping because nobody would see its draft (its proposer can't sign in anymore): its copies carry it on."
-msgstr "Beim Aufräumen zurückgezogen, weil niemand seinen Entwurf sähe (wer ihn vorgeschlagen hat, kann sich nicht mehr anmelden): seine Kopien führen ihn weiter."
 
 #: governance/proposals/models.py
 msgid "had problems"

@@ -398,11 +398,10 @@ def release_tension(proposal):
 
 def can_draft_again(proposal):
     """Withdrawn, not with its circle (its changes were about the circle's
-    inside, decided 2026-11-29), not adopted as its copy"""
+    inside, decided 2026-11-29)"""
     return (
         proposal.status == Proposal.WITHDRAWN
         and not proposal.closed_with_circle
-        and not proposal.closed_by_copy
         and not proposal.circle.archived_on
     )
 

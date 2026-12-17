@@ -105,26 +105,6 @@ class Proposal(models.Model):
             " from the agenda, it goes back to them."
         ),
     )
-    closed_by_copy = models.BooleanField(
-        _("closed by its copy"),
-        default=False,
-        help_text=_(
-            "Its copy was adopted unchanged in a meeting: shown as adopted,"
-            " withdrawn so that only the copy counts."
-        ),
-    )
-    copied_from = models.ForeignKey(
-        "self",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="copies",
-        verbose_name=_("copied from"),
-        help_text=_(
-            "Somebody else's async proposal brought into a meeting: the"
-            " meeting works on a copy, the published proposal goes on."
-        ),
-    )
     role = models.ForeignKey(
         "roles.Role",
         on_delete=models.PROTECT,
@@ -177,14 +157,6 @@ class Proposal(models.Model):
         help_text=_(
             "Withdrawn with its circle while it was a draft: it stays private"
             " to its proposer."
-        ),
-    )
-    orphaned = models.BooleanField(
-        _("orphaned"),
-        default=False,
-        help_text=_(
-            "Withdrawn by the housekeeping because nobody would see its draft"
-            " (its proposer can't sign in anymore): its copies carry it on."
         ),
     )
     had_problems = models.BooleanField(
