@@ -22,7 +22,7 @@ same content as text.
 | A question or comment | The proposer |
 | The proposer answers | The circle's members, "everything" |
 | Somebody asks for a meeting | The proposer and the circle's Secretary (else the Facilitator, else the Circle Leads) |
-| The requests are taken back ("no objection" after all), it's async again | The circle's members, "everything", the proposer, the circle's Secretary (else the Facilitator, else the Circle Leads) |
+| The requests are taken back ("no objection" after all), it's async again | The circle's members, "everything", the proposer |
 | The circle or role it belongs to is removed or turns back into a role (also drafts) | The proposer |
 | It waited three months for a meeting and is the proposer's draft again | The proposer |
 | A copy waiting for a meeting is withdrawn because its original was adopted or withdrawn meanwhile (also when the meeting it was on ends) | Who made the copy |

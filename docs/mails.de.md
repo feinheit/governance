@@ -23,7 +23,7 @@ Text.
 | Eine Frage oder ein Kommentar | Wer ihn vorschlägt |
 | Wer ihn vorschlägt, antwortet | Die Mitglieder des Kreises, "Alles" |
 | Jemand wünscht ein Meeting | Wer ihn vorschlägt und wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
-| Die Wünsche werden zurückgenommen (doch "kein Einwand"), er ist wieder asynchron | Die Mitglieder des Kreises, "Alles", wer ihn vorschlägt, wer im Kreis Secretary ist (sonst Facilitator, sonst die Circle Leads) |
+| Die Wünsche werden zurückgenommen (doch "kein Einwand"), er ist wieder asynchron | Die Mitglieder des Kreises, "Alles", wer ihn vorschlägt |
 | Der Kreis oder die Rolle, zu der er gehört, wird entfernt oder wieder zur Rolle (auch Entwürfe) | Wer ihn vorschlägt |
 | Er hat drei Monate auf ein Meeting gewartet und ist wieder ein Entwurf | Wer ihn vorschlägt |
 | Eine Kopie, die auf ein Meeting wartet, ist zurückgezogen, weil ihr Original inzwischen angenommen oder zurückgezogen wurde (auch wenn das Meeting endet, auf dessen Agenda sie war) | Wer die Kopie gemacht hat |
