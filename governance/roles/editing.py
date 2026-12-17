@@ -53,6 +53,7 @@ class StrategyForm(ModelForm):
         widgets = {"strategy": forms.Textarea(attrs={"rows": 12})}
 
 
+@locking_structure  # Not on a role removed while the request waited
 def strategy(request, pk):
     role = get_object_or_404(Role, pk=pk)
     if not (right := can_edit_strategy(request.user, role)):
@@ -257,6 +258,7 @@ def item_form(model):
     return type("Form", (ItemForm,), {"Meta": type("Meta", (ItemForm.Meta,), meta)})
 
 
+@locking_structure  # Not on a role removed while the request waited
 def item_edit(request, kind, pk=None, role_pk=None):
     model = MODELS.get(kind)
     if model is None:
@@ -305,6 +307,7 @@ def item_edit(request, kind, pk=None, role_pk=None):
     )
 
 
+@locking_structure  # Not on a role removed while the request waited
 def item_delete(request, kind, pk):
     """Deleting a metric, checklist item, link or note, confirmed first (in a
     modal on the role's page)"""

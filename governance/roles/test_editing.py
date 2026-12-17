@@ -428,3 +428,61 @@ class EditingTest(TestCase):
         self.assertEqual(titles(), ["Recipes", "Board", "Pots"])
         self.client.post(f"{url}references/note-{pots.pk}/move/", {"direction": "up"})
         self.assertEqual(titles(), ["Recipes", "Pots", "Board"])
+
+    def test_items_of_a_role_removed_meanwhile(self):
+        """No note, link, metric or checklist item is added to a role removed
+        while the request waited, from the page or the API"""
+        from unittest import mock
+
+        from django.utils import timezone
+
+        from governance import locking
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+        from governance.roles import api
+        from governance.roles.models import Note
+
+        self.client.force_login(self.eve)
+        for module in [locking, api]:  # The pages' views lock through the decorator
+            role = Role.objects.create(
+                name=f"Cook {module.__name__}", circle=self.kitchen
+            )
+            Assignment.objects.create(role=role, user=self.eve)
+
+            def removed_meanwhile(role=role):
+                if Role.objects.get(pk=role.pk).archived_on is None:
+                    adopt(
+                        Proposal.objects.create(
+                            circle=self.kitchen,
+                            proposer=self.ada,
+                            tension="Cooking",
+                            created_at=timezone.now(),
+                            instructions=[
+                                {"op": "remove", "path": f"/roles/{role.pk}"}
+                            ],
+                        )
+                    )
+
+            lock_structure = module.lock_structure
+
+            def locked(
+                removed_meanwhile=removed_meanwhile, lock=lock_structure, module=module
+            ):
+                with mock.patch.object(module, "lock_structure", lock):
+                    removed_meanwhile()
+                lock()
+
+            with mock.patch.object(module, "lock_structure", locked):
+                if module is api:
+                    response = self.client.post(
+                        f"/api/roles/{role.pk}/notes/",
+                        {"title": "Recipe", "body": "Salt"},
+                        content_type="application/json",
+                    )
+                else:
+                    response = self.client.post(
+                        f"/roles/{role.pk}/notes/new/",
+                        {"title": "Recipe", "body": "Salt"},
+                    )
+            self.assertEqual(response.status_code, 403)
+            self.assertFalse(Note.objects.filter(role=role).exists())

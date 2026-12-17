@@ -12,6 +12,7 @@ from ninja import Router, Schema
 from ninja.errors import HttpError
 
 from governance.history.update import update_today
+from governance.locking import lock_structure
 from governance.roles.context import affecting
 from governance.roles.editing import (
     MODELS,
@@ -376,7 +377,9 @@ class LinkPatch(Schema):
 
 
 def editable(request, item):
-    """Anybody edits the links and notes of active roles, like on the pages"""
+    """Anybody edits the links and notes of active roles, like on the pages
+    (the writes lock the structure first: not on a role removed while the
+    request waited)"""
     if not can_edit_items(request.user, item.role, type(item)):
         raise HttpError(403, "The role is archived.")
     return item
@@ -405,6 +408,7 @@ def existing(request, model, pk):
 @router.post("roles/{int:pk}/links/", response=LinkOut)
 def link_create(request, pk: int, data: LinkIn):
     """A link of the role or circle, after its links and notes"""
+    lock_structure()
     role = get_object_or_404(Role, pk=pk)
     link = editable(request, Link(role=role, position=next_position(role, Link)))
     return save_item(link, data.dict())
@@ -412,12 +416,14 @@ def link_create(request, pk: int, data: LinkIn):
 
 @router.patch("links/{int:pk}/", response=LinkOut)
 def link_update(request, pk: int, data: LinkPatch):
+    lock_structure()
     return save_item(existing(request, Link, pk), data.dict(exclude_none=True))
 
 
 @router.delete("links/{int:pk}/", response=LinkOut)
 def link_delete(request, pk: int):
     """Returns the deleted link"""
+    lock_structure()
     link = existing(request, Link, pk)
     out = {field: getattr(link, field) for field in LinkOut.model_fields}
     link.delete()
@@ -438,6 +444,7 @@ class NotePatch(Schema):
 @router.post("roles/{int:pk}/notes/", response=NoteOut)
 def note_create(request, pk: int, data: NoteIn):
     """A note of the role or circle, after its links and notes"""
+    lock_structure()
     role = get_object_or_404(Role, pk=pk)
     note = editable(request, Note(role=role, position=next_position(role, Note)))
     return save_item(note, data.dict())
@@ -445,12 +452,14 @@ def note_create(request, pk: int, data: NoteIn):
 
 @router.patch("notes/{int:pk}/", response=NoteOut)
 def note_update(request, pk: int, data: NotePatch):
+    lock_structure()
     return save_item(existing(request, Note, pk), data.dict(exclude_none=True))
 
 
 @router.delete("notes/{int:pk}/", response=NoteOut)
 def note_delete(request, pk: int):
     """Returns the deleted note"""
+    lock_structure()
     note = existing(request, Note, pk)
     # Deleting clears the instance's ID, not the copy's
     out = copy.copy(note)
@@ -529,12 +538,14 @@ def item_create(request, pk, model, data):
 @router.post("roles/{int:pk}/metrics/", response=ItemOut)
 def metric_create(request, pk: int, data: ItemIn):
     """A metric of the role or circle"""
+    lock_structure()
     return item_create(request, pk, Metric, data)
 
 
 @router.post("roles/{int:pk}/checklist/", response=ItemOut)
 def checklist_item_create(request, pk: int, data: ItemIn):
     """A checklist item of the role or circle"""
+    lock_structure()
     return item_create(request, pk, ChecklistItem, data)
 
 
@@ -549,6 +560,7 @@ def existing_item(request, kind, pk):
 
 @router.patch("items/{kind}/{int:pk}/", response=ItemOut)
 def item_update(request, kind: str, pk: int, data: ItemPatch):
+    lock_structure()
     item = existing_item(request, kind, pk)
     return save_role_item(request, item, data.dict(exclude_none=True))
 
@@ -556,6 +568,7 @@ def item_update(request, kind: str, pk: int, data: ItemPatch):
 @router.delete("items/{kind}/{int:pk}/", response=ItemOut)
 def item_delete(request, kind: str, pk: int):
     """Returns the deleted metric or checklist item"""
+    lock_structure()
     item = existing_item(request, kind, pk)
     out = copy.copy(item)
     item.delete()
