@@ -16,8 +16,7 @@ same content as text.
 | The proposer takes it back to a draft | The same |
 | The proposer withdraws it | The same |
 | It can't be adopted async at the deadline and waits for a meeting | The same |
-| Somebody else's copy of it is adopted unchanged in a meeting: it's adopted too | The same |
-| A change adopted meanwhile conflicts with it, or a copy of it was adopted amended in a meeting: back to the proposer's draft (see "No mails") | The same (the link to the draft only the proposer) |
+| A change adopted meanwhile conflicts with it (also a copy of it adopted in a meeting): back to the proposer's draft (see "No mails") | The same (the link to the draft only the proposer) |
 | It's adopted async (by the last consent or at the deadline) | The same, and the Role Leads of roles it removes or moves away |
 | A question or comment | The proposer |
 | The proposer answers | The circle's members, "everything" |
@@ -25,7 +24,6 @@ same content as text.
 | The requests are taken back ("no objection" after all), it's async again | The circle's members, "everything", the proposer |
 | The circle or role it belongs to is removed or turns back into a role (also drafts) | The proposer |
 | It waited three months for a meeting and is the proposer's draft again | The proposer |
-| A copy waiting for a meeting is withdrawn because its original was adopted or withdrawn meanwhile (also when the meeting it was on ends) | Who made the copy |
 | It followed the roles or policies it changes into another circle (published or waiting for a meeting) | The proposer |
 
 Who wrote a response doesn't get it, except taking back a request (the
@@ -55,8 +53,7 @@ These mails and those about policies for domains name who changed them, unless i
 
 Proposals adopted and elections held in a meeting come with its outputs
 when it ends ("End the meeting", or three hours after the last
-activity), not one by one; the original of a copy adopted unchanged gets
-its mail at once. Those elected or replaced get "Your roles" when the
+activity), not one by one. Those elected or replaced get "Your roles" when the
 election is recorded.
 
 ## No mails

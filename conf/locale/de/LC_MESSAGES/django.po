@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:11+0100\n"
+"POT-Creation-Date: 2026-12-17 09:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -899,11 +899,6 @@ msgstr "Kein Meeting mehr nötig in %(circle)s: %(proposal)s"
 
 #: governance/notifications/mails.py
 #, python-format
-msgid "Adopted in %(circle)s: %(proposal)s"
-msgstr "Angenommen in %(circle)s: %(proposal)s"
-
-#: governance/notifications/mails.py
-#, python-format
 msgid "Conflict in %(circle)s: %(proposal)s"
 msgstr "Konflikt in %(circle)s: %(proposal)s"
 
@@ -931,6 +926,11 @@ msgstr "Antwort in %(circle)s: %(proposal)s"
 #, python-format
 msgid "To discuss in a meeting in %(circle)s: %(proposal)s"
 msgstr "Im Meeting besprechen in %(circle)s: %(proposal)s"
+
+#: governance/notifications/mails.py
+#, python-format
+msgid "Adopted in %(circle)s: %(proposal)s"
+msgstr "Angenommen in %(circle)s: %(proposal)s"
 
 #: governance/notifications/mails.py
 #, python-format
@@ -1665,10 +1665,6 @@ msgstr "Der Vorschlag ist nicht mehr offen für Antworten."
 #: governance/proposals/process.py
 msgid "Only published proposals go back to their draft."
 msgstr "Nur veröffentlichte Vorschläge können zurück zum Entwurf."
-
-#: governance/proposals/process.py
-msgid "A copy of it was adopted amended in a meeting."
-msgstr "Eine Kopie davon wurde in einem Meeting angepasst angenommen."
 
 #: governance/proposals/process.py
 msgid "Only withdrawn proposals are drafted again."
@@ -2592,10 +2588,8 @@ msgid "Now"
 msgstr "Jetzt"
 
 #: governance/templates/meetings/_current.html
-#: governance/templates/notifications/copy_withdrawn.html
 #: governance/templates/notifications/domain_policy_changed.html
 #: governance/templates/notifications/proposal_adopted.html
-#: governance/templates/notifications/proposal_adopted_as.html
 #: governance/templates/notifications/proposal_conflicting.html
 #: governance/templates/notifications/proposal_expired.html
 #: governance/templates/notifications/proposal_followed.html
@@ -2953,12 +2947,8 @@ msgid "A tension, in one or two words; “– Name” for somebody else"
 msgstr "Eine Spannung, in ein bis zwei Wörtern; „– Name“ für jemand anderen"
 
 #: governance/templates/meetings/meeting_detail.html
-#: governance/templates/notifications/copy_withdrawn.html
-#: governance/templates/notifications/copy_withdrawn.txt
 #: governance/templates/notifications/proposal_adopted.html
 #: governance/templates/notifications/proposal_adopted.txt
-#: governance/templates/notifications/proposal_adopted_as.html
-#: governance/templates/notifications/proposal_adopted_as.txt
 #: governance/templates/notifications/proposal_back_to_async.html
 #: governance/templates/notifications/proposal_back_to_async.txt
 #: governance/templates/notifications/proposal_back_to_draft.html
@@ -3092,23 +3082,6 @@ msgstr "Änderungen"
 msgid "Why you get this mail"
 msgstr "Weshalb du diese Mail erhältst"
 
-#: governance/templates/notifications/copy_withdrawn.html
-#: governance/templates/notifications/copy_withdrawn.txt
-#, python-format
-msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been adopted meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
-msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen angenommen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
-
-#: governance/templates/notifications/copy_withdrawn.html
-#: governance/templates/notifications/copy_withdrawn.txt
-#, python-format
-msgid "Your copy of a proposal in %(circle)s waited for a governance meeting; its original has been withdrawn meanwhile. The copy has been withdrawn, you can draft it again if something is left to do."
-msgstr "Deine Kopie eines Vorschlags in %(circle)s hat auf ein Governance Meeting gewartet; das Original wurde inzwischen zurückgezogen. Die Kopie ist zurückgezogen, du kannst sie neu entwerfen, wenn noch etwas zu tun bleibt."
-
-#: governance/templates/notifications/copy_withdrawn.html
-#: governance/templates/notifications/copy_withdrawn.txt
-msgid "The original"
-msgstr "Das Original"
-
 #: governance/templates/notifications/domain_policy_changed.html
 #: governance/templates/notifications/domain_policy_changed.txt
 #, python-format
@@ -3233,12 +3206,6 @@ msgstr "Ausgetreten"
 #, python-format
 msgid "A proposal has been adopted in %(circle)s."
 msgstr "In %(circle)s wurde ein Vorschlag angenommen."
-
-#: governance/templates/notifications/proposal_adopted_as.html
-#: governance/templates/notifications/proposal_adopted_as.txt
-#, python-format
-msgid "The proposal in %(circle)s has been adopted unchanged in a governance meeting, brought in by somebody else:"
-msgstr "Der Vorschlag in %(circle)s wurde unverändert in einem Governance Meeting angenommen, eingebracht von jemand anderem:"
 
 #: governance/templates/notifications/proposal_back_to_async.html
 #: governance/templates/notifications/proposal_back_to_async.txt

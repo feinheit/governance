@@ -11,8 +11,9 @@ Meeting. Von der Agenda eines Meetings genommen, ist ein Vorschlag
 wieder, was er vorher war, ausser ein veröffentlichter, den das Meeting
 schon behandelt hat: der wird ein Entwurf. Bringt jemand anderes deinen
 veröffentlichten Vorschlag in ein Meeting, arbeitet das Meeting an einer
-Kopie, deiner bleibt veröffentlicht; nimmt es sie ohne Änderung an, ist
-es deiner auch. Während die Kopie auf ein Meeting wartet, bringst du
+Kopie, einem eigenen Vorschlag: deiner bleibt veröffentlicht und gerät
+in Konflikt, sobald die Kopie angenommen ist, wie bei jeder anderen
+Änderung. Während die Kopie auf ein Meeting wartet, bringst du
 deinen trotzdem in eines ein, z.B. nachdem du ihn geändert hast. Werden die Meeting-Wünsche
 zurückgenommen, ist ein wartender Vorschlag wieder veröffentlicht (siehe
 "Asynchron veröffentlichen" unten). Wird ein Kreis oder eine

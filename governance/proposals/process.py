@@ -14,7 +14,7 @@ from functools import partial
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
-from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.translation import gettext as _
 
 from governance.notifications import mails
 from governance.proposals.instructions import (
@@ -358,78 +358,6 @@ def back_to_draft(proposal):
     transaction.on_commit(partial(mails.proposal_back_to_draft, proposal))
 
 
-def close_original(original, copy):
-    """The copy was adopted with the same changes in a meeting: the original,
-    still published or waiting, or back in its draft (e.g. expired, decided
-    2026-12-09), is adopted as it, shown as adopted and withdrawn so that
-    only the copy counts (``Proposal.closed_by_copy``); those who got it
-    learn it; also one withdrawn by the housekeeping meanwhile, whose copy
-    carried it on (``orphaned``, decided 2026-12-10)"""
-    if transition(
-        original,
-        Proposal.WITHDRAWN,
-        from_={Proposal.DRAFT, Proposal.PUBLISHED, Proposal.IN_MEETING},
-        # Locked after the structure: one being adopted async at the same
-        # moment (its row, then the structure) would deadlock; skipped, its
-        # adoption finds the conflict
-        skip_locked=True,
-        closed_by_copy=True,
-    ) or Proposal.objects.filter(
-        pk=original.pk,
-        status=Proposal.WITHDRAWN,
-        orphaned=True,
-        closed_by_copy=False,
-    ).update(closed_by_copy=True):
-        original.refresh_from_db()
-        transaction.on_commit(partial(mails.proposal_adopted_as, original, copy))
-
-
-def return_original(original, copy):
-    """The copy was adopted amended in a meeting: the original, still
-    published or waiting, goes back to its proposer's draft, also when
-    their changes don't overlap (decided 2026-12-02); not while it's on a
-    running meeting's agenda itself (the meeting sees both)"""
-    if original.meeting_id and original.meeting.is_running:
-        return
-    if nobody_sees_draft(original):
-        transition(
-            original,
-            Proposal.WITHDRAWN,
-            from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
-            skip_locked=True,
-        )
-        return
-    if transition(
-        original,
-        Proposal.DRAFT,
-        from_={Proposal.PUBLISHED, Proposal.IN_MEETING},
-        skip_locked=True,  # Like close_original()
-    ):
-        problems = [gettext_lazy("A copy of it was adopted amended in a meeting.")]
-        transaction.on_commit(
-            partial(mails.proposal_conflicting, original, problems, copy)
-        )
-
-
-def withdraw_copies(original):
-    """Its original adopted or withdrawn: its copies waiting for a meeting
-    have nothing left to do, they're withdrawn and their copiers learn it
-    (decided 2026-12-02); not one on a running meeting's agenda (the
-    meeting sees the conflict)"""
-    copies = (
-        original.copies
-        .filter(status=Proposal.IN_MEETING)
-        .exclude(meeting__isnull=False, meeting__ended_at=None)
-        .select_related("circle", "proposer")
-    )
-    for copy in copies:
-        # Locked after the original: skipped when another request holds it
-        if transition(
-            copy, Proposal.WITHDRAWN, from_={Proposal.IN_MEETING}, skip_locked=True
-        ):
-            transaction.on_commit(partial(mails.copy_withdrawn, copy, original))
-
-
 def given_back(proposal):
     """The fields giving a proposal somebody took on in a meeting back to
     who proposed it, who chooses a role (decided 2026-11-29): removed from
@@ -452,7 +380,7 @@ def nobody_sees_draft(proposal):
 
 def release_tension(proposal):
     """Withdrawn by the housekeeping because nobody would see its draft
-    (``transition(keep_copies=True)``, a published or waiting proposal):
+    (``transition(release=True)``, a published or waiting proposal):
     its tension goes back into the inbox of its circle, without owner once
     they left (the members change or delete it, ``meetings.tensions.left()``,
     decided 2026-12-10)"""
@@ -519,14 +447,14 @@ def draft_again(proposal, proposer=None):
     return draft
 
 
-def withdraw(proposal, *, with_circle=False, keep_copies=False):
+def withdraw(proposal, *, with_circle=False, release=False):
     """Withdrawn, from any open status (with its circle or role, discarded
     in the meeting, by its proposer)"""
     return transition(
         proposal,
         Proposal.WITHDRAWN,
         from_=OPEN,
-        keep_copies=keep_copies,
+        release=release,
         closed_with_circle=with_circle,
     )
 
@@ -706,7 +634,7 @@ def recheck_conflicts(adopted=None, only=None):
                     proposal,
                     Proposal.WITHDRAWN,
                     from_={Proposal.PUBLISHED},
-                    keep_copies=True,
+                    release=True,
                     conflicting=True,
                 )
             elif transition(
@@ -754,7 +682,7 @@ def expire_waiting(now=None):
                 continue
             fields = given_back(proposal)
             if nobody_sees_draft(proposal) and "proposer" not in fields:
-                withdraw(proposal, keep_copies=True)
+                withdraw(proposal, release=True)
                 continue
             if not transition(
                 proposal, Proposal.DRAFT, from_={Proposal.IN_MEETING}, **fields

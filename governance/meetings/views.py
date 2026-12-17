@@ -950,10 +950,10 @@ def agenda_remove(request, pk):
             # draft (decided 2026-12-10)
             to = Proposal.DRAFT
         if to == Proposal.DRAFT and (owner is None or not owner.is_active):
-            # Nobody would see the draft (decided 2026-12-07), its copies
-            # stay (decided 2026-12-09)
+            # Nobody would see the draft (decided 2026-12-07): its tension
+            # goes back into the inbox
             to = Proposal.WITHDRAWN
-            fields = {"keep_copies": True}
+            fields = {"release": True}
         if to == Proposal.IN_MEETING:
             # Waiting three months again for a meeting which gets to it
             # (decided 2026-12-09)

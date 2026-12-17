@@ -109,9 +109,6 @@ class OddDataTest(TestCase):
         withdrawn = self.proposal(
             status=Proposal.WITHDRAWN, decided_at=timezone.now(), tension=""
         )
-        copy = self.proposal(
-            status=Proposal.WITHDRAWN, copied_from=withdrawn, proposer=self.ada
-        )
         empty = self.proposal(status=Proposal.ADOPTED, tension="", instructions=[])
         # A role's policy for its domains, recorded as adopted
         policy = self.proposal(status=Proposal.ADOPTED, role=self.cook)
@@ -125,11 +122,9 @@ class OddDataTest(TestCase):
             ),
             ("to meeting", lambda: mails.proposal_to_meeting(waiting, [ODD])),
             ("back to async", lambda: mails.proposal_back_to_async(published)),
-            ("adopted as", lambda: mails.proposal_adopted_as(withdrawn, adopted)),
             ("conflicting", lambda: mails.proposal_conflicting(draft, [ODD], adopted)),
             ("conflicting", lambda: mails.proposal_conflicting(draft, [], None)),
             ("expired", lambda: mails.proposal_expired(draft)),
-            ("copy withdrawn", lambda: mails.copy_withdrawn(copy, withdrawn)),
             ("retracted", lambda: mails.proposal_retracted(withdrawn)),
             ("adopted", lambda: mails.proposal_adopted(adopted)),
             ("adopted without changes", lambda: mails.proposal_adopted(empty)),

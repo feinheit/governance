@@ -22,34 +22,28 @@ OPEN = {DRAFT, PUBLISHED, WAITING}
 TRANSITIONS = {
     (DRAFT, PUBLISHED): "published (async)",
     (DRAFT, WAITING): "brought into a meeting",
-    (PUBLISHED, DRAFT): (
-        "taken back, a conflict, followed its roles, its copy adopted amended"
-    ),
+    (PUBLISHED, DRAFT): "taken back, a conflict, followed its roles",
     (PUBLISHED, WAITING): (
         "a meeting requested, a failed async adoption, brought into a"
         " meeting by its proposer"
     ),
     (PUBLISHED, ADOPTED): "everybody consented, the deadline",
     (PUBLISHED, WITHDRAWN): (
-        "withdrawn, with its circle or role, its copy adopted unchanged, a"
-        " conflict or its copy adopted amended without a proposer signing in"
+        "withdrawn, with its circle or role, a conflict without a proposer signing in"
     ),
     (WAITING, DRAFT): (
         "three months without a meeting, removed from the agenda (a draft,"
-        " published and processed or given back without a role), its copy"
-        " adopted amended"
+        " published and processed or given back without a role)"
     ),
     (WAITING, PUBLISHED): (
         "the requests taken back, removed from the agenda unprocessed"
     ),
     (WAITING, ADOPTED): "adopted in the meeting",
     (WAITING, WITHDRAWN): (
-        "discarded in the meeting, withdrawn, with its circle, a copy whose"
-        " original was decided, its copy adopted unchanged, three months,"
-        " removed from the agenda or its copy adopted amended without a"
-        " proposer signing in"
+        "discarded in the meeting, withdrawn, with its circle, three months or"
+        " removed from the agenda without a proposer signing in"
     ),
-    (DRAFT, WITHDRAWN): "with its circle or role, its copy adopted unchanged",
+    (DRAFT, WITHDRAWN): "with its circle or role",
     (DRAFT, ADOPTED): "adopt() directly: scripts and tests",
 }
 # Those the diagram of the help shows (the others aren't steps people take)
@@ -77,14 +71,14 @@ def locked_status(proposal, *, skip_locked=False):
 
 
 @transaction.atomic
-def transition(proposal, to, *, from_, skip_locked=False, keep_copies=False, **fields):
+def transition(proposal, to, *, from_, skip_locked=False, release=False, **fields):
     """Changes the status to ``to`` if it's one of ``from_`` now (locked),
     with ``fields`` and the invariants; ``False`` when it isn't (changed by
     another request meanwhile), with ``skip_locked`` also when another
     transaction holds it (no waiting: e.g. a proposal locked after the
     structure, which an adoption of it locks the other way round);
-    ``keep_copies``: withdrawn by the housekeeping because nobody would see
-    the draft, its copies stay with their copiers (decided 2026-12-09)"""
+    ``release``: withdrawn by the housekeeping because nobody would see the
+    draft, its tension goes back into the circle's inbox"""
     was = locked_status(proposal, skip_locked=skip_locked)
     if was not in from_:
         return False
@@ -107,8 +101,6 @@ def transition(proposal, to, *, from_, skip_locked=False, keep_copies=False, **f
         changes["decided_at"] = now
     if to == WITHDRAWN:
         changes["withdrawn_as_draft"] = was == DRAFT
-        # Its copies on a running agenda carry it on when the meeting ends
-        changes["orphaned"] = keep_copies
     if overridden := set(fields) & set(changes):
         # The invariants aren't the callers' to change
         raise RuntimeError(f"transition() sets {', '.join(sorted(overridden))}.")
@@ -122,14 +114,9 @@ def transition(proposal, to, *, from_, skip_locked=False, keep_copies=False, **f
             for field in changes
         ]
     )
-    if to in {ADOPTED, WITHDRAWN} and not keep_copies:
-        # Its copies waiting for a meeting go with it (decided 2026-12-02)
-        from governance.proposals.process import withdraw_copies
-
-        withdraw_copies(proposal)
-    if to == WITHDRAWN and keep_copies:
+    if to == WITHDRAWN and release:
         # Only the housekeeping's (expiring, conflicting, removed from an
-        # agenda): discarded, closed by a copy or withdrawn with its circle,
+        # agenda): discarded or withdrawn with its circle,
         # its tension was dealt with or goes up (decided 2026-12-10)
         from governance.proposals.process import release_tension
 

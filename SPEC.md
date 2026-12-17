@@ -242,15 +242,15 @@ not in `TRANSITIONS` raises, it's a bug. The table:
 |---|---|---|
 | draft | published | published (async) |
 | draft | waiting | brought into a meeting |
-| published | draft | taken back, a conflict, followed its roles into another circle, its copy adopted amended in a meeting |
+| published | draft | taken back, a conflict, followed its roles into another circle |
 | published | waiting | a meeting requested, a failed async adoption, brought into a meeting by its proposer |
 | published | adopted | everybody consented, the deadline |
-| published | withdrawn | withdrawn, with its circle or role, its copy adopted unchanged in a meeting, a conflict or its copy adopted amended without a proposer signing in (`nobody_sees_draft()`) |
-| waiting | draft | three months without a meeting, removed from the agenda (a draft, published and processed, or given back to its proposer without a role), its copy adopted amended in a meeting |
+| published | withdrawn | withdrawn, with its circle or role, a conflict without a proposer signing in (`nobody_sees_draft()`) |
+| waiting | draft | three months without a meeting, removed from the agenda (a draft, published and processed, or given back to its proposer without a role) |
 | waiting | published | the requests taken back, removed from the agenda unprocessed |
 | waiting | adopted | adopted in the meeting |
-| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role, a copy whose original was adopted or withdrawn, its copy adopted unchanged, three months without a meeting, removed from the agenda or its copy adopted amended without a proposer signing in |
-| draft | withdrawn | with its circle or role, its copy adopted unchanged (not drawn) |
+| waiting | withdrawn | discarded in the meeting, withdrawn, with its circle or role, three months without a meeting or removed from the agenda without a proposer signing in |
+| draft | withdrawn | with its circle or role (not drawn) |
 | draft | adopted | `adopt()` directly, scripts and tests (not drawn; the app publishes or brings into a meeting first) |
 
 The invariants hold after each transition, set there instead of by each
@@ -269,10 +269,9 @@ own (the deadline moved after requests taken back, the meeting of the
 agenda, the circle followed into), never a field the transition sets
 itself (refused). After following or the conflict check the caller's
 instance is read again: `True` means changed, its status where it ended.
-`skip_locked` doesn't wait for a proposal another transaction holds:
-`close_original()` locks the original after the structure, its async
-adoption at the same moment the other way round (skipped, that adoption
-finds the conflict). `recheck_conflicts()` still locks the open
+`skip_locked` doesn't wait for a proposal another transaction holds (one
+locked after the structure, which its own adoption locks the other way
+round). `recheck_conflicts()` still locks the open
 proposals after the structure, like before (a deadlock aborts one of two
 transactions, rare, left). Creating a proposal isn't a
 transition (a copy or a tension's proposal start waiting). The diagram
@@ -708,10 +707,10 @@ them: those tensions have no owner, the secretary adds them to an agenda
 only owners do that); those of other former members (back from an
 agenda with their owner, or left in the inbox) the secretary adds too
 (`left()`, decided 2026-12-10); so does the tension of a proposal withdrawn because nobody
-would see its draft (`process.release_tension()`, from `transition()`:
-expiring, conflicting, removed from an agenda; not private anymore, the
-proposal published it). Only those: discarded in a meeting or closed by
-an adopted copy, the meeting dealt with it, it stays with the proposal;
+would see its draft (`process.release_tension()`, from
+`transition(release=True)`: expiring, conflicting, removed from an agenda; not private anymore, the
+proposal published it). Only those: discarded in a meeting, the meeting
+dealt with it, it stays with the proposal;
 withdrawn with its circle, it goes up with the circle's (a draft's
 private one stays private; decided 2026-12-10). A
 circle removed or turned back into a role passes its open tensions,
@@ -733,24 +732,21 @@ by requesting a meeting; only those running the meeting also bring
 others' waiting and async proposals, in an optgroup of their own (the
 proposer asked them and isn't there). Others' async proposals come as a
 copy of the one bringing it (`Proposal.copied_from`, like their own
-draft brought in): the published one goes on with its deadline, adopting
-the copy makes it conflict (back to its proposer's draft, with the
-conflict mail; also what both add: an accountability or domain with the
-text of another one of the role, a policy with another one's title is a
-problem, `Applier.check_duplicates()`) unless the meeting changed it
-entirely; the original's page links copies on agendas and those
+draft brought in): the published one goes on with its deadline. The copy
+is a proposal of its own (decided 2026-12-17, before: the original was
+adopted through a copy adopted unchanged, sent back to its draft by an
+amended one, its copies withdrawn with it): whichever is adopted first
+makes the other conflict like any change does (`recheck_conflicts()`, a
+published one back to its proposer's draft with the conflict mail; also
+what both add: an accountability or domain with the text of another one
+of the role, a policy with another one's title is a problem,
+`Applier.check_duplicates()`), unless the meeting changed it entirely; the original's page links copies on agendas and those
 waiting for the next meeting, no mail, an original with a waiting copy
 isn't offered for agendas again (the copy is), the meeting shows the
 concerns raised on the original with the copy's, lists mark copies,
 the status filters (pages, API, `gov`) follow the shown status
-(`Proposal.shown_status_q()`) (decided 2026-11-29); a copy adopted in a meeting with the original's changes (the
-instructions compared, not the author or tension, which the meeting may
-change; one adopted async after leaving the agenda is a change like
-others) closes the original as adopted through it: withdrawn with
-`closed_by_copy`, so that only the copy counts in the history and the
-roles' proposals, shown as adopted with a link to the copy (badges,
-`adopted_as` in the API and `gov`), mailed to everybody who got it, not
-drafted again (`process.close_original()`, decided 2026-11-29); removed, the copy
+(`Proposal.shown_status_q()`, originals closed by their copy before
+2026-12-17) (decided 2026-11-29); removed, the copy
 is their draft (decided 2026-11-29). The select starts empty. Removing
 the item puts them back (`AgendaItem.proposal_status`, waiting ones and
 tensions turned into proposals wait for the next meeting, none of them

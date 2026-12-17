@@ -15,7 +15,7 @@ import re
 from functools import partial
 
 from django.db import transaction
-from django.db.models import F, Max
+from django.db.models import Max
 from django.utils import timezone
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
@@ -274,9 +274,9 @@ class Applier:
                 )
 
     def check_duplicates(self):
-        """What the proposal adds doesn't exist already: e.g. a copy of the
-        proposal adopted in a meeting while the original was published
-        (decided 2026-11-29); nor do the titles of policies it renames or
+        """What the proposal adds doesn't exist already: e.g. another
+        proposal with the same changes, adopted meanwhile (decided
+        2026-11-29); nor do the titles of policies it renames or
         moves, like roles' names (decided 2026-12-09), nor the texts it
         changes accountabilities and domains to (decided 2026-12-14)"""
         for found in dict.fromkeys([*self.created.values(), *self.titled]):
@@ -912,21 +912,6 @@ def adopt(proposal):
         raise ProposalError([_("The proposal has been withdrawn.")])
     if not proposal.has_changes:
         raise ProposalError([_("A proposal without changes isn't adopted.")])
-    # A copy of somebody else's async proposal (agenda_add()) adopted with
-    # the same changes: the original is adopted as it (whatever the author
-    # and tension), not a conflict (decided 2026-11-29); amended, the
-    # original goes back to its proposer (decided 2026-12-02)
-    original = proposal.copied_from
-    unchanged = (
-        original is not None
-        # In a meeting (item_adopt() sets it), not published and adopted
-        # async after leaving the agenda: then it's a change like others
-        and proposal.meeting_id is not None
-        # "@Name" of a role added since the original was saved is a
-        # mention in the copy: compared as they read today
-        and link_mentions_in_instructions(original.instructions, original.circle_id)
-        == link_mentions_in_instructions(proposal.instructions, proposal.circle_id)
-    )
     # Who is affected, before roles are removed or moved away
     before = list(members(proposal.circle).values_list("pk", flat=True))
     # The names of what it changes as of now, not of when it was drafted:
@@ -991,15 +976,6 @@ def adopt(proposal):
     follow_moves(applier.moved_from, proposal)
     close_circles([*applier.removed, *applier.reverted], proposal)
     update_changes(since=timezone.localdate())
-    if unchanged:
-        from governance.proposals.process import close_original
-
-        close_original(original, proposal)
-    elif original is not None and proposal.meeting_id is not None:
-        # Amended: the original goes back to its proposer
-        from governance.proposals.process import return_original
-
-        return_original(original, proposal)
     recheck_conflicts(proposal)
     if not (proposal.meeting and proposal.meeting.is_running):
         # The meeting mails its outputs together when it ends
@@ -1045,10 +1021,7 @@ def close_circles(circles, adopted):
         proposals = proposals.exclude(pk=adopted.pk)
     withdrawn = [
         proposal
-        for proposal in proposals.select_related("circle", "proposer")
-        # Copies first: withdrawn with the circle, not as copies of their
-        # original withdrawn before them (withdraw_copies())
-        .order_by(F("copied_from").asc(nulls_last=True), "pk")
+        for proposal in proposals.select_related("circle", "proposer").order_by("pk")
         # Not one adopted or withdrawn by another request meanwhile
         if withdraw(proposal, with_circle=True)
     ]

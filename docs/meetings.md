@@ -83,8 +83,8 @@ elections or items with an outcome or a link (processed, also without
 meanwhile have no owner there (under "Nobody" in "From the inbox"): the secretary adds them to an agenda, the
 members change or delete them. So does the tension of a proposal withdrawn
 because its proposer can't sign in anymore when it expires, conflicts or
-is removed from an agenda (not when a meeting discards it or adopts its
-copy: the meeting dealt with it). Ad hoc tactical meetings have no inbox: their unprocessed
+is removed from an agenda (not when a meeting discards it: the meeting
+dealt with it). Ad hoc tactical meetings have no inbox: their unprocessed
 items end with them. When a circle is removed or turns back into a role, its
 tensions go into the inbox of the circle above, also those of the proposals
 withdrawn with it.
@@ -103,15 +103,10 @@ circle.
   "discuss in a meeting"). Somebody else's async proposal comes as a
   copy of yours ("copy of the proposal by", the original's page links
   it): the published one goes on
-  and is still adopted at its deadline. Adopting the copy unchanged
-  adopts it too (its page says so and links the copy), also when it went
-  back to its proposer's draft meanwhile; amended, it goes
-  back to its proposer's draft, also when the changes don't overlap. A
-  copy drafted again stays a copy. A copy waiting for a meeting is
-  withdrawn when the original is adopted or withdrawn meanwhile (not
-  when it's withdrawn only because its proposer can't sign in anymore:
-  then the copy carries it on, adopted unchanged it's shown adopted as
-  well); a copy isn't brought onto an agenda its original is on (the proposer
+  and is still adopted at its deadline. The copy is a proposal of its
+  own: once one of them is adopted, the other one conflicts like with
+  any other change (a published one goes back to its proposer's draft),
+  unless their changes don't overlap. A copy isn't brought onto an agenda its original is on (the proposer
   brings the original onto one with a copy, though). "Remove" puts a
   proposal back: a draft (also a copy) stays yours, an async proposal
   keeps its deadline (adopted at once if everybody else consented

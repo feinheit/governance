@@ -17,8 +17,7 @@ Text.
 | Er wird wieder zum Entwurf | Dieselben |
 | Er wird zurückgezogen | Dieselben |
 | Er kann an der Frist nicht asynchron angenommen werden und wartet auf ein Meeting | Dieselben |
-| Die Kopie einer anderen Person wird unverändert im Meeting angenommen: er ist es auch | Dieselben |
-| Eine inzwischen angenommene Änderung steht im Konflikt damit, oder eine Kopie davon wurde in einem Meeting angepasst angenommen: wieder ein Entwurf (siehe "Keine Mails") | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
+| Eine inzwischen angenommene Änderung steht im Konflikt damit (auch eine Kopie davon, im Meeting angenommen): wieder ein Entwurf (siehe "Keine Mails") | Dieselben (den Link zum Entwurf nur, wer ihn vorgeschlagen hat) |
 | Er wird asynchron angenommen (mit der letzten Zustimmung oder an der Frist) | Dieselben, dazu wer Rollen hat, die er entfernt oder wegschiebt |
 | Eine Frage oder ein Kommentar | Wer ihn vorschlägt |
 | Wer ihn vorschlägt, antwortet | Die Mitglieder des Kreises, "Alles" |
@@ -26,7 +25,6 @@ Text.
 | Die Wünsche werden zurückgenommen (doch "kein Einwand"), er ist wieder asynchron | Die Mitglieder des Kreises, "Alles", wer ihn vorschlägt |
 | Der Kreis oder die Rolle, zu der er gehört, wird entfernt oder wieder zur Rolle (auch Entwürfe) | Wer ihn vorschlägt |
 | Er hat drei Monate auf ein Meeting gewartet und ist wieder ein Entwurf | Wer ihn vorschlägt |
-| Eine Kopie, die auf ein Meeting wartet, ist zurückgezogen, weil ihr Original inzwischen angenommen oder zurückgezogen wurde (auch wenn das Meeting endet, auf dessen Agenda sie war) | Wer die Kopie gemacht hat |
 | Er ist den Rollen oder Policies, die er ändert, in einen anderen Kreis gefolgt (veröffentlicht oder wartend auf ein Meeting) | Wer ihn vorschlägt |
 
 Wer eine Antwort schreibt, erhält sie nicht, ausser beim Zurücknehmen
@@ -56,8 +54,7 @@ Diese Mails und die zu Policies für Domains nennen, wer die Änderung gemacht h
 
 Im Meeting angenommene Vorschläge und Wahlen kommen mit seinen
 Ergebnissen, wenn es endet ("Meeting beenden", oder drei Stunden nach
-der letzten Aktivität), nicht einzeln; das Original einer unverändert
-angenommenen Kopie erhält seine Mail sofort. Gewählte und Abgelöste
+der letzten Aktivität), nicht einzeln. Gewählte und Abgelöste
 erhalten "Deine Rollen", wenn die Wahl festgehalten wird.
 
 ## Keine Mails

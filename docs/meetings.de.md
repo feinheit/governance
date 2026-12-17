@@ -83,8 +83,7 @@ sie auf eine Agenda, die Mitglieder ändern oder löschen sie. Ebenso die
 Spannung eines Vorschlags, der zurückgezogen wird, weil sich die
 vorschlagende Person nicht mehr anmelden kann, wenn er abläuft, in
 Konflikt gerät oder von einer Agenda entfernt wird (nicht, wenn ein
-Meeting ihn verwirft oder seine Kopie annimmt: das Meeting hat sie
-behandelt). Ad-hoc Tactical Meetings haben keine Inbox: ihre
+Meeting ihn verwirft: das Meeting hat sie behandelt). Ad-hoc Tactical Meetings haben keine Inbox: ihre
 unbearbeiteten Punkte enden mit ihnen. Wird ein Kreis entfernt oder wieder zur Rolle,
 kommen seine Spannungen in die Inbox des übergeordneten Kreises, auch
 die der dabei zurückgezogenen Vorschläge.
@@ -101,17 +100,11 @@ vorgewählt: die Rolle selbst ändert ein Vorschlag in ihrem Kreis.
   (andere bitten dich mit "im Meeting besprechen", deinen einzubringen).
   Der asynchrone Vorschlag einer anderen Person kommt als deine Kopie
   ("Kopie des Vorschlags von", die Seite des Originals verlinkt sie): der veröffentlichte läuft weiter und wird
-  an seiner Frist angenommen. Wird die Kopie unverändert angenommen, ist
-  er es auch (seine Seite sagt es und verlinkt die Kopie), auch wenn er
-  inzwischen wieder ein Entwurf ist; angepasst
-  geht er als Entwurf zurück an die Person, die ihn vorgeschlagen hat,
-  auch wenn sich die Änderungen nicht überschneiden. Eine wieder
-  entworfene Kopie bleibt eine Kopie. Eine Kopie, die auf ein Meeting
-  wartet, wird zurückgezogen, wenn das Original inzwischen angenommen
-  oder zurückgezogen wird (nicht, wenn es nur zurückgezogen wird, weil
-  wer es vorgeschlagen hat, sich nicht mehr anmelden kann: dann führt die
-  Kopie es weiter, unverändert angenommen gilt es ebenfalls als
-  angenommen); eine Kopie kommt nicht auf eine Agenda, auf der ihr
+  an seiner Frist angenommen. Die Kopie ist ein eigener Vorschlag: ist
+  einer der beiden angenommen, gerät der andere in Konflikt wie bei jeder
+  anderen Änderung (ein veröffentlichter geht als Entwurf zurück an die
+  Person, die ihn vorgeschlagen hat), ausser ihre Änderungen
+  überschneiden sich nicht. Eine Kopie kommt nicht auf eine Agenda, auf der ihr
   Original ist (umgekehrt bringt die vorschlagende Person das Original
   auf eine Agenda mit einer Kopie). "Entfernen"
   legt einen Vorschlag zurück: ein Entwurf (auch eine Kopie) bleibt deiner, ein asynchroner
