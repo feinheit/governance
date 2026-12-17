@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 15:36+0100\n"
+"POT-Creation-Date: 2026-12-17 07:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1365,6 +1365,11 @@ msgstr "Accountabilities und Domains von %(role)s dürfen nicht leer sein."
 #, python-format
 msgid "%(text)s doesn't exist anymore."
 msgstr "%(text)s existiert nicht mehr."
+
+#: governance/proposals/instructions.py
+#, python-format
+msgid "%(label)s mentions %(role)s, which the proposal removes."
+msgstr "%(label)s erwähnt die Rolle %(role)s, die der Vorschlag entfernt."
 
 #: governance/proposals/instructions.py
 #, python-format

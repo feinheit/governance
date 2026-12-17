@@ -117,6 +117,56 @@ class MentionsTest(TestCase):
         proposal.refresh_from_db()
         self.assertEqual(proposal.instructions[0]["value"], f"Dough for {mention}")
 
+    def test_roles_the_proposal_removes(self):
+        """A text the proposal sets mentioning a role it removes mentions the
+        role of that name it adds in the circle instead, or it's a problem
+        (decided 2026-12-17)"""
+        from governance.proposals.instructions import adopt, problems
+        from governance.proposals.models import Proposal
+        from governance.roles.models import Accountability
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        cook = Role.objects.create(name="Cook", circle=kitchen)
+        waiter = Role.objects.create(name="Waiter", circle=kitchen)
+
+        def proposal(*replacement):
+            return Proposal.objects.create(
+                circle=kitchen,
+                status=Proposal.PUBLISHED,
+                created_at="2026-12-17T10:00Z",
+                instructions=[
+                    {"op": "remove", "path": f"/roles/{cook.pk}"},
+                    *replacement,
+                    {
+                        "op": "add",
+                        "path": f"/roles/{waiter.pk}/accountabilities/n2",
+                        "value": "Plates from @Cook",
+                    },
+                ],
+            )
+
+        removing = proposal()
+        self.assertEqual(
+            removing.instructions[-1]["value"], f"Plates from @[Cook](role:{cook.pk})"
+        )
+        self.assertEqual(
+            problems(removing),
+            ["Waiter: Plates from @Cook mentions Cook, which the proposal removes."],
+        )
+        replacing = proposal(
+            {"op": "add", "path": "/roles/n1"},
+            {"op": "add", "path": "/roles/n1/name", "value": "Cook"},
+        )
+        self.assertEqual(problems(replacing), [])
+        adopt(replacing)
+        new = Role.objects.active().get(name="Cook")
+        mention = f"@[Cook](role:{new.pk})"
+        self.assertEqual(
+            Accountability.objects.get(role=waiter).text, f"Plates from {mention}"
+        )
+        replacing.refresh_from_db()
+        self.assertEqual(replacing.instructions[-1]["value"], f"Plates from {mention}")
+
 
 class MovedMentionsTest(TestCase):
     def test_core_roles_follow(self):
