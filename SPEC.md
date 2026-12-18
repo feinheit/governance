@@ -269,9 +269,7 @@ own (the deadline moved after requests taken back, the meeting of the
 agenda, the circle followed into), never a field the transition sets
 itself (refused). After following or the conflict check the caller's
 instance is read again: `True` means changed, its status where it ended.
-`skip_locked` doesn't wait for a proposal another transaction holds (one
-locked after the structure, which its own adoption locks the other way
-round). `recheck_conflicts()` still locks the open
+`recheck_conflicts()` still locks the open
 proposals after the structure, like before (a deadlock aborts one of two
 transactions, rare, left). Creating a proposal isn't a
 transition (a copy or a tension's proposal start waiting). The diagram

@@ -50,17 +50,16 @@ TRANSITIONS = {
 DRAWN = set(TRANSITIONS) - {(DRAFT, WITHDRAWN), (DRAFT, ADOPTED)}
 
 
-def locked_status(proposal, *, skip_locked=False):
+def locked_status(proposal):
     """Locks the proposal's row and reads its status again: not one adopted
-    or withdrawn since the page loaded it; ``None`` with ``skip_locked``
-    when another transaction holds it; after the structure's lock, like
+    or withdrawn since the page loaded it; after the structure's lock, like
     everything locking proposals (``lock_structure()``)"""
     from governance.locking import lock_structure
 
     lock_structure()
     status = (
         Proposal.objects
-        .select_for_update(skip_locked=skip_locked)
+        .select_for_update()
         .filter(pk=proposal.pk)
         .values_list("status", flat=True)
         .first()
@@ -71,15 +70,12 @@ def locked_status(proposal, *, skip_locked=False):
 
 
 @transaction.atomic
-def transition(proposal, to, *, from_, skip_locked=False, release=False, **fields):
+def transition(proposal, to, *, from_, release=False, **fields):
     """Changes the status to ``to`` if it's one of ``from_`` now (locked),
     with ``fields`` and the invariants; ``False`` when it isn't (changed by
-    another request meanwhile), with ``skip_locked`` also when another
-    transaction holds it (no waiting: e.g. a proposal locked after the
-    structure, which an adoption of it locks the other way round);
-    ``release``: withdrawn by the housekeeping because nobody would see the
+    another request meanwhile); ``release``: withdrawn by the housekeeping because nobody would see the
     draft, its tension goes back into the circle's inbox"""
-    was = locked_status(proposal, skip_locked=skip_locked)
+    was = locked_status(proposal)
     if was not in from_:
         return False
     if (was, to) not in TRANSITIONS:
