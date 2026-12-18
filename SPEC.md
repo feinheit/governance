@@ -1978,6 +1978,21 @@ Deliberately not modelled:
   original closed by its copy as withdrawn next to the copy, copies made
   before have no "Copied from"; `announce()` reads the members of every
   circle below the one adopting twice (not measured, fine at our size).
+  Round of 2026-12-18 on the simplification combined with the older
+  features over time (elections and corrections, deactivation,
+  following, circles closing, expiring, the hourly task, the API and
+  `gov`): no bugs; done: `transition(skip_locked=)`, unused since copies
+  are independent, went. Left: an original withdrawn for a proposer who
+  can't sign in anymore after its copy was adopted puts its tension back
+  into the inbox although the copy resolved it (deleting the original's
+  conflicting draft does too; the members delete it); a copy's note
+  quotes "@Cook (archived)", which saving links to a newer role named
+  Cook; a Circle Rep of a circle turning back gets "no longer" for the
+  circle's role and for Circle Rep (both true); Role Leads of roles in
+  sub-circles a proposal removes get "Your roles" only, not the
+  adoption's mail (`docs/mails.md` doesn't say so); a meeting running
+  at the deploy of proposals migration 0023 didn't tell those losing
+  roles it removed (once, likely none).
 - **Circle Leads as the circle's role** (idea, 2026-12-17, not yet): no
   assignments of the Circle Lead core role, the Role Leads of a circle's
   role in the super-circle are its Circle Leads (assigned there by the
