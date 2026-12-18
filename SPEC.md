@@ -1985,7 +1985,8 @@ Deliberately not modelled:
   are independent, went. Left: an original withdrawn for a proposer who
   can't sign in anymore after its copy was adopted puts its tension back
   into the inbox although the copy resolved it (deleting the original's
-  conflicting draft does too; the members delete it); a copy's note
+  conflicting draft does too; the members delete it; decided
+  2026-12-18); a copy's note
   quotes "@Cook (archived)", which saving links to a newer role named
   Cook; a Circle Rep of a circle turning back gets "no longer" for the
   circle's role and for Circle Rep (both true); Role Leads of roles in
