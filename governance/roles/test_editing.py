@@ -486,3 +486,40 @@ class EditingTest(TestCase):
                     )
             self.assertEqual(response.status_code, 403)
             self.assertFalse(Note.objects.filter(role=role).exists())
+
+    def test_settings_of_a_role_removed_meanwhile(self):
+        """The settings aren't saved over a role an adoption removed while
+        the request waited: the whole row came back unarchived"""
+        from unittest import mock
+
+        from django.utils import timezone
+
+        from governance import locking
+        from governance.proposals.instructions import adopt
+        from governance.proposals.models import Proposal
+
+        lock_structure = locking.lock_structure
+
+        def removed_meanwhile():
+            with mock.patch.object(locking, "lock_structure", lock_structure):
+                adopt(
+                    Proposal.objects.create(
+                        circle=self.kitchen,
+                        proposer=self.ada,
+                        tension="No cooking",
+                        created_at=timezone.now(),
+                        instructions=[
+                            {"op": "remove", "path": f"/roles/{self.cook.pk}"}
+                        ],
+                    )
+                )
+            lock_structure()
+
+        self.client.force_login(self.bob)
+        with mock.patch.object(locking, "lock_structure", removed_meanwhile):
+            response = self.client.post(
+                f"/roles/{self.cook.pk}/settings/", {"is_elected_by_policy": "on"}
+            )
+        self.assertEqual(response.status_code, 403)
+        self.cook.refresh_from_db()
+        self.assertFalse(self.cook.is_elected_by_policy)

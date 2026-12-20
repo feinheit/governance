@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
 
 from governance.forms import ModelForm
+from governance.locking import locking_structure
 from governance.roles.models import Role
 from governance.roles.permissions import can_change_settings
 
@@ -43,6 +44,7 @@ class RoleSettingsForm(ModelForm):
         fields = ["is_elected_by_policy"]
 
 
+@locking_structure  # Not over a role an adoption changed while the request waited
 def role_settings(request, pk):
     role = get_object_or_404(Role.objects.select_related("circle"), pk=pk)
     if not (right := can_change_settings(request.user, role)):
