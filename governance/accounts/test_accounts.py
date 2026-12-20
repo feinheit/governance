@@ -116,6 +116,29 @@ class AuditTest(TestCase):
 
 
 class SettingsTest(TestCase):
+    def test_settings_saved_while_deactivated(self):
+        """Saving the settings changes only them: an admin deactivating
+        somebody at the same moment was undone"""
+        from unittest import mock
+
+        from governance.accounts.views import SettingsForm
+
+        ada = User.objects.create_user("ada@example.com", full_name="Ada")
+        self.client.force_login(ada)
+        is_valid = SettingsForm.is_valid
+
+        def deactivated_meanwhile(form):
+            User.objects.filter(pk=ada.pk).update(is_active=False)
+            return is_valid(form)
+
+        with mock.patch.object(SettingsForm, "is_valid", deactivated_meanwhile):
+            self.client.post(
+                "/accounts/settings/",
+                {"full_name": "Ada L.", "language": "en", "notify_all": "False"},
+            )
+        ada.refresh_from_db()
+        self.assertEqual((ada.full_name, ada.is_active), ("Ada L.", False))
+
     def test_settings(self):
         """Name, short name, language and mails in one form, from the own
         page and the menu; the mail address only shown: signing in uses it"""

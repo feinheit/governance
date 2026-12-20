@@ -232,7 +232,13 @@ def user_settings(request):
     the menu opened it from), else the own page"""
     form = SettingsForm(request.POST or None, instance=request.user)
     if form.is_valid():
-        user = form.save()
+        # Only the form's fields: an admin may deactivate the person meanwhile
+        user = form.save(commit=False)
+        user.save(
+            update_fields=[
+                name for name, field in form.fields.items() if not field.disabled
+            ]
+        )
         # The language of the message and the next page
         activate(user.language)
         messages.success(request, gettext("Your settings have been saved."))
