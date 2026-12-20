@@ -1994,6 +1994,21 @@ Deliberately not modelled:
   adoption's mail (`docs/mails.md` doesn't say so); a meeting running
   at the deploy of proposals migration 0023 didn't tell those losing
   roles it removed (once, likely none).
+  Round of 2026-12-20 on what the earlier rounds touched least (search,
+  exports, people and assignments, domain policies with copies and
+  moves, the circle browser, the admin, migrations 0023 and 0024; a
+  crawl of every page and API endpoint after about 40 test classes found
+  no errors; its bugs fixed: a role's or circle's settings saved while
+  an adoption changed the role wrote the whole row back, a removed role
+  came back unarchived, now locked like the strategy; saving one's
+  settings undid an admin's deactivation at the same moment, now only
+  the form's fields). Left: correcting an election after the replaced
+  person holds the role again fails (see `undo_election()` above, an
+  unlikely sequence of settings in one meeting); publishing checks the
+  draft loaded before `Proposal.lock()` (refused or waiting at worst);
+  a role elected by policy keeps the flag while it's a circle, where it
+  has no effect, and is elected again when turned back ("election due",
+  right: the policy still applies; decided 2026-12-20).
 - **Circle Leads as the circle's role** (idea, 2026-12-17, not yet): no
   assignments of the Circle Lead core role, the Role Leads of a circle's
   role in the super-circle are its Circle Leads (assigned there by the
@@ -2009,6 +2024,14 @@ Deliberately not modelled:
   existing data. Revisit when the sync causes another bug (it did twice:
   a Circle Rep corrected after midnight, roles turned into circles and
   back announced as lost and new).
+- **Elections of circles by policy** (5.2, low priority, 2026-12-20:
+  we have no such policy): a super-circle's policy may make a
+  sub-circle's role elected, whoever is elected is its Circle Lead.
+  `Role.is_elected` ignores the flag for circles, the settings of a
+  circle don't offer it (they're the circle's own, the flag is the
+  super-circle Secretary's); recording the election would have to go
+  through `sync_circle_role_leads()`, simpler after "Circle Leads as the
+  circle's role".
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
