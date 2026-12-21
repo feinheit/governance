@@ -984,13 +984,12 @@ def agenda_order(request, pk):
 @require_POST
 def agenda_move(request, pk):
     """Moves an agenda item up or down"""
-    item = get_object_or_404(
-        AgendaItem.objects.select_related("meeting__circle"), pk=pk
-    )
-    meeting = item.meeting
-    if not meeting.is_running or not can_run(request.user, meeting):
-        raise PermissionDenied
+    item = get_object_or_404(AgendaItem, pk=pk)
+    # The items as of after changes running at the same moment
+    meeting = runnable_meeting(request, item.meeting_id)
     items = list(meeting.agenda_items.all())
+    if item not in items:
+        raise PermissionDenied
     index = items.index(item)
     other = index + (-1 if request.POST.get("direction") == "up" else 1)
     if 0 <= other < len(items):

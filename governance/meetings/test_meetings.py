@@ -551,6 +551,36 @@ class MeetingsTest(TestCase):
         self.assertIsNotNone(meeting.ended_at)
         self.assertEqual(meeting.secretary, self.bob)
 
+    def test_move_an_item_as_another_is_removed(self):
+        """Moving an agenda item waits for another item's removal at the same
+        moment and orders the items left (it failed saving the removed one)"""
+        from unittest import mock
+
+        from governance.meetings import views
+
+        self.client.force_login(self.bob)
+        self.client.post(f"/roles/{self.kitchen.pk}/meetings/new/")
+        meeting = Meeting.objects.get()
+        for label in ["Dishes", "Salt", "Pots"]:
+            self.client.post(f"/meetings/{meeting.pk}/agenda/add/", {"label": label})
+        meeting.agenda_items.exclude(label__in=["Dishes", "Salt", "Pots"]).delete()
+        salt, pots = (
+            meeting.agenda_items.get(label=label) for label in ["Salt", "Pots"]
+        )
+        lock_structure = views.lock_structure
+
+        def removed_meanwhile():
+            salt.delete()
+            lock_structure()
+
+        with mock.patch.object(views, "lock_structure", removed_meanwhile):
+            response = self.client.post(f"/agenda/{pots.pk}/move/", {"direction": "up"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            list(meeting.agenda_items.values_list("label", "position")),
+            [("Pots", 1), ("Dishes", 2)],
+        )
+
     def test_permissions_and_list(self):
         # Members stand in for the Facilitator and Secretary (5.3.6), others
         # don't run the circle's meetings
