@@ -688,9 +688,12 @@ def make_table(*columns, **kwargs):
         if column.endswith(">"):
             table.add_column(column[:-1], justify="right")
         elif column.endswith("…"):
-            table.add_column(column[:-1], no_wrap=True, overflow="ellipsis", ratio=1)
+            table.add_column(
+                column[:-1], no_wrap=True, overflow="ellipsis", ratio=1, min_width=20
+            )
         else:
-            table.add_column(column, no_wrap=shortened)
+            # Long texts wrap instead of leaving the shortened ones no room
+            table.add_column(column, max_width=40 if shortened else None)
     return table
 
 
