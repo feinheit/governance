@@ -671,8 +671,17 @@ def filled_as(value):
 
 def make_table(*columns, **kwargs):
     """A table with headings, columns ending in ">" are right-aligned, those
-    ending in "…" stay on one line and are shortened"""
+    ending in "…" stay on one line and are shortened. A title is a section
+    like the headings: a blank line before it, bold, on the left, right
+    above the table"""
     shortened = any(column.endswith("…") for column in columns)
+    if title := kwargs.pop("title", None):
+        kwargs.update(
+            title=f"\n{title}",
+            title_justify="left",
+            title_style="bold",
+            show_edge=False,
+        )
     # The shortened columns get the width the others leave
     table = Table(box=box.SIMPLE_HEAD, expand=shortened, **kwargs)
     for column in columns:

@@ -206,6 +206,8 @@ def me(as_json):
     circle = None
     for role in user["roles"]:
         if role["circle_id"] != circle:
+            if circle is not None:
+                table.add_row()  # A blank line between the circles
             circle = role["circle_id"]
             table.add_row("", role["circle"], "", style="bold")
         table.add_row(
