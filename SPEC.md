@@ -2007,6 +2007,19 @@ Deliberately not modelled:
   unlikely sequence of settings in one meeting); a role elected by policy keeps the flag while it's a circle, where it
   has no effect, and is elected again when turned back ("election due",
   right: the policy still applies; decided 2026-12-20).
+  Round of 2026-12-21 on lost updates beyond roles, policies,
+  assignments and people (every save of proposals, meetings, agenda
+  items, tensions, elections, items, notes, responses and the API's
+  changes) and the scheduled jobs with running meetings: no bugs; done
+  (rough edges, simple to fix): publishing checks the draft as saved
+  after the lock (a version saved in another tab left the old one's
+  roles listed), taking over as secretary and moving agenda items wait
+  for changes running at the same moment. Left: an ad hoc tactical
+  meeting may invite a role archived at that moment (like
+  `progress_links()`); the daily `recheck_conflicts()` may mark a draft
+  saved in that second conflicting again (only shown, rechecked the next
+  night); `follow()` and `back_to_async()` rely on their callers loading
+  the proposal under the lock (they all do).
 - **Circle Leads as the circle's role** (idea, 2026-12-17, not yet): no
   assignments of the Circle Lead core role, the Role Leads of a circle's
   role in the super-circle are its Circle Leads (assigned there by the
