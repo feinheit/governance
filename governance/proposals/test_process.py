@@ -54,6 +54,39 @@ class ProcessTest(TestCase):
             **kwargs,
         )
 
+    def test_publish_a_draft_changed_meanwhile(self):
+        """Publishing checks and records the draft as saved at that moment,
+        e.g. in another tab, not as loaded before: the old version's roles
+        stayed listed as changed by it"""
+        from unittest import mock
+
+        from governance import locking
+
+        sales = Role.objects.create(name="Sales", circle=self.kitchen)
+        proposal = self.proposal()
+        lock_structure = locking.lock_structure
+
+        def changed_meanwhile():
+            lock_structure()
+            draft = Proposal.objects.get(pk=proposal.pk)
+            draft.instructions = [
+                {
+                    "op": "replace",
+                    "path": f"/roles/{sales.pk}/name",
+                    "original_value": "Sales",
+                    "value": "Selling",
+                }
+            ]
+            with mock.patch.object(locking, "lock_structure", lock_structure):
+                draft.save()
+
+        with mock.patch.object(locking, "lock_structure", changed_meanwhile):
+            publish(proposal)
+        proposal.refresh_from_db()
+        self.assertEqual(proposal.status, Proposal.PUBLISHED)
+        self.assertEqual(proposal.instructions[0]["path"], f"/roles/{sales.pk}/name")
+        self.assertEqual(list(proposal.roles.all()), [sales])
+
     def test_published_again_while_due(self):
         """The hourly task doesn't adopt a due proposal in the version it
         loaded when its proposer took it back, changed and published it

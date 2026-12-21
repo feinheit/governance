@@ -2004,9 +2004,7 @@ Deliberately not modelled:
   settings undid an admin's deactivation at the same moment, now only
   the form's fields). Left: correcting an election after the replaced
   person holds the role again fails (see `undo_election()` above, an
-  unlikely sequence of settings in one meeting); publishing checks the
-  draft loaded before `Proposal.lock()` (refused or waiting at worst);
-  a role elected by policy keeps the flag while it's a circle, where it
+  unlikely sequence of settings in one meeting); a role elected by policy keeps the flag while it's a circle, where it
   has no effect, and is elected again when turned back ("election due",
   right: the policy still applies; decided 2026-12-20).
 - **Circle Leads as the circle's role** (idea, 2026-12-17, not yet): no

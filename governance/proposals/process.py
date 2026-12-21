@@ -80,11 +80,12 @@ def check_role(proposal):
 
 @transaction.atomic
 def publish(proposal):
+    # After adoptions running at the same moment, checked against their
+    # result, as saved now (e.g. in another tab)
+    proposal.lock()
+    proposal.refresh_from_db()
     if proposal.status != Proposal.DRAFT or not proposal.has_changes:
         raise ProposalError([_("Only drafts with changes can be published.")])
-    # After adoptions running at the same moment, checked against their
-    # result
-    proposal.lock()
     # Also drafts imported from GlassFrog, which have no role
     check_role(proposal)
     if found := problems(proposal):
