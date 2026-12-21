@@ -2046,6 +2046,13 @@ Deliberately not modelled:
 - **Published interpretations** (4.2.1): the Secretary's rulings, binding
   for the circle and its sub-circles, shown on the circle page. Postponed,
   we never had the case.
+- **Pushing updates to the meeting page** (SSE or WebSockets; idea,
+  held off 2026-12-21): the page merges its region every 5 seconds while
+  idle, negligible for a few meetings a week. Pushing needs ASGI (granian
+  has it), async views, `LISTEN/NOTIFY` or a broker, no buffering in the
+  ingress, reconnects and more end-to-end tests, and doesn't prevent
+  requests writing at the same moment (the locks do). If 5 seconds feel
+  slow, poll more often while somebody is in the meeting.
 - **Django Tasks** for jobs which belong to a moment, not a schedule:
   ending a meeting when its inactivity runs out (instead of the hourly
   `end_inactive_meetings`), sending mails outside the request.
