@@ -527,6 +527,30 @@ class MeetingsTest(TestCase):
             self.client.post(f"/meetings/{meeting.pk}/secretary/").status_code, 403
         )
 
+    def test_take_over_as_the_meeting_ends(self):
+        """Taking over as secretary waits for the meeting's end running at the
+        same moment and changes nothing then"""
+        from unittest import mock
+
+        from governance.meetings import views
+        from governance.meetings.activity import end_meeting
+
+        self.client.force_login(self.bob)
+        self.client.post(f"/roles/{self.kitchen.pk}/meetings/new/")
+        meeting = Meeting.objects.get()
+        lock_structure = views.lock_structure
+
+        def ended_meanwhile():
+            end_meeting(Meeting.objects.get(pk=meeting.pk))
+            lock_structure()
+
+        self.client.force_login(self.eve)
+        with mock.patch.object(views, "lock_structure", ended_meanwhile):
+            self.client.post(f"/meetings/{meeting.pk}/secretary/")
+        meeting.refresh_from_db()
+        self.assertIsNotNone(meeting.ended_at)
+        self.assertEqual(meeting.secretary, self.bob)
+
     def test_permissions_and_list(self):
         # Members stand in for the Facilitator and Secretary (5.3.6), others
         # don't run the circle's meetings

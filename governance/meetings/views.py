@@ -595,6 +595,8 @@ def meeting_secretary(request, pk):
     """Somebody taking part takes over as the meeting's secretary, e.g.
     standing in for a late Secretary (5.3.6); those who aren't acting as
     the circle's Secretary are asked first (in a modal)"""
+    if request.method == "POST":
+        lock_structure()  # After its end running at the same moment
     meeting = get_object_or_404(Meeting.objects.select_related("circle"), pk=pk)
     if not (right := can_take_over(request.user, meeting)):
         raise PermissionDenied
