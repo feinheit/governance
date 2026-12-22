@@ -16,6 +16,7 @@ from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from governance.management.steps import run_steps
 from governance.notifications import mails
 from governance.proposals.instructions import (
     NEW_KEY,
@@ -700,9 +701,15 @@ def adopt_due_proposals(now=None):
     ).select_related("circle")
     # In the order they were published: a later one may conflict with them
     due = due.order_by("published_at", "pk")
-    return [
-        proposal
-        for proposal in due
-        if (proposal.deadline or everybody_consented(proposal))
-        and try_adopting(proposal)
-    ]
+    adopted = []
+
+    def adopt_due(proposal):
+        if (proposal.deadline or everybody_consented(proposal)) and try_adopting(
+            proposal
+        ):
+            adopted.append(proposal)
+
+    # One failing unexpectedly doesn't hold up those after it (decided
+    # 2026-12-22)
+    run_steps(*(partial(adopt_due, proposal) for proposal in due))
+    return adopted

@@ -422,7 +422,9 @@ for uncontroversial changes. The proposer only answers questions. Adopted
 when everybody else consented, or by the hourly task (`hourly_tasks`)
 after the deadline; pages and mails show the day, not a time
 (`adopted_on`: the deadline's day, unless it's after the day's last run;
-hourly since 2026-11-10, before nightly). Requests for a meeting count
+hourly since 2026-11-10, before nightly); one failing unexpectedly
+doesn't hold up those after it, the job fails at its end (decided
+2026-12-22). Requests for a meeting count
 until it's adopted, also after the deadline; one put on a meeting's
 agenda and removed unprocessed after its deadline is adopted by the next
 run: nobody requested a meeting through the app. Deadlines are the
@@ -967,7 +969,10 @@ they had proven themselves (2026-11-15).
   days linking to its role's. The proposals by status,
   circle (with its sub-circles) and the role they change; the meetings of a circle or role by kind (governance, regular tactical,
   ad hoc tactical).
-- The audit log covers everything else the same way, row by row.
+- The audit log covers everything else the same way, row by row. In the
+  Django admin its rows of proposals and responses include others' drafts,
+  also deleted ones: admins looking for them can read them, unlike in the
+  admin's proposals (accepted, decided 2026-12-22).
 
 ## 7. Views
 

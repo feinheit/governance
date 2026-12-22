@@ -119,6 +119,40 @@ class ProcessTest(TestCase):
             (proposal.status, self.cook.name), (Proposal.PUBLISHED, "Cook")
         )
 
+    def test_due_after_one_failing(self):
+        """A proposal whose adoption fails unexpectedly doesn't keep the
+        hourly task from adopting those after it; the task still fails"""
+        from unittest import mock
+
+        from governance.proposals import process
+
+        failing = publish(self.proposal())
+        proposal = self.proposal()
+        proposal.instructions = [
+            {"op": "replace", "path": f"/roles/{self.cook.pk}/aim", "value": "Food"}
+        ]
+        proposal.save()
+        publish(proposal)
+        adopt = process.adopt
+
+        def fail(p):
+            if p == failing:
+                raise ValueError("Unexpected")
+            return adopt(p)
+
+        with (
+            time_machine.travel(NOW + dt.timedelta(days=3), tick=False),
+            mock.patch.object(process, "adopt", fail),
+            self.assertLogs("governance.management.steps", "ERROR"),
+            self.assertRaisesMessage(ValueError, "Unexpected"),
+        ):
+            adopt_due_proposals()
+        failing.refresh_from_db()
+        proposal.refresh_from_db()
+        self.assertEqual(
+            (failing.status, proposal.status), (Proposal.PUBLISHED, Proposal.ADOPTED)
+        )
+
     def test_adopted_twice_at_once(self):
         """Two requests (or a click and the hourly task) adopting the same
         proposal: the second one changes nothing"""
