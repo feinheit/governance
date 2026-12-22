@@ -2025,6 +2025,19 @@ Deliberately not modelled:
   saved in that second conflicting again (only shown, rechecked the next
   night); `follow()` and `back_to_async()` rely on their callers loading
   the proposal under the lock (they all do).
+  Round of 2026-12-22 on features combined at random (132 runs of 60
+  actions each through the pages and jobs, with invariants checked after
+  each; no failures) and by reading (its bug fixed: a proposal adding an
+  accountability or domain and removing it again, only possible through
+  the API or `gov`, had no problems but couldn't be adopted, which kept
+  the hourly task from adopting those after it; decided and done: the
+  hourly task carries on after one failing unexpectedly; decided: admins
+  can read drafts in the admin's audit log, accepted). Left, server
+  errors storing nothing, for odd requests only: a role as of
+  9999-12-31, NUL characters in the API's texts, an impossible date in an
+  API draft's `assignment/until`. Not run: requests at the same moment,
+  the history over several days (the audit trigger has the database's
+  clock).
 - **Circle Leads as the circle's role** (idea, 2026-12-17, not yet): no
   assignments of the Circle Lead core role, the Role Leads of a circle's
   role in the super-circle are its Circle Leads (assigned there by the
