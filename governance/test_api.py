@@ -431,6 +431,27 @@ class APITest(TestCase):
                 )
                 self.assertEqual(response.status_code, 400)
 
+    def test_impossible_dates(self):
+        """A date which doesn't exist is shown as it is"""
+        path = f"/roles/{self.cook.pk}/assignment"
+        response = self.api(
+            "post",
+            "/api/proposals/",
+            {
+                "circle_id": self.kitchen.pk,
+                "role_id": self.cook.pk,
+                "tension": "No bread",
+                "instructions": [
+                    {"op": "add", "path": f"{path}/links/person", "value": "Ada"},
+                    {"op": "add", "path": f"{path}/until", "value": "2026-02-30"},
+                ],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["changes"][0]["details"], [["until", "2026-02-30"]])
+        self.assertTrue(data["problems"])  # Elections aren't proposals
+
     def test_original_values_required(self):
         """Changing or removing what exists needs its original value, else a
         change adopted meanwhile would be overwritten without a conflict"""

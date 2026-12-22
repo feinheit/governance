@@ -181,7 +181,10 @@ def describe(instructions, names):  # noqa: C901
                 None,
             )
             if election and value:
-                day = parse_date(value[:10])
+                try:
+                    day = parse_date(value[:10])
+                except ValueError:  # E.g. February 30
+                    day = None
                 election.details.append((
                     str(_("until")),
                     date_format(day, "SHORT_DATE_FORMAT") if day else value,
