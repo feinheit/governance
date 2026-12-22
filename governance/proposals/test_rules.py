@@ -128,6 +128,41 @@ class ProblemsTest(TestCase):
                     problems(Proposal(circle=kitchen, instructions=instructions)),
                 )
 
+    def test_added_and_removed_again(self):
+        """A text the proposal adds and removes again (the API takes any
+        instructions) leaves nothing, the other changes are adopted: it
+        had no problems, but adopting it failed"""
+        from governance.proposals.instructions import adopt, problems
+
+        kitchen = Role.objects.create(name="Kitchen", is_circle=True)
+        ada = User.objects.create_user("ada@example.com")
+        for changed in [False, True]:
+            with self.subTest(changed=changed):
+                cook = Role.objects.create(name=f"Cook {changed}", circle=kitchen)
+                path = f"/roles/{cook.pk}/domains/n1"
+                change = {"op": "replace", "path": path, "value": "Forks"}
+                proposal = Proposal.objects.create(
+                    circle=kitchen,
+                    proposer=ada,
+                    tension="Food",
+                    created_at=timezone.now(),
+                    instructions=[
+                        {"op": "add", "path": path, "value": "Knives"},
+                        *([change] if changed else []),
+                        {"op": "remove", "path": path},
+                        {
+                            "op": "replace",
+                            "path": f"/roles/{cook.pk}/aim",
+                            "value": "Food",
+                        },
+                    ],
+                )
+                self.assertEqual(problems(proposal), [])
+                adopt(proposal)
+                cook.refresh_from_db()
+                self.assertEqual(cook.purpose, "Food")
+                self.assertFalse(cook.domains.exists())
+
     def test_moves_from_where_they_say(self):
         """A move's ``from`` names what its path moves (the API takes any
         instructions; the mails read the circle it left from it); adopted,

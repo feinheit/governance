@@ -484,6 +484,7 @@ class Applier:
                 self.policies.update(policies)
                 policies.update(archived_on=self.day)
                 obj.policies.update(domain_text=obj.text)
+            self.titled.pop(obj, None)
             obj.delete()
             if NEW_KEY.fullmatch(key):
                 self.created[f"{kind}/{key}"] = None
@@ -873,6 +874,8 @@ def next_position(model, role):
 
 def replace_keys(proposal, created):
     """Replaces the keys of added objects by their IDs"""
+    # Not of texts removed again
+    created = {key: obj for key, obj in created.items() if obj is not None}
     mapping = {key: f"{key.split('/')[0]}/{obj.pk}" for key, obj in created.items()}
 
     def replace(path):
