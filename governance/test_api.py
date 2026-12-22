@@ -452,6 +452,30 @@ class APITest(TestCase):
         self.assertEqual(data["changes"][0]["details"], [["until", "2026-02-30"]])
         self.assertTrue(data["problems"])  # Elections aren't proposals
 
+    def test_nul_characters(self):
+        r"""PostgreSQL's texts can't have NUL characters: refused, also in
+        lists; the text "\\u0000" is one like any other"""
+        url = f"/api/roles/{self.kitchen.pk}/tensions/"
+        response = self.api("post", url, {"title": "So\0up"})
+        self.assertEqual(response.status_code, 400)
+        response = self.api(
+            "post",
+            "/api/proposals/",
+            {
+                "circle_id": self.kitchen.pk,
+                "role_id": self.cook.pk,
+                "tension": "No bread",
+                "instructions": [
+                    {"op": "add", "path": "/roles/n1"},
+                    {"op": "add", "path": "/roles/n1/name", "value": "Ba\0ker"},
+                ],
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        response = self.api("post", url, {"title": r"So\u0000up"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["title"], r"So\u0000up")
+
     def test_original_values_required(self):
         """Changing or removing what exists needs its original value, else a
         change adopted meanwhile would be overwritten without a conflict"""

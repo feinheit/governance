@@ -1,8 +1,10 @@
+import re
 from typing import Literal
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from ninja import NinjaAPI, Schema
+from ninja.parser import Parser
 
 from governance.accounts.api import router as accounts_router
 from governance.accounts.api_auth import user_auth
@@ -12,8 +14,20 @@ from governance.proposals.api import router as proposals_router
 from governance.roles.api import router as roles_router
 
 
+class NoNULParser(Parser):
+    """Refuses NUL characters, which PostgreSQL's texts can't have (the
+    forms refuse them too)"""
+
+    def parse_body(self, request):
+        # Escaped in JSON, but not the text "\\u0000" (a backslash escaped)
+        if re.search(rb"(?<!\\)(?:\\\\)*\\u0000", request.body):
+            raise ValueError("NUL characters aren't allowed")
+        return super().parse_body(request)
+
+
 api = NinjaAPI(
     title="Governance",
+    parser=NoNULParser(),
     auth=user_auth(),
     docs_decorator=login_required,
     urls_namespace="api",

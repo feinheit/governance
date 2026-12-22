@@ -2032,10 +2032,10 @@ Deliberately not modelled:
   the API or `gov`, had no problems but couldn't be adopted, which kept
   the hourly task from adopting those after it; decided and done: the
   hourly task carries on after one failing unexpectedly; decided: admins
-  can read drafts in the admin's audit log, accepted). Left, server
-  errors storing nothing, for odd requests only: a role as of
-  9999-12-31, NUL characters in the API's texts, an impossible date in an
-  API draft's `assignment/until`. Not run: requests at the same moment,
+  can read drafts in the admin's audit log, accepted). Server errors for
+  odd requests, storing nothing, fixed too: a role as of 9999-12-31, NUL
+  characters in the API's texts (now 400), an impossible date in an API
+  draft's `assignment/until`. Not run: requests at the same moment,
   the history over several days (the audit trigger has the database's
   clock).
 - **Circle Leads as the circle's role** (idea, 2026-12-17, not yet): no
