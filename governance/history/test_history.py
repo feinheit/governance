@@ -448,6 +448,9 @@ class HistoryViewsTest(TestCase):
         self.assertEqual(
             self.client.get(f"/roles/{cook.pk}/as-of/?date=nonsense").status_code, 200
         )
+        # Nothing is known of later days: today's
+        response = self.client.get(f"/roles/{cook.pk}/as-of/?date=9999-12-31")
+        self.assertEqual(response.context["day"], timezone.localdate())
         self.assertContains(
             self.client.get(f"/roles/{waiter.pk}/as-of/?date=2026-01-01"),
             "didn't exist",

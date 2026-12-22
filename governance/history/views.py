@@ -407,6 +407,8 @@ def role_as_of(request, pk):
         day = dt.date.fromisoformat(request.GET.get("date", ""))
     except ValueError:
         day = timezone.localdate()
+    # Nothing is known of later days
+    day = min(day, timezone.localdate())
     data = structure_on(day)
     if not data["roles"]:
         raise Http404("Before the history")
